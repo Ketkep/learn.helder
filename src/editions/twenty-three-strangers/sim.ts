@@ -40,7 +40,7 @@ function start(sim: HTMLElement) {
       '[data-ts-pairs]',
       mode === 'any'
         ? `${n} people make ${group(pairs(n))} pairs. Each pair has a 1 in 365 chance of sharing a birthday.`
-        : `You can be paired with ${n - 1} ${n - 1 === 1 ? 'other' : 'others'}: ${n - 1} ${n - 1 === 1 ? 'pair' : 'pairs'} with you in them. Your birthday here is 13 November.`,
+        : `You can be paired with ${n - 1} ${n - 1 === 1 ? 'other' : 'others'}: ${n - 1} ${n - 1 === 1 ? 'pair' : 'pairs'} with you in them. Your birthday here is 28 November.`,
     );
   }
 

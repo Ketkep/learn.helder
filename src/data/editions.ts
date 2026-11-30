@@ -44,7 +44,7 @@ export const editions: Edition[] = [
   {
     number: 1,
     slug: 'closer-and-colder',
-    date: '2026-11-12',
+    date: '2026-11-27',
     status: 'ready',
     title: 'Closer to the Sun, colder outside',
     question: 'The Earth is closest to the Sun in January. So why is January cold?',
@@ -63,7 +63,7 @@ export const editions: Edition[] = [
   {
     number: 2,
     slug: 'twenty-three-strangers',
-    date: '2026-11-13',
+    date: '2026-11-28',
     status: 'ready',
     title: 'Twenty-three strangers',
     question: 'How many people does it take before two of them probably share a birthday?',
@@ -82,7 +82,7 @@ export const editions: Edition[] = [
   {
     number: 3,
     slug: 'the-check-digit',
-    date: '2026-11-14',
+    date: '2026-11-29',
     status: 'ready',
     title: 'The digit that checks the others',
     question: 'How does a barcode scanner know it has misread a code?',
@@ -101,7 +101,7 @@ export const editions: Edition[] = [
   {
     number: 4,
     slug: 'read-my-mind',
-    date: '2026-11-15',
+    date: '2026-11-30',
     status: 'ready',
     title: 'The page that guessed your keys',
     question: 'Can you press two keys in a truly random order, when a page tries to guess every one first?',
