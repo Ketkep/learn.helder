@@ -861,6 +861,10 @@ html.js .nojs-only {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 0.92rem;
   white-space: pre-wrap;
+  /* The address is one long word: let it break, or the whole step grows wider than a phone */
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .done-next {

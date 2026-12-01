@@ -1,0 +1,118 @@
+/* "The flock with no leader": the dusk panel, the controls and the three readouts. The pictures carry
+   their own dusk colours, the same in light and dark mode, so only the frames and the words around
+   them follow the theme. */
+
+.sf-hook,
+.sf-panel {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.sf-hook figcaption,
+.sf-panel figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.sf-pic svg,
+.sf-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.sf-canvas {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.sf-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sf-sim {
+  display: grid;
+  gap: 1rem;
+}
+
+.sf-stage[hidden],
+[data-sf-still][hidden] {
+  display: none;
+}
+
+.sf-controls {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.sf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.sf-row [hidden] {
+  display: none;
+}
+
+.sf-label {
+  margin: 0 0 0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.sf-read {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.sf-read div {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sf-read dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.sf-read dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 30rem) {
+  .sf-read {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sf-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.sf-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.sf-mine {
+  margin: 0.6rem 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}

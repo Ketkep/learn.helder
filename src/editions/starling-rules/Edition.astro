@@ -1,0 +1,266 @@
+---
+// Learndle No. 5: "The flock with no leader". A toy flock of 110 birds on a dusk panel. The reader
+// switches the three rules off one at a time, changes how many neighbours a bird watches, and sends a
+// falcon through. The arc: a hook (a flock nobody steers), a guess of how many birds a starling
+// watches, the experiment, the explanation (order from short local rules, a turn passed like a
+// message), three new situations, and the end. The sums are in model.ts, the pictures in draw.ts, the
+// controls in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { pack, settledFlock } from './model';
+import { flockSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+// A flock that has had time to settle, worked out when the site is built. The browser starts from it.
+const flock = settledFlock(11);
+const start = JSON.stringify(pack(flock));
+const still = flockSvg(flock, 'A toy flock of 110 birds on a dusk sky. Nearly all of them point the same way, and the colour of each bird shows its heading.');
+
+// The first picture is cropped to the flock, so the birds are big enough to see
+const close = flockSvg(flock, 'A toy flock of 110 birds on a dusk sky. Nearly all of them point the same way, and the colour of each bird shows its heading.', null, '140 50 360 225');
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const sources = [
+  { label: 'Ballerini and others (2008), PNAS: interaction ruling animal collective behaviour (arXiv copy)', url: 'https://arxiv.org/abs/0709.1916', for: 'Field study of starling flocks of a few thousand birds. Each bird interacts with a fixed number of neighbours, six or seven, not with everything within a set distance.' },
+  { label: 'Princeton University: birds of a feather track seven neighbours', url: 'https://www.princeton.edu/news/2013/02/07/birds-feather-track-seven-neighbors-flock-together', for: 'Seven is the best balance between the work of watching neighbours and the gain in coordination, and it depends on the thickness of the flock, not on its size.' },
+  { label: 'Young and others (2013), PLoS Computational Biology: starling flock networks (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3561045', for: 'Six or seven neighbours give the most robustness for each neighbour a bird has to follow.' },
+  { label: 'Young and others (2013): starling flock networks (arXiv copy)', url: 'https://www.arxiv.org/abs/1302.3195', for: 'The same finding in a second copy of the paper.' },
+  { label: 'Wikipedia: Boids', url: 'https://en.wikipedia.org/wiki/Boids', for: 'Craig Reynolds’s 1986 program and 1987 paper, and the three rules: separation, alignment and cohesion.' },
+  { label: 'University of Alaska Fairbanks: Boids, flocking behaviour (lecture notes)', url: 'https://www.cs.uaf.edu/2017/spring/cs482/lecture/02_06_boids.html', for: 'The three rules in a second description, and that the flock comes from local rules with no central control.' },
+  { label: 'Cornell Lab of Ornithology, All About Birds: how do starling flocks create murmurations', url: 'https://www.allaboutbirds.org/news/how-do-starling-flocks-create-those-mesmerizing-murmurations/', for: 'No bird leads. A change in direction spreads through the flock from bird to bird.' },
+  { label: 'The Irish Times: seven is the magic number for starlings', url: 'https://www.irishtimes.com/news/environment/seven-is-the-magic-number-for-starlings-1.621779', for: 'A news report of the Rome study: each bird follows about seven neighbours, whatever the distance.' },
+  { label: 'Physics Today: statistical physics is for the birds', url: 'https://physicstoday.aip.org/news/statistical-physics-is-for-the-birds', for: 'The three dimensional flock measurements and what they said about how birds respond to each other.' },
+  { label: 'University of Bristol (2017): starlings flock together to confuse predators', url: 'https://bristol.ac.uk/news/2017/january/starlings-confuse-predators-.html', for: 'Larger and denser flocks make it harder to pick out one starling, and murmurations are larger when predators are about.' },
+  { label: 'Smithsonian Magazine: waves rippling through bird flocks', url: 'https://www.smithsonianmag.com/smart-news/how-waves-rippling-through-bird-flocks-help-them-escape-predators-180954792/', for: 'Waves of turning that pass through a flock when a predator comes near.' },
+];
+
+const sourcesNote =
+  'The pages below could not all be opened directly while this edition was made, so most facts were checked through search results that quote them, and each was found in at least two places. The seven neighbours (six or seven in the first paper, 7 plus or minus 1.5 in a later review) come from the Rome study of flocks of a few thousand starlings and the models that followed it. The page’s flock is a toy model after Craig Reynolds’s boids and says so: it is flat and wraps around at the edges, every bird flies at nearly the same speed, a bird sees its nearest neighbours exactly, and the strengths of the three rules are made up to show the idea. Its numbers (the share of birds pointing the same way, the share touching, the number of groups) are the toy’s own and say nothing about real starlings. No leader appears in any real flock described in the sources. How birds sense each other is still an open question, and the page does not claim to know. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A cloud that nobody steers" next="Make a guess" hint="">
+    <figure class="sf-hook">
+      <div class="sf-pic" set:html={close} />
+      <figcaption>A toy flock of 110 birds. The colour of each bird shows which way it points.</figcaption>
+    </figure>
+    <p class="lead">A flock of starlings can hold thousands of birds. It twists, splits and turns as one piece, and no bird is the leader.</p>
+    <p>Each bird only looks at the few birds nearest to it. This page has a toy flock where you can break that, one rule at a time, and send in a falcon.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="sf-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many birds does a starling watch?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Picture one starling in the middle of a flock of thousands. It cannot follow them all. Scientists measured where every bird in real flocks was, and worked out which other birds each one reacts to.</p>
+    <Guess
+      id="guess"
+      prompt="How many other birds does one starling pay attention to?"
+      min={1}
+      max={100}
+      start={30}
+      unit="birds"
+      rightMin={5}
+      rightMax={9}
+      noted="Saved. Now you can build a flock and see how many it needs."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Break the flock, one rule at a time"
+    wide
+    needs={['ran', 'rules-2', 'falcon', 'correct:obs']}
+    todo={[
+      { goal: 'ran', text: 'Press Play and let the flock fly for a few seconds.' },
+      { goal: 'rules-2', text: 'Switch off two of the three rules, one at a time, and watch what changes.' },
+      { goal: 'falcon', text: 'Send the falcon through the flock.' },
+    ]}
+    next="See why"
+    hint="Do the three things in the list, then answer the question, to go on."
+  >
+    <p>This is a toy model. Every bird does three things, looking only at its nearest neighbours: it keeps apart so it does not bump into them, it lines up with the way they point, and it stays close by turning towards them. Nobody tells it where to go. Switch a rule off and the flock changes in a way you can predict. Give each change about ten seconds.</p>
+
+    <div class="sf-sim" data-sf-sim data-start={start}>
+      <figure class="sf-panel">
+        <div class="sf-stage">
+          <div class="sf-pic" data-sf-still set:html={still} />
+          <canvas class="sf-canvas needs-js" data-sf-canvas width="640" height="360" hidden role="img" aria-label="The flock, drawn live. Press and hold on the picture to be the falcon."></canvas>
+        </div>
+        <figcaption>The colour of a bird shows which way it points. A flock that flies together is one colour. Press and hold on the picture to be the falcon.</figcaption>
+      </figure>
+
+      <div class="sf-controls needs-js">
+        <div class="sf-row">
+          <button type="button" class="ed-btn ed-btn-big" data-sf-play aria-pressed="false">Play the flock</button>
+          <button type="button" class="ed-btn ed-btn-big" data-sf-step hidden>Fly ahead 5 seconds</button>
+          <button type="button" class="ed-btn" data-sf-falcon>Send the falcon</button>
+          <button type="button" class="ed-btn ed-btn-quiet" data-sf-reset>Start again</button>
+        </div>
+        <div class="sf-group" role="group" aria-label="The three rules">
+          <p class="sf-label">The rules (on means the birds follow it)</p>
+          <div class="ed-chips">
+            <button type="button" class="ed-chip" data-sf-rule="apart" aria-pressed="true">Keep apart</button>
+            <button type="button" class="ed-chip" data-sf-rule="line" aria-pressed="true">Line up</button>
+            <button type="button" class="ed-chip" data-sf-rule="close" aria-pressed="true">Stay close</button>
+          </div>
+        </div>
+        <div class="sf-group" role="group" aria-label="How many neighbours each bird watches">
+          <p class="sf-label">Neighbours each bird watches</p>
+          <div class="ed-chips">
+            <button type="button" class="ed-chip" data-sf-watch="1" aria-pressed="false">1</button>
+            <button type="button" class="ed-chip" data-sf-watch="3" aria-pressed="false">3</button>
+            <button type="button" class="ed-chip" data-sf-watch="7" aria-pressed="true">7</button>
+            <button type="button" class="ed-chip" data-sf-watch="40" aria-pressed="false">40</button>
+          </div>
+        </div>
+      </div>
+
+      <dl class="sf-read">
+        <div><dt>Birds pointing the same way</dt><dd data-sf-agree>0%</dd></div>
+        <div><dt>Birds touching another bird</dt><dd data-sf-touch>0%</dd></div>
+        <div><dt>Separate groups</dt><dd data-sf-groups>1</dd></div>
+      </dl>
+      <p class="sf-note">Groups are birds closer than a fixed distance to one another. The numbers belong to the toy flock, not to real starlings.</p>
+      <p class="visually-hidden" aria-live="polite" data-sf-say></p>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="You switch off “Stay close”, send the falcon through, and wait. What does the flock look like?"
+      choices={[
+        {
+          id: 'one',
+          text: 'Still one tight flock. The other two rules hold it together.',
+          feedback: 'Lining up keeps birds flying the same way, but it does not pull them back together. After the falcon has scattered them, nothing brings the pieces back to each other.',
+        },
+        {
+          id: 'parts',
+          text: 'Several groups, each flying as one, drifting apart.',
+          correct: true,
+          feedback: 'Each bird still lines up with its neighbours, so every little group flies smoothly. But no rule pulls a bird towards the others, so the groups never meet again. That is what “stay close” is for.',
+        },
+        {
+          id: 'clump',
+          text: 'One heap, with all the birds touching.',
+          feedback: 'A heap is what happens when “keep apart” is off. Switch that one off and look at the number of birds touching.',
+        },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Order without an order-giver" next="Use it" hint="">
+    <p class="lead">Every rule has its own job, and the flock needs all three. Nothing in the picture is steering. The order comes from each bird copying the few birds around it.</p>
+
+    <h3 class="sf-h3">Each rule fixes one failure</h3>
+    <p>With a rule off, the birds fail in a way you can predict. These are the numbers from your own flock. They are the toy’s numbers, and they change a little with every run.</p>
+    <ul class="sf-mine">
+      <li><strong>Line up off.</strong> <span data-sf-mine-line>Not tried yet. Switch this rule off, press Play and give it a few seconds.</span> They still kept apart and stayed close, but each bird flew its own way, like a swarm of midges.</li>
+      <li><strong>Keep apart off.</strong> <span data-sf-mine-touch>Not tried yet. Switch this rule off, press Play and give it a few seconds.</span> The birds crowded into a heap.</li>
+      <li><strong>Stay close off, after the falcon.</strong> <span data-sf-mine-off>Not tried yet. Switch this rule off, send the falcon and wait about ten seconds.</span> Each little group flew smoothly, but nothing pulled the groups back together.</li>
+      <li><strong>All rules on, after the falcon.</strong> <span data-sf-mine-on>Not tried yet. Press “Start again”, send the falcon and wait about ten seconds.</span> Usually far fewer pieces, because “stay close” pulls them back together.</li>
+    </ul>
+
+    <h3 class="sf-h3">A turn passes from bird to bird</h3>
+    <p>When the falcon comes, only the birds near it see it. They turn away, and their neighbours copy them, and those neighbours’ neighbours copy them. The turn crosses the flock like a message passed along a line of people. The sources say that real flocks respond almost at once, whatever their size.</p>
+
+    <h3 class="sf-h3">The number of neighbours</h3>
+    <p>Try one neighbour and the flock breaks into many pieces. With about seven it holds together. Real starlings seem to watch about six or seven neighbours, and it does not matter how close they are. A study of that number found it is a good bargain: six or seven neighbours give the most robustness for each neighbour a bird has to follow. The best number depends on how thick the flock is, not on how many birds it has.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 4, label: 'If you guessed fewer than 5', html: '<strong>You guessed {guess}.</strong> That is fewer than real starlings seem to watch. Your toy flock showed why: with only one or two neighbours it fell into pieces. About seven keeps it together.' },
+        { from: 5, to: 9, label: 'If you guessed 5 to 9', html: '<strong>You guessed {guess}.</strong> That is where the measurements land: about six or seven neighbours for each bird. That is a very small number for a cloud of thousands.' },
+        { from: 10, to: 100, label: 'If you guessed 10 or more', html: '<strong>You guessed {guess}.</strong> The measurements say far fewer: about six or seven neighbours. Most people expect birds to track a crowd. A few are enough, because each of them is tracking a few more.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is this how real flocks work?</p>
+      <p>Partly. The three rules go back to Craig Reynolds’s 1987 program for films. The seven neighbours come from measuring real starlings in 3D. How birds sense each other, and how much more is going on, is still being studied. A toy flock shows that rules like these are enough to make a flock. It does not prove that these are the rules starlings use.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:drones', 'correct:fish', 'correct:robots']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="drones"
+      kind="apply"
+      prompt="A light show flies 300 small drones. Each drone only knows where its few nearest drones are and which way they point. In a test, the drones all fly the same way as a smooth group, but a few collide. Which rule is too weak?"
+      choices={[
+        { id: 'apart', text: 'Keep apart.', correct: true, feedback: 'Lining up and staying close gave a smooth group, but nothing pushes a drone away from one that is too near. That is the rule that stops the heap in your toy flock.' },
+        { id: 'line', text: 'Line up.', feedback: 'They already fly the same way. If this rule were too weak, they would point in different directions.' },
+        { id: 'close', text: 'Stay close.', feedback: 'They already stay together as a group. Too weak a pull would let the group drift apart, not make it collide.' },
+      ]}
+    />
+
+    <Question
+      id="fish"
+      kind="apply"
+      prompt="A fish predator darts in at the edge of a school. Fish on the far side, who cannot see it, turn almost at the same moment. Why?"
+      choices={[
+        { id: 'leader', text: 'A leader fish saw it and gave the signal.', feedback: 'No leader is needed. In your toy flock nobody gave a signal, and the falcon still turned the whole flock.' },
+        { id: 'chain', text: 'Each fish copies the few fish next to it, so the turn passes along the school.', correct: true, feedback: 'The fish that see the danger turn, their neighbours copy them, and so on. The turn can cross the whole school very quickly.' },
+        { id: 'all', text: 'Every fish saw the predator itself.', feedback: 'The ones on the far side could not. The turn reached them through the fish between them and the edge.' },
+      ]}
+    />
+
+    <Question
+      id="robots"
+      kind="apply"
+      prompt="You build a swarm of 200 small robots. Which plan survives better when a few robots break: every robot follows one leader robot, or every robot follows its seven nearest robots?"
+      choices={[
+        { id: 'leader', text: 'Follow one leader. A single plan is more reliable.', feedback: 'It is a single point of failure. If the leader breaks, everyone loses their plan at once.' },
+        { id: 'near', text: 'Follow the seven nearest. No robot is more important than another.', correct: true, feedback: 'Losing a few robots leaves most robots’ neighbours in place, so the rest keep going. A flock loses birds to a falcon and keeps flying in the same way.' },
+        { id: 'both', text: 'They are equally reliable, because both are rules.', feedback: 'The rules differ in what they depend on. One depends on a single robot, the other on no robot in particular.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A flock needs no leader. Each bird follows three short rules about the few birds nearest to it, and the order of the whole flock comes from that. Real starlings seem to watch only about seven neighbours."
+    takeaway="When a large group moves as one, look for a short rule that everyone follows with their neighbours before you look for someone in charge."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed how many birds a starling watches in a flock. Then I broke the flock with one switch.',
+      wrong: 'I guessed a starling watches {guess} other birds. Then I broke the flock with one switch.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

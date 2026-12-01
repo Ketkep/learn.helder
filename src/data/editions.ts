@@ -116,6 +116,24 @@ export const editions: Edition[] = [
       'Choose a way to get an unpredictable result, and say why it works.',
     ],
   },
+  {
+    number: 5,
+    slug: 'starling-rules',
+    date: '2026-12-02',
+    status: 'ready',
+    title: 'The flock with no leader',
+    question: 'Who is leading a flock of thousands of starlings?',
+    teaser:
+      'No bird is in charge, and each one only watches a handful of others. Switch off one rule at a time, send in a falcon, and see what each rule is for.',
+    minutes: 8,
+    subject: 'Nature',
+    accent: '#4B3F72',
+    goals: [
+      'Explain how a flock can move as one with no leader.',
+      'Say what each of the three flocking rules prevents.',
+      'Tell why a few neighbours are enough, and spot the same idea in a school of fish or a robot swarm.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

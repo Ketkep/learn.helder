@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 5: a flock of arrowheads that bends in one wave over a low sun, with one small
+       orange falcon. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#4b3f72"/>
+  <rect y="200" width="400" height="50" fill="#3b2a55"/>
+  <circle cx="290" cy="238" r="40" fill="#e8a15a"/>
+  <rect y="250" width="400" height="50" fill="#0f0c1f"/>
+  <g id="f" fill="#f3ead6">
+    <path d="M60 150l22 -7l-8 7l8 7z"/>
+    <path d="M92 130l22 -4l-8 5l8 6z"/>
+    <path d="M124 112l22 0l-9 6l9 6z"/>
+    <path d="M156 98l22 4l-9 8l7 6z"/>
+    <path d="M188 90l20 8l-11 7l4 7z"/>
+    <path d="M220 88l17 12l-12 5l1 8z"/>
+    <path d="M250 96l12 16l-12 2l-4 9z"/>
+    <path d="M78 176l22 -7l-8 7l8 7z"/>
+    <path d="M110 156l22 -4l-8 5l8 6z"/>
+    <path d="M142 138l22 0l-9 6l9 6z"/>
+    <path d="M174 124l22 4l-9 8l7 6z"/>
+    <path d="M206 116l20 8l-11 7l4 7z"/>
+    <path d="M238 118l16 12l-11 6l0 8z"/>
+    <path d="M268 130l10 16l-11 1l-5 10z"/>
+    <path d="M44 126l22 -7l-8 7l8 7z"/>
+    <path d="M104 100l22 -4l-8 5l8 6z"/>
+    <path d="M136 82l22 0l-9 6l9 6z"/>
+    <path d="M96 202l22 -7l-8 7l8 7z"/>
+    <path d="M128 182l22 -4l-8 5l8 6z"/>
+    <path d="M160 164l22 0l-9 6l9 6z"/>
+    <path d="M192 150l22 4l-9 8l7 6z"/>
+    <path d="M224 146l18 10l-11 7l2 7z"/>
+    <path d="M254 156l12 16l-12 3l-3 9z"/>
+  </g>
+  <path d="M338 70l-30 12l8 4l-8 4z" fill="#ff8a5c"/>
+</svg>

@@ -86,7 +86,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Thomas Ferguson, "Who solved the secretary problem?" (Statistical Science, 1989), Martin Gardner (1960).
 - Care: a puzzle about chance, not advice for life choices, and the page says so.
 
-### A flock with no leader (nature)
+### A flock with no leader (nature) (used: edition No. 5, starling-rules)
 - Hook: no starling leads the flock. Three simple rules per bird make the whole cloud.
 - Mix-up: someone must be steering.
 - The reader: watches a flock on screen, switches each of the three rules off in turn (keep apart, line up, stay close), and chases the flock with the pointer as a falcon.
