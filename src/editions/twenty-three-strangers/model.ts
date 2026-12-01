@@ -8,8 +8,8 @@ export const DAYS = 365;
 /** "any": two people in the room share a birthday. "me": someone in the room shares YOUR birthday. */
 export type Mode = 'any' | 'me';
 
-/** Your birthday in the "me" mode, as a day of the year: 28 November, the day of this edition. */
-export const MY_DAY = 332;
+/** Your birthday in the "me" mode, as a day of the year: 29 November, the day of this edition. */
+export const MY_DAY = 333;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const DAYS_IN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

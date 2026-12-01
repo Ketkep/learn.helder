@@ -29,15 +29,15 @@ npm run preview  # serves the built site, to see what visitors get
 
 ## Daily editions (Learndle)
 
-One edition a day, the same for everyone. The day changes at midnight in **Europe/Amsterdam**. That time zone, the name and the site address are set in one place: `src/lib/daily.ts`.
+One edition a day, the same for everyone. A new edition opens at **midnight in each reader's own time zone**, as their device's clock shows it, as in Wordle. So it reaches Tokyo hours before Amsterdam, and the earliest readers (UTC+14) start a day at 11:00 Amsterdam time the day before (12:00 in summer time). The name, the site address and the home time zone (Europe/Amsterdam, used by the build and the tools) are set in one place: `src/lib/daily.ts`.
 
-**How a day is picked.** The browser works out today's date in Amsterdam time and picks the edition with that date from the schedule, which is built into the page. So the site does not need a rebuild at midnight. Without a script, the home page shows the edition of the day the site was built.
+**How a day is picked.** The browser works out today's date by the reader's own clock and picks the edition with that date from the schedule, which is built into the page. So the site does not need a rebuild at midnight. Without a script, the home page shows the edition of the day the site was built (Amsterdam time). Because every edition is built at least a day ahead, it is already on the site when the first time zone reaches its date.
 
 - An edition before its day is built, but its page only says when it opens. Add `?preview` to the address to see it anyway (for checking). Nothing done in a preview is saved.
 - On a day without an edition, the home page says so plainly and shows the most recent one. It never passes an old edition off as new.
 - When midnight passes while the home page is open, a banner offers the new edition. Nothing changes under the reader. An edition page always stays the same edition.
 
-**Progress** is kept in the browser only (`localStorage`, key `learndle:v1`), with no account. A reader who comes back lands on the step they were on. The streak counts a day when that day's edition was finished on that day, Amsterdam time. Finishing an older one from the archive marks it done, but does not add to the streak. Days without an edition do not break a streak. The rules are in `src/lib/schedule.ts` and are explained on the home page.
+**Progress** is kept in the browser only (`localStorage`, key `learndle:v1`), with no account. A reader who comes back lands on the step they were on. The streak counts a day when that day's edition was finished on that day, by the reader's own clock. Finishing an older one from the archive marks it done, but does not add to the streak. Days without an edition do not break a streak. The rules are in `src/lib/schedule.ts` and are explained on the home page.
 
 **What an edition is.** Six steps, always in this order: the question (a hook that does not add up), your guess, try it (an experiment where one change shows its effect), why (the explanation, which comes back to the reader's own guess), use it (three new situations), done (the discovery in two sentences, a result to share that gives nothing away, the streak, and when the next one opens). A step opens when the reader has done what it asks. Without a script all steps are open and the page reads as an article.
 

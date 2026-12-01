@@ -1,7 +1,7 @@
 // Prints the schedule of daily editions and warns about what a reader would notice: a day without an
 // edition coming up soon, a ready edition without its folder, or the end of the prepared editions.
 //
-//   npm run schedule            the schedule from today (Amsterdam time)
+//   npm run schedule            the schedule from today (Amsterdam time, the home time zone)
 //   npm run schedule -- 2026-12-01   as if it were that day
 //
 // It reads src/data/editions.ts directly (that file has no imports for this reason), and uses the same
@@ -14,7 +14,7 @@ const { editions, checkSchedule } = await import('../src/data/editions.ts');
 const { DAILY, dayAt, addDays, daysBetween } = await import('../src/lib/daily.ts');
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const today = process.argv[2] ?? dayAt(Date.now());
+const today = process.argv[2] ?? dayAt(Date.now(), DAILY.timeZone);
 const sorted = checkSchedule(editions);
 const warnings = [];
 

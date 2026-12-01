@@ -538,3 +538,10 @@ Ideas that fit the same style, not yet built: how a lock works (pins to lift), t
 - facts: No. 4: 1 minus 0.9 to the power 5 is 41 per cent, a run of seven in 100 flips is about 54 per cent of sheets (both recomputed). No. 5: the Ballerini et al. 2008 PNAS result of six to seven topological neighbours (7 plus or minus 1.5 in a later review) matches the search results; falcon and fish claims are worded as the toy's or as general. No change needed.
 - found: nothing wrong. Nothing taken offline.
 - repair list: empty.
+
+## 2026-12-01 Local midnight (by the owner, not a nightly run)
+- the owner asked for two things: an edition live from the first minute of 1 December, and every edition opening at midnight in each reader's own time zone.
+- dates: editions 1 to 4 moved one more day, to 28, 29 and 30 November and 1 December, so No. 4 is the discovery of 1 December and No. 5 (built last night) follows on 2 December. No gap. No. 2's "your birthday" is now 29 November. All preview pictures made again.
+- local midnight: `dayAt()` in `src/lib/daily.ts` now gives the reader's own day in the browser. The build, the page without a script and the tools keep using Europe/Amsterdam. The streak counts by the reader's own clock. Texts say "midnight, your time".
+- what it means for the routine: the first readers (UTC+14) start a day at 11:00 Amsterdam time the day before (12:00 in summer time), so an edition must be pushed and checked by then. Building at 02:38 for tomorrow leaves room. CLAUDE.md and README say so.
+- checked: tests in five time zones (Amsterdam, Tokyo, Kiritimati, Los Angeles, New York) for the home page, the gate before an edition opens, and midnight passing while the page is open. `check-topic.mjs` 0 FAIL on `/`, `/archive/`, `/library/`, Nos. 1, 4 and 5, and three library topics (no library page uses the date code).

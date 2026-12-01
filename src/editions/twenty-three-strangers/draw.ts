@@ -60,7 +60,7 @@ export function wheel(room: Room, mode: Mode): string {
   const say =
     mode === 'any'
       ? `A room of ${n} people, each a dot on their birthday around the year. ${first ? `Shared: ${room.shared.map(dayLabel).join(', ')}.` : 'Nobody shares a birthday.'}`
-      : `A room of ${n} people, you among them, with your birthday on 28 November. ${first ? 'Someone else has your birthday.' : 'Nobody else has your birthday.'}`;
+      : `A room of ${n} people, you among them, with your birthday on 29 November. ${first ? 'Someone else has your birthday.' : 'Nobody else has your birthday.'}`;
   return `<svg viewBox="-20 -20 440 440" role="img" aria-label="${say}" xmlns="http://www.w3.org/2000/svg">
   <rect x="-20" y="-20" width="440" height="440" fill="${PAPER}"/>
   <circle cx="200" cy="200" r="${R}" fill="none" stroke="${LINE}" stroke-width="2"/>

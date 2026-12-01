@@ -323,7 +323,7 @@ function start(root: HTMLElement) {
         text = `Today’s discovery is <a href="${current.path}">No. ${current.number}: ${current.title}</a>. `;
       }
       if (upcoming && upcoming.date === addDays(day, 1)) {
-        text += `The next discovery opens at midnight, Amsterdam time: in ${formatWait(nextDayStart(now).getTime() - now)}.`;
+        text += `The next discovery opens at midnight, your time: in ${formatWait(nextDayStart(now).getTime() - now)}.`;
       } else if (upcoming) {
         text += `The next discovery opens on ${formatDay(upcoming.date)}.`;
       } else {
@@ -401,7 +401,7 @@ function gate(root: HTMLElement, number: number, date: string) {
       return;
     }
     const soon = date === addDays(day, 1) ? ` That is in ${formatWait(nextDayStart(now).getTime() - now)}.` : '';
-    text.textContent = `No. ${number} opens on ${formatDay(date)} at midnight, Amsterdam time.${soon}`;
+    text.textContent = `No. ${number} opens on ${formatDay(date)} at midnight, your time.${soon}`;
   };
   tick();
   window.setInterval(tick, 30000);

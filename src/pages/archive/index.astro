@@ -8,7 +8,7 @@ import { editionCards } from '../../components/daily/meta';
 import '../../styles/daily.css';
 
 const cards = [...editionCards()].reverse();
-const buildDay = dayAt(Date.now());
+const buildDay = dayAt(Date.now(), DAILY.timeZone);
 ---
 
 <BaseLayout

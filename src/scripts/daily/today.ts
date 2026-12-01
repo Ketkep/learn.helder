@@ -1,4 +1,4 @@
-// The home page in the browser: picks the discovery for today (Amsterdam time), shows whether the
+// The home page in the browser: picks the discovery for today (the reader's own day), shows whether the
 // reader has started or finished it, the streak, and when the next one opens. When midnight passes
 // while the page is open, it says so in a banner instead of swapping the page under the reader.
 
@@ -102,7 +102,7 @@ function start(root: HTMLElement) {
     const next = root.querySelector('[data-next]');
     const upcoming = cards.find((c) => c.date > day);
     if (next) {
-      if (upcoming && upcoming.date === addDays(day, 1)) next.textContent = `The next discovery opens at midnight, Amsterdam time: in ${formatWait(nextDayStart(now).getTime() - now)}.`;
+      if (upcoming && upcoming.date === addDays(day, 1)) next.textContent = `The next discovery opens at midnight, your time: in ${formatWait(nextDayStart(now).getTime() - now)}.`;
       else if (upcoming) next.textContent = `The next discovery opens on ${formatDay(upcoming.date)}.`;
       else next.textContent = 'The next discovery is not scheduled yet.';
     }
@@ -143,7 +143,7 @@ function start(root: HTMLElement) {
     const upcoming = cards.find((c) => c.date > day);
     if (next && upcoming && upcoming.date === addDays(day, 1)) {
       const now = Date.now();
-      next.textContent = `The next discovery opens at midnight, Amsterdam time: in ${formatWait(nextDayStart(now).getTime() - now)}.`;
+      next.textContent = `The next discovery opens at midnight, your time: in ${formatWait(nextDayStart(now).getTime() - now)}.`;
     }
   };
   window.setInterval(check, 30000);
