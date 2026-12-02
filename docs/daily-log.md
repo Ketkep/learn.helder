@@ -554,3 +554,10 @@ Ideas that fit the same style, not yet built: how a lock works (pins to lift), t
 - found while building: a quote in an Astro string broke the build once (fixed). The reign span first came out negative (fixed).
 - checks: `npm run check` 0 errors, `npm run build`, `check-topic.mjs` on `/daily/6/?preview` 0 FAIL, Playwright at 1366 and 390 wide (reduced motion on and off): mouse drag, arrow keys, reveal, every feedback, Done step, share text, no sideways scroll.
 - ideas for later: a traffic jam out of nothing, 42 folds to the Moon, seven shuffles, the sound that rises for ever.
+
+## Error check 2026-12-02
+- covered: No. 6 (earth-in-one-year, built last night, opens 3 December), No. 5 (opens today, 2 December) and No. 4 (opened, already checked on 1 December). No. 4 needed no second look beyond `check-topic`.
+- checked: `npm run check` 0 errors, `npm run build`, preview on 4322. `check-topic.mjs` with screenshots on `/daily/6/?preview`: 0 FAIL (only the known faded "Learn" WARN). `/`, `/archive/`, `/library/`, Nos. 4 and 5: 0 FAIL, known WARNs only. Library topics why-shared-birthdays-are-common, how-a-barcode-is-read, how-braille-turns-dots-into-letters: 0 FAIL. Dash scan prints nothing. `og:image` of No. 6 points to its `preview.png`, which I looked at: the title reads at thumbnail size.
+- Playwright walk through No. 6 (1366 and 390 wide, 390 with reduced motion): the guess, mouse drag and arrow keys on all five pins, the reveal, every answer with its feedback, the Done step and share text. No sideways scroll, no console errors, no outside requests. Every answer marked right is right.
+- facts, recomputed from 4.54 billion years in 365 days: life at 3.5 billion years is day 84 (25 March), animals 538.8 million is day 322 (18 November), first dinosaurs 230 million is 13 December, dinosaurs end 66 million is 26 December, Homo sapiens 300,000 years is 34.7 minutes before midnight, the reign 164 million years is 13 days, 66 million years is 5.3 days, one part in 15,000 is 5.7 seconds of a day, 66 cm on a 45.4 m wall. All match the page.
+- found: nothing wrong. Nothing taken offline. repair list: empty.
