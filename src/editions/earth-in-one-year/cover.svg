@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 6: a year of twelve month bars with a clump of pins crowded at the far right. The
+       left eleven months hold one lonely pin. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#7a5a12"/>
+  <g>
+    <rect x="16" y="120" width="31" height="70" fill="#5a4513"/>
+    <rect x="47" y="120" width="28" height="70" fill="#6e5419"/>
+    <rect x="75" y="120" width="31" height="70" fill="#5a4513"/>
+    <rect x="106" y="120" width="30" height="70" fill="#6e5419"/>
+    <rect x="136" y="120" width="31" height="70" fill="#5a4513"/>
+    <rect x="167" y="120" width="30" height="70" fill="#6e5419"/>
+    <rect x="197" y="120" width="31" height="70" fill="#5a4513"/>
+    <rect x="228" y="120" width="31" height="70" fill="#6e5419"/>
+    <rect x="259" y="120" width="30" height="70" fill="#5a4513"/>
+    <rect x="289" y="120" width="31" height="70" fill="#6e5419"/>
+    <rect x="320" y="120" width="30" height="70" fill="#5a4513"/>
+    <rect x="350" y="120" width="34" height="70" fill="#6e5419"/>
+  </g>
+  <circle cx="16" cy="155" r="13" fill="#ffb257" stroke="#241c0b" stroke-width="5"/>
+  <circle cx="102" cy="155" r="13" fill="#f3ead6" stroke="#241c0b" stroke-width="5"/>
+  <g stroke="#241c0b" stroke-width="5">
+    <circle cx="316" cy="92" r="13" fill="#ffb257"/>
+    <circle cx="343" cy="92" r="13" fill="#f3ead6"/>
+    <circle cx="364" cy="92" r="13" fill="#ffb257"/>
+    <circle cx="372" cy="155" r="13" fill="#ffb257"/>
+  </g>
+  <path d="M316 105v40M343 105v40M364 105v40" stroke="#241c0b" stroke-width="3"/>
+  <text x="16" y="232" fill="#f3ead6" font-size="28" font-weight="800" font-family="system-ui, sans-serif">4,540,000,000 years</text>
+  <text x="16" y="266" fill="#f3ead6" font-size="22" font-family="system-ui, sans-serif">in one year</text>
+</svg>

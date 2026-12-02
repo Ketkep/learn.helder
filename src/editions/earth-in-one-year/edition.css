@@ -1,0 +1,194 @@
+/* "Earth in one year": the year strip, five lanes with a pin each, and the result. The pictures use the
+   page's own colours, so they follow light and dark mode. */
+
+.ey-hook {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.ey-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.ey-pic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.ey-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ey-sim {
+  display: grid;
+  gap: 1rem;
+}
+
+/* The pins hang over the ends, so the board has room at both sides */
+.ey-board {
+  padding: 0 1.3rem;
+}
+
+.ey-months {
+  display: flex;
+  margin: 0 0 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ey-months span {
+  min-width: 0;
+  text-align: center;
+}
+
+.ey-lanes {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ey-lane-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 0.8rem;
+  margin: 0 0 0.25rem;
+}
+
+.ey-lane-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.ey-lane-mine {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ey-track {
+  position: relative;
+  height: 2.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.ey-grid {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.ey-grid span {
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+
+.ey-grid span:first-child {
+  border-left: 0;
+}
+
+.ey-pin,
+.ey-real {
+  position: absolute;
+  top: 50%;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: -0.95rem 0 0 -0.95rem;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.ey-pin {
+  border: 3px solid #241c0b;
+  background: #ffb257;
+  box-shadow: 0 2px 0 #241c0b;
+  cursor: grab;
+}
+
+.ey-pin[aria-disabled='true'] {
+  background: #d9c9a3;
+  box-shadow: none;
+  cursor: default;
+}
+
+.ey-real {
+  border: 3px solid #ffffff;
+  background: #1f6f6b;
+  box-shadow: 0 0 0 2px #1f6f6b;
+}
+
+.ey-real[hidden],
+.ey-gap[hidden] {
+  display: none;
+}
+
+.ey-gap {
+  position: absolute;
+  top: 50%;
+  height: 0.35rem;
+  margin-top: -0.18rem;
+  background: #8c8c8c;
+  border-radius: 2px;
+}
+
+.ey-said {
+  margin: 0.3rem 0 0;
+  font-size: 0.95rem;
+}
+
+.ey-said[hidden] {
+  display: none;
+}
+
+.ey-real-nojs {
+  margin: 0.3rem 0 0;
+  font-size: 0.95rem;
+}
+
+.ey-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ey-controls [hidden] {
+  display: none;
+}
+
+.ey-summary {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.ey-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.ey-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

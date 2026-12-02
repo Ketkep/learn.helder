@@ -134,6 +134,24 @@ export const editions: Edition[] = [
       'Tell why a few neighbours are enough, and spot the same idea in a school of fish or a robot swarm.',
     ],
   },
+  {
+    number: 6,
+    slug: 'earth-in-one-year',
+    date: '2026-12-03',
+    status: 'ready',
+    title: 'Earth in one year',
+    question: 'If the whole history of the Earth were one calendar year, on which day would the dinosaurs die out?',
+    teaser:
+      'Drag five events onto a calendar that holds 4.54 billion years, then see where they really fall. Your gut will be off by months.',
+    minutes: 7,
+    subject: 'History',
+    accent: '#7A5A12',
+    goals: [
+      'Place events from deep time on a scale you can picture.',
+      'Say which came later, the first animals, the dinosaurs or people, and by roughly how much.',
+      'Use a scale to compare two spans of time, such as T. rex, Stegosaurus and us.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

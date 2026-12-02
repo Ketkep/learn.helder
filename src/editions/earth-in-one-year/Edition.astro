@@ -1,0 +1,255 @@
+---
+// Learndle No. 6: "Earth in one year". Earth's history laid on a calendar year. The reader drags five
+// events to where they think they fall, then sees where they really fall.
+// The arc: a hook (a year with 4.5 billion years in it), a guess of the month the dinosaurs die out,
+// the experiment (five pins on five lanes, then the real dates), the explanation (the scale is even,
+// so everything recent is squeezed), three new situations, and the end. The sums are in model.ts, the
+// strip picture in draw.ts, the pins in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { DAYS, EVENTS, LENGTHS, MONTH_LETTERS, MYR_PER_DAY, dayAt, realLabel } from './model';
+import { yearStrip } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const perDay = Math.round(MYR_PER_DAY * 10) / 10;
+const reign = Math.round(dayAt(66) - dayAt(230));
+const since = Math.round((DAYS - dayAt(66)) * 10) / 10;
+const seconds = Math.round((300000 / 4.54e9) * 86400 * 10) / 10;
+
+const sources = [
+  { label: 'USGS: the age of the Earth', url: 'https://pubs.usgs.gov/gip/geotime/age.html', for: 'The best estimate for the age of the Earth and the solar system, 4.54 billion years, with an uncertainty of less than 1 per cent.' },
+  { label: 'Britannica: the Cambrian period', url: 'https://www.britannica.com/science/Cambrian-Period', for: 'The Cambrian began about 538.8 million years ago, the time of the burst of animal groups in the fossil record.' },
+  { label: 'Wikipedia: the Cambrian explosion', url: 'https://en.wikipedia.org/wiki/Cambrian_explosion', for: 'The same date, how it moved from 542 to 541 to 538.8 million years, and that two thirds of living animal groups have no fossils.' },
+  { label: 'University of Wisconsin: oldest fossils show life began before 3.5 billion years ago', url: 'https://news.wisc.edu/oldest-fossils-found-show-life-began-before-3-5-billion-years-ago/', for: 'Microfossils in the Apex chert of Western Australia, about 3.5 billion years old, the oldest fossils then known.' },
+  { label: 'UNSW: earliest signs of life in ancient rocks', url: 'https://www.unsw.edu.au/newsroom/news/2019/09/earliest-signs-of-life--scientists-find-microbial-remains-in-anc', for: 'A second report of life near 3.5 billion years ago, and that claims for older traces are contested.' },
+  { label: 'UC Museum of Paleontology: Ischigualasto, Late Triassic', url: 'https://ucmp.berkeley.edu/mesozoic/triassic/ischigualasto.html', for: 'A site with some of the oldest known dinosaurs, from the Late Triassic.' },
+  { label: 'American Museum of Natural History: the earliest known dinosaur', url: 'https://www.amnh.org/explore/videos/dinosaurs-and-fossils/what-is-the-earliest-known-dinosaur', for: 'The first dinosaurs lived around 230 million years ago.' },
+  { label: 'USGS: dinosaurs and people did not live together', url: 'https://pubs.usgs.gov/gip/dinosaurs/together.html', for: 'The non bird dinosaurs died out about 66 million years ago, and the time between Stegosaurus and T. rex is longer than the time between T. rex and us.' },
+  { label: 'Smithsonian Magazine: on dinosaur time', url: 'https://www.smithsonianmag.com/science-nature/on-dinosaur-time-65556840/', for: 'Less time separates us from Tyrannosaurus rex than separated T. rex from Stegosaurus.' },
+  { label: 'Max Planck Society: the first of our kind', url: 'https://www.mpg.de/11322481/', for: 'The Jebel Irhoud fossils, about 300,000 years old, the oldest securely dated Homo sapiens.' },
+  { label: 'Natural History Museum, London: oldest known Homo sapiens fossils', url: 'https://www.nhm.ac.uk/discover/news/2017/june/oldest-known-homo-sapiens-fossils-discovered-in-morocco.html', for: 'The dating of the Morocco fossils, 315,000 years give or take 34,000, and that not everyone agrees on the species.' },
+  { label: 'Wikipedia: the Cosmic Calendar', url: 'https://en.wikipedia.org/wiki/Cosmic_Calendar', for: 'Carl Sagan popularised squeezing time into one year in The Dragons of Eden (1977). His calendar covers the whole universe, this page covers Earth only.' },
+];
+
+const sourcesNote =
+  'Most of the pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The age of Earth (4.54 billion years), the start of the Cambrian (538.8 million years), the end of the non bird dinosaurs (66 million years) and the Jebel Irhoud fossils (about 300,000 years) each appeared in at least two sources. The first dinosaurs are given as about 230 million years: the sources say 228 to 231 depending on the fossil, and the page rounds. The oldest signs of life are given as about 3.5 billion years, and the page says older claims exist and are disputed. The dates on the calendar were worked out here on a straight scale with no leap day (365 days for 4.54 billion years, so one day is about 12.4 million years). The 5.7 seconds, the 66 centimetres and the 13 and 5 day spans in the questions were worked out here as well. Scientists still refine all these dates. Nothing is sent from your browser.';
+
+const months = LENGTHS.map((n, i) => ({ letter: MONTH_LETTERS[i], share: n / DAYS }));
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A year with 4.5 billion years in it" next="Make a guess" hint="">
+    <figure class="ey-hook">
+      <div class="ey-pic" set:html={yearStrip()} />
+      <figcaption>Earth's whole history on one calendar. Every day is the same length: about {perDay} million years.</figcaption>
+    </figure>
+    <p class="lead">Squeeze the whole history of the Earth into one calendar year. The planet forms on 1 January. Today is the stroke of midnight at the end of 31 December.</p>
+    <p>Now ask where things fall. Where do the first animals go? The dinosaurs? Us? You will drag them to where you think they belong, and then see the real calendar.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="ey-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="When do the dinosaurs die out?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>On this calendar, the dinosaurs that are not birds die out on one day. Which part of the year is that in? Go with your first feeling.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="On the calendar of Earth's year, the dinosaurs die out in…"
+      right="dec"
+      noted="Saved. Now you can place five events and see how close you are."
+      choices={[
+        { id: 'early', text: 'January to June.' },
+        { id: 'summer', text: 'July to September.' },
+        { id: 'autumn', text: 'October or November.' },
+        { id: 'dec', text: 'December.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Put five events on the calendar"
+    wide
+    needs={['placed', 'revealed', 'correct:obs']}
+    todo={[
+      { goal: 'placed', text: 'Drag every pin to the day you think the event fell.' },
+      { goal: 'revealed', text: 'Press the button to see where they really fall.' },
+    ]}
+    next="See why"
+    hint="Place all five pins, look at the real dates, then answer the question, to go on."
+  >
+    <p>Each event has its own lane. Drag its pin along the year, or focus the pin and use the arrow keys (Shift for ten days at a time). 1 January is the left edge and midnight on 31 December is the right edge. Guess freely: the real dates are probably not where they feel.</p>
+
+    <div class="ey-sim" data-ey-sim>
+      <div class="ey-board" data-ey-board>
+        <div class="ey-months" aria-hidden="true">
+          {months.map((m) => <span style={`flex: ${m.share.toFixed(4)} 1 0`}>{m.letter}</span>)}
+        </div>
+        <ol class="ey-lanes">
+          {
+            EVENTS.map((e) => (
+              <li class="ey-lane" data-ey-lane={e.id}>
+                <div class="ey-lane-head">
+                  <p class="ey-lane-name">{e.name}</p>
+                  <p class="ey-lane-mine needs-js" data-ey-mine>Your pin: not placed yet</p>
+                </div>
+                <div class="ey-track needs-js" data-ey-track>
+                  <span class="ey-grid" aria-hidden="true">
+                    {months.map((m) => <span style={`flex: ${m.share.toFixed(4)} 1 0`} />)}
+                  </span>
+                  <span class="ey-gap" data-ey-gap hidden aria-hidden="true" />
+                  <span class="ey-real" data-ey-real hidden aria-hidden="true" />
+                  <span class="ey-pin" data-ey-pin role="slider" tabindex="0" aria-label={`${e.name}: your pin`} aria-valuemin="0" aria-valuemax={DAYS - 1} aria-valuenow={Math.round(DAYS / 2)} aria-valuetext="Not placed yet" style="left: 50%" />
+                </div>
+                <p class="ey-said" data-ey-said hidden />
+                <p class="nojs-only ey-real-nojs">Real date: <strong>{realLabel(e)}</strong>. {e.note}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="ey-controls needs-js">
+        <button type="button" class="ed-btn ed-btn-big" data-ey-reveal disabled>Show where they really fall</button>
+        <button type="button" class="ed-btn ed-btn-quiet" data-ey-again hidden>Place them again</button>
+      </div>
+      <p class="ey-summary" data-ey-summary aria-live="polite"></p>
+      <p class="ey-note">Tan is your pin. Teal is where the event really falls. The calendar has 365 days of the same length and no leap day, so one day is about {perDay} million years. Dates are the best estimates the sources give, rounded.</p>
+      <p class="visually-hidden" aria-live="polite" data-ey-say></p>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="On the real calendar, which stretch is longer: the dinosaurs' whole reign (the first dinosaurs to the day they die out), or the time since they died out?"
+      choices={[
+        {
+          id: 'since',
+          text: 'The time since they died out. They are long gone.',
+          feedback: `Look at the lanes. The first dinosaurs show up on ${realLabel(EVENTS[2])} and they die out on ${realLabel(EVENTS[3])}. After that comes only about ${since} days to midnight.`,
+        },
+        {
+          id: 'reign',
+          text: `The reign. About ${reign} days against about ${since}.`,
+          correct: true,
+          feedback: `The dinosaurs ruled about 164 million years, which is about ${reign} days on this calendar. Since they died out, about 66 million years have passed, about ${since} days. The calendar shows it because every day is the same length.`,
+        },
+        {
+          id: 'same',
+          text: 'They are about equal.',
+          feedback: 'Compare the gaps in the lanes: from 13 December to 26 December, and from 26 December to the end of the year. One is clearly longer.',
+        },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Everything interesting happens at the end" next="Use it" hint="">
+    <p class="lead">The calendar has no trick in it. Every day is {perDay} million years, from the first day to the last. Nearly all the animal stories we know sit in the final weeks, because that is where the animal fossils are.</p>
+
+    <h3 class="ey-h3">Your pins</h3>
+    <p>On average your pins were <strong data-ey-mine-avg>not measured yet</strong> from the real date, and <strong data-ey-mine-early>not measured yet</strong> were too early. If your pins were mostly early, that is a common slip: deep time feels like a long, even stretch, so the middle of the year feels like the middle of the story.</p>
+
+    <h3 class="ey-h3">Why it feels wrong</h3>
+    <p>We understand time by what we can imagine: a lifetime, a few centuries. Past that, a million years and a billion years both feel like "a very long time", and they get squeezed together. The calendar undoes that squeeze. A billion years is about 80 days. The animals show up in mid November, so for most of the year, life on Earth is mostly microbes.</p>
+
+    <h3 class="ey-h3">Dinosaurs and us</h3>
+    <p>The dinosaurs ruled for about {reign} days and ended on 26 December. The oldest known Homo sapiens fossils appear about 35 minutes before the end of the year. The same scale shows how soon after the dinosaurs we come, and also how much longer the dinosaurs lasted than we have so far.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['early'], label: 'If you guessed January to June', html: '<strong>You guessed the first half of the year.</strong> The first half of the year holds only microbes. The dinosaurs die out on 26 December, and the first animals do not turn up until mid November.' },
+        { when: ['summer'], label: 'If you guessed July to September', html: '<strong>You guessed the summer.</strong> The calendar is still mostly microbes then. The animals fill the fossil record in mid November, and the dinosaurs die out on 26 December.' },
+        { when: ['autumn'], label: 'If you guessed October or November', html: '<strong>You guessed autumn.</strong> That is where the first animals are, in mid November. The dinosaurs come much later, and die out on 26 December.' },
+        { when: ['dec'], label: 'If you guessed December', html: '<strong>You guessed December.</strong> Right. They arrive on 13 December and die out on 26 December. Not many people expect it to be so late.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is this the Cosmic Calendar?</p>
+      <p>It is the same idea. Carl Sagan made it famous in 1977 with a calendar for the whole universe, 13.8 billion years. This page covers only Earth, 4.54 billion years. The dates are the best estimates today, and they change as new fossils turn up.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:day', 'correct:rex', 'correct:wall']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="day"
+      kind="apply"
+      prompt="Squeeze Earth's history into one day instead, midnight to midnight. The oldest known Homo sapiens fossils, about 300,000 years old, appear…"
+      choices={[
+        { id: 'noon', text: 'Around six in the evening.', feedback: '300,000 years is a tiny part of 4.54 billion years, about one part in 15,000. An evening is a quarter of a day.' },
+        { id: 'min', text: 'About ten minutes before midnight.', feedback: 'Ten minutes is a hundredth of a day. We are a lot smaller than that: about one part in 15,000.' },
+        { id: 'sec', text: `About ${seconds} seconds before midnight.`, correct: true, feedback: `300,000 divided by 4.54 billion is about one part in 15,000. One day has 86,400 seconds, and 86,400 divided by 15,000 is about ${seconds} seconds.` },
+      ]}
+    />
+
+    <Question
+      id="rex"
+      kind="apply"
+      prompt="Tyrannosaurus rex lived about 68 to 66 million years ago. Stegosaurus lived about 150 million years ago. Which is true?"
+      choices={[
+        { id: 'steg', text: 'T. rex lived closer in time to Stegosaurus than to us.', feedback: 'Do the gaps: from Stegosaurus to T. rex is about 80 million years. From T. rex to today is about 66 million years.' },
+        { id: 'us', text: 'T. rex lived closer in time to us than to Stegosaurus.', correct: true, feedback: 'The gap from T. rex to us is about 66 million years, shorter than the roughly 80 million years between Stegosaurus and T. rex. Films put them together, but they never met.' },
+        { id: 'same', text: 'It is about the same both ways.', feedback: 'Subtract: about 80 million years on one side and about 66 on the other. They are not the same.' },
+      ]}
+    />
+
+    <Question
+      id="wall"
+      kind="apply"
+      prompt="A museum paints Earth's history along a 45.4 metre wall, one metre for every 100 million years, with Earth forming at one end and today at the other. How far from today's end do the dinosaurs die out?"
+      choices={[
+        { id: 'cm', text: 'About 66 centimetres.', correct: true, feedback: '66 million years is 0.66 of the 100 million years that one metre stands for, so 66 centimetres. The dinosaurs’ whole reign is a stretch of about 1.6 metres, and it ends 66 centimetres from the end of the wall.' },
+        { id: 'm', text: 'About 6.6 metres.', feedback: 'One metre is 100 million years, so 66 million years is less than one metre.' },
+        { id: 'half', text: 'About halfway along, 22 metres.', feedback: 'Halfway would be 2.27 billion years ago, long before animals. The dinosaurs are far nearer today.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="Squeeze Earth's history into one year and almost everything we know sits in the last weeks: animals in mid November, the dinosaurs from 13 to 26 December, and the oldest known Homo sapiens fossils in the last 35 minutes of the year."
+    takeaway="When a span of time is far too big to picture, put it on a scale you can picture and do the sums, instead of trusting the feeling."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed when the dinosaurs die out on a calendar of Earth’s whole history. Then I dragged five events onto it.',
+      wrong: 'I guessed when the dinosaurs die out on a calendar of Earth’s whole history, and I was off. Then I dragged five events onto it.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

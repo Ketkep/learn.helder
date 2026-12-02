@@ -106,7 +106,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Frank Benford (1938), Simon Newcomb (1881), Theodore Hill (1995), the source of every built-in list.
 - Care: no claims that a real person or company cheated. The test is a hint, never proof.
 
-### Earth's history as one year (history)
+### Earth's history as one year (history) (used: edition No. 6, earth-in-one-year)
 - Hook: if the Earth's history were squeezed into one year, people would show up in the last minutes of 31 December.
 - Mix-up: dinosaurs and people feel close together in time.
 - The reader: drags along a calendar year and lands on events, then guesses where the first animals, the dinosaurs and the first farmers go before the page places them.
