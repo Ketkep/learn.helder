@@ -1,0 +1,201 @@
+/* "Pick three flips": the coin strip, the pattern picker, the scoreboard and the table of replies. The
+   pictures carry their own colours, the same in light and dark mode. */
+
+.pf-hook,
+.pf-panel {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.pf-hook figcaption,
+.pf-panel figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.pf-pic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.pf-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pf-sim {
+  display: grid;
+  gap: 1rem;
+}
+
+.pf-label {
+  margin: 0 0 0.3rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.pf-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pf-slot {
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 3px solid #0d2a30;
+  border-radius: 50%;
+  box-shadow: 0 4px 0 #0d2a30;
+  color: #0d2a30;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pf-slot[data-c='H'] {
+  background: #ffb257;
+}
+
+.pf-slot[data-c='T'] {
+  background: #7fd0c4;
+}
+
+.pf-slot:active {
+  box-shadow: 0 1px 0 #0d2a30;
+  transform: translateY(3px);
+}
+
+.pf-arrow {
+  margin-left: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.pf-page {
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.pf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pf-read {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .pf-read {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pf-read div {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pf-read dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.pf-read dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-bar {
+  height: 0.9rem;
+  border-radius: 999px;
+  background: #3a8f86;
+  overflow: hidden;
+}
+
+.pf-bar-you {
+  display: block;
+  height: 100%;
+  background: #e59a3a;
+}
+
+.pf-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.pf-exact p {
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+}
+
+.pf-details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+}
+
+.pf-details summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.pf-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pf-table th,
+.pf-table td {
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.pf-table tr[aria-current='true'] {
+  background: var(--hover-tint);
+}
+
+.pf-rowbtn {
+  padding: 0.2rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.pf-mine {
+  font-weight: 700;
+}
+
+.pf-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

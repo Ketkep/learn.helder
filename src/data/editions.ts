@@ -152,6 +152,24 @@ export const editions: Edition[] = [
       'Use a scale to compare two spans of time, such as T. rex, Stegosaurus and us.',
     ],
   },
+  {
+    number: 7,
+    slug: 'pick-three-flips',
+    date: '2026-12-04',
+    status: 'ready',
+    title: 'Pick three flips',
+    question: 'You pick any three coin flips, then the page picks its own. Who wins more often?',
+    teaser:
+      'Every pattern of three flips is as likely as any other. Play the page with a fair coin, and find out why it still comes out ahead.',
+    minutes: 7,
+    subject: 'Games',
+    accent: '#0F6270',
+    goals: [
+      'Tell apart "which pattern is likelier" and "which pattern comes first".',
+      'Say why picking second gives an edge, and build the reply to a pick.',
+      'Spot the same idea in waiting times and in games where no choice is best.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

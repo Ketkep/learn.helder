@@ -46,7 +46,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Bayer and Diaconis (1992) on seven shuffles, the number 52 factorial, faro shuffles returning after eight.
 - Care: no betting or casino framing.
 
-### Pick three flips, I pick better (games)
+### Pick three flips, I pick better (games) (used: edition No. 7, pick-three-flips)
 - Hook: you choose any pattern of three coin flips. The page always picks a pattern that turns up first more often than yours.
 - Mix-up: every pattern of three is equally likely, so no pattern can beat another.
 - The reader: plays rounds against the page with a coin flipped on screen, then sees the page's rule.

@@ -1,0 +1,279 @@
+---
+// Learndle No. 7: "Pick three flips". The reader picks a pattern of three coin flips, the page picks
+// one after seeing it, and a coin is flipped until one pattern comes up. The page wins far more often.
+// The arc: a hook (the page always picks better), a guess of who wins, the experiment (rounds with a
+// coin, then the exact table), the explanation (HHH can only win on the first three flips), three new
+// situations, and the end. The sums are in model.ts, the pictures in draw.ts, the controls in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { PATTERNS, chanceFirst, pageChance, reply } from './model';
+import { stripSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const pc = (x: number) => `${Math.round(x * 1000) / 10}`;
+const rows = PATTERNS.map((p) => ({ p, r: reply(p), c: pc(pageChance(p)) }));
+const hhh = pc(pageChance('HHH'));
+const c1 = pc(chanceFirst('HHT', 'HTT'));
+const c2 = pc(chanceFirst('HTT', 'TTH'));
+const c3 = pc(chanceFirst('TTH', 'THH'));
+const c4 = pc(chanceFirst('THH', 'HHT'));
+const still = stripSvg('HTHH', 'HHH', 'THH', 'page');
+
+const sources = [
+  { label: 'Plus Magazine: Penney ante, the coin game', url: 'https://plus.maths.org/content/tags/penney-ante', for: 'The game and Conway’s leading number method, with the pair HHH and THH worked through. For patterns of three, whatever the first player picks, the second can pick a better one.' },
+  { label: 'Yutaka Nishiyama: Penney ante (Haverford College copy)', url: 'https://blogsarchive.sites.haverford.edu/mathproblemsolving/files/2011/06/Penney-Ante.pdf', for: 'A worked account of the game and its odds, with Player A choosing HHH and Player B choosing THH.' },
+  { label: 'Joshua Miller: Penney’s game odds from no arbitrage (arXiv)', url: 'https://arxiv.org/abs/1904.09888', for: 'A proof that Conway’s formula gives the odds for any two patterns, checked on a two flip example.' },
+  { label: 'Penney’s game odds from no arbitrage (PDF copy)', url: 'https://mathwo.github.io/assets/files/penney_game/penneys_game_odds_from_no-arbitrage.pdf', for: 'The same paper, a second copy.' },
+  { label: 'Humble and Nishiyama: the randomness game, a card version of Penney’s game', url: 'https://mathwo.github.io/assets/files/penney_game/humble-nishiyama_randomness_game-a_new_variation_on_penneys_coin_game.pdf', for: 'Walter Penney’s 1969 game and a version with a pack of cards. The first player is at a disadvantage.' },
+  { label: 'Variants of Penney’s game (arXiv)', url: 'https://arxiv.org/pdf/2006.13002', for: 'That HH takes 6 flips on average and HT takes 4, although either is equally likely to come first when they race.' },
+  { label: 'University of Warwick: sample lecture notes on waiting times for coin patterns', url: 'https://warwick.ac.uk/fac/sci/statistics/undergraduate/offerholders-post-2020/samplelecture/00000_notes_web.pdf', for: 'The waiting time for HT is 4 flips and for HH is 6.' },
+  { label: 'Coin flipping and waiting time paradoxes (arXiv)', url: 'https://arxiv.org/pdf/2601.16580', for: 'The mean waiting times for HH and HT again, in a second paper.' },
+  { label: 'Wikipedia: Penney’s game', url: 'https://en.wikipedia.org/wiki/Penney%27s_game', for: 'The winning replies for each pick, the odds, and that the relation is not transitive.' },
+];
+
+const sourcesNote =
+  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The rule for the page’s reply and the exact odds (7 to 1 for THH against HHH, and the rest of the table) were worked out here twice, by following the last two flips and by Conway’s leading number formula, and the two agree for all 56 pairs. A simulation of 200,000 rounds of HHH against THH gave 87.4 per cent for the page against the exact 87.5. The waiting times of 6 and 4 flips come from the papers above. The page is a toy: it assumes a fair coin with flips that do not affect each other, and uses your browser’s random numbers in place of a coin. It is a game of chance for fun, with no money in it. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="You pick first. The page picks better" next="Make a guess" hint="">
+    <figure class="pf-hook">
+      <div class="pf-pic" set:html={still} />
+      <figcaption>A made-up round. A coin is flipped until your pattern or the page’s comes up. Here the page wins on the fourth flip.</figcaption>
+    </figure>
+    <p class="lead">You choose any pattern of three coin flips, such as heads, heads, heads. Then the page chooses its own, after seeing yours. A fair coin is flipped until one of the two patterns comes up. That pattern wins.</p>
+    <p>Every pattern of three is just as likely as any other at any spot in the flips. So it sounds like a fair game. It is not.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="pf-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="Who wins more often?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>You pick a pattern of three flips. The page picks another one after seeing yours. A fair coin decides. Over many rounds, who wins more often?</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="Over many rounds, who wins more often?"
+      right="page"
+      noted="Saved. Now you can play it and see."
+      choices={[
+        { id: 'even', text: 'Neither. Any pattern is as likely as any other, so it is fair.' },
+        { id: 'you', text: 'You do. You picked first, and the page has to pick something else.' },
+        { id: 'page', text: 'The page does, whatever pattern you pick.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Play the page"
+    wide
+    needs={['rounds-30', 'two-picks', 'table', 'correct:obs']}
+    todo={[
+      { goal: 'rounds-30', text: 'Play at least 30 rounds with one pattern.' },
+      { goal: 'two-picks', text: 'Pick a second pattern and play at least 20 rounds with it.' },
+      { goal: 'table', text: 'Open the table of all eight picks.' },
+    ]}
+    next="See why"
+    hint="Do the three things in the list, then answer the question, to go on."
+  >
+    <p>Press the coins to set your pattern. The page picks its reply by a rule, and you will see it. Then flip. “Flip once” adds one flip. “Finish this round” keeps flipping until one pattern shows. “Play 100 rounds” does a hundred at once. It is a game with a coin, with nothing at stake.</p>
+
+    <div class="pf-sim" data-pf-sim>
+      <div class="pf-pick needs-js" role="group" aria-label="Your pattern">
+        <p class="pf-label">Your pattern. Press a coin to change it.</p>
+        <div class="pf-slots">
+          <button type="button" class="pf-slot" data-pf-slot data-c="H">H</button>
+          <button type="button" class="pf-slot" data-pf-slot data-c="H">H</button>
+          <button type="button" class="pf-slot" data-pf-slot data-c="H">H</button>
+          <span class="pf-arrow" aria-hidden="true">the page picks</span>
+          <span class="pf-page" data-pf-pagepat>T H H</span>
+        </div>
+      </div>
+
+      <figure class="pf-panel">
+        <div class="pf-pic" data-pf-strip set:html={stripSvg('', 'HHH', 'THH', null)} />
+        <figcaption>The last twelve flips. When a round ends, the three flips that ended it are ringed.</figcaption>
+      </figure>
+
+      <div class="pf-controls needs-js">
+        <button type="button" class="ed-btn" data-pf-flip>Flip once</button>
+        <button type="button" class="ed-btn" data-pf-finish>Finish this round</button>
+        <button type="button" class="ed-btn ed-btn-big" data-pf-many>Play 100 rounds</button>
+        <button type="button" class="ed-btn ed-btn-quiet" data-pf-reset>Clear the score for this pattern</button>
+      </div>
+
+      <dl class="pf-read">
+        <div><dt>You won</dt><dd data-pf-you>0</dd></div>
+        <div><dt>The page won</dt><dd data-pf-page>0</dd></div>
+        <div><dt>Rounds</dt><dd data-pf-n>0</dd></div>
+        <div><dt>Page’s share</dt><dd data-pf-share>no rounds yet</dd></div>
+      </dl>
+      <div class="pf-bar" aria-hidden="true"><span class="pf-bar-you" data-pf-bar-you style="width: 50%"></span></div>
+      <p class="pf-note">Amber is you, teal is the page. The score is for the pattern you have set now. The coin is a fair one, simulated by your browser.</p>
+
+      <div class="pf-exact needs-js">
+        <button type="button" class="ed-btn" data-pf-exact disabled>Show the exact chance (after 30 rounds)</button>
+        <p data-pf-exact-out aria-live="polite"></p>
+      </div>
+
+      <details class="pf-details needs-js" data-pf-details>
+        <summary>All eight picks, with the page’s reply and its exact chance</summary>
+        <p>Press a pattern to pick it and play it.</p>
+        <table class="pf-table">
+          <thead><tr><th scope="col">You pick</th><th scope="col">The page picks</th><th scope="col">Page wins</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr data-pf-row={r.p}>
+                <td><button type="button" class="pf-rowbtn">{r.p}</button></td>
+                <td>{r.r}</td>
+                <td>{r.c} per cent</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+      <p class="visually-hidden" aria-live="polite" data-pf-say></p>
+
+      <div class="nojs-only">
+        <p>The page’s reply to each pick, with its exact chance of winning:</p>
+        <ul>
+          {rows.map((r) => <li>You pick {r.p}, the page picks {r.r}, and the page wins {r.c} per cent of rounds.</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Whatever you picked, the page came out ahead. What is the best explanation?"
+      choices={[
+        {
+          id: 'coin',
+          text: 'The page’s coin is not fair.',
+          feedback: 'Both patterns race on the same fair coin, and any particular three flips come up at a given spot with the same chance, one in eight. The page does not change the coin. It changes which pattern it takes.',
+        },
+        {
+          id: 'rule',
+          text: 'It picks a pattern that sets up where yours can go wrong, so it often finishes first.',
+          correct: true,
+          feedback: 'The page’s pattern is built from yours: the opposite of your middle flip, then your first two. When you are partway to yours, you often slip into the page’s. It is a choice, not a trick with the coin.',
+        },
+        {
+          id: 'luck',
+          text: 'Luck. With more rounds the two would even out.',
+          feedback: 'Luck would even out. Play more rounds and the page’s share settles at its exact chance, not at half.',
+        },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Which pattern is first matters, not which is likelier" next="Use it" hint="">
+    <p class="lead">At any spot, all eight patterns are equally likely. The race is a different question: which pattern shows up first. Here the order of choosing is the whole trick.</p>
+
+    <h3 class="pf-h3">Take HHH against THH</h3>
+    <p>HHH can only win if the very first three flips are heads, heads, heads. That has a chance of 1 in 8. If a tail comes up first, then the first time two heads follow it, THH is complete. HHH cannot finish before that, because it needs three heads in a row and any run of heads that follows a tail ends with THH already on the table. So THH comes first in 7 rounds out of 8: {hhh} per cent for the page.</p>
+    <p class="pf-mine" data-pf-mine>Play at least 30 rounds with one pattern and your own number appears here.</p>
+
+    <h3 class="pf-h3">The reply rule</h3>
+    <p>For any pattern you pick, the page takes the opposite of your middle flip, then your first two. After HHT, that is THH. After THT, it is TTH. The page’s last two flips are your first two, so it has a head start whenever you are part of the way there. The table you opened shows that the reply beats every pick, from 2 rounds in 3 up to 7 in 8.</p>
+
+    <h3 class="pf-h3">Nobody wins by a bigger secret</h3>
+    <p>No pattern is best. Each pick has a reply that beats it, so the one who chooses second always has an edge. For patterns of three flips, whatever the first player picks, the second can pick a better one. The method for working out the odds for any two patterns is John Conway’s.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['even'], label: 'If you guessed fair', html: '<strong>You guessed it is fair.</strong> Each pattern is equally likely at any spot, so fair is a natural guess. But the race is about which comes first, and there the page wins {hhh} per cent against HHH and at least 2 in 3 against every other pick.' },
+        { when: ['you'], label: 'If you guessed you', html: '<strong>You guessed you win more.</strong> Picking first feels like an advantage. Here it is the other way round: the player who sees the other pattern first picks a reply and wins at least 2 rounds in 3.' },
+        { when: ['page'], label: 'If you guessed the page', html: '<strong>You guessed the page.</strong> Right. It sees your pattern first, and its reply wins at least 2 rounds in 3, and 7 in 8 against HHH or TTT.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is it really not a cheat?</p>
+      <p>The coin is fair and nothing about your flips is known to the page. The page only chooses after you. If the page had to choose first, you could do the same to it.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:wait', 'correct:cycle', 'correct:four']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="wait"
+      kind="apply"
+      prompt="You flip a coin until you see two heads in a row (HH). A friend flips until they see a head and then a tail (HT). Each of you starts fresh. On average, who is done sooner?"
+      choices={[
+        { id: 'same', text: 'The same. Both patterns are equally likely at any spot.', feedback: 'Equally likely at a spot is not the same as equally quick to arrive. Think of what a miss costs: what do you have left after a failed try?' },
+        { id: 'ht', text: 'Your friend. HT takes about 4 flips, HH about 6.', correct: true, feedback: 'After a head, your friend loses nothing when another head comes, because it is still a head waiting for a tail. You lose everything when a tail comes after a head, and start again. The papers give about 4 flips for HT and 6 for HH.' },
+        { id: 'hh', text: 'You. Two heads in a row looks easier to spot.', feedback: 'It looks simpler, but it restarts more often. A tail after your first head sends you back to nothing.' },
+      ]}
+    />
+
+    <Question
+      id="cycle"
+      kind="apply"
+      prompt={`The page's rule gives these results: HHT usually beats HTT (${c1} per cent), HTT usually beats TTH (${c2} per cent), and TTH usually beats THH (${c3} per cent). So does HHT usually beat THH?`}
+      choices={[
+        { id: 'yes', text: 'Yes. If A beats B and B beats C, then A beats C.', feedback: 'That chain works for heights and for numbers, but not here. Check the exact chances: THH beats HHT.' },
+        { id: 'no', text: 'No. THH beats HHT, so the chain goes round in a circle.', correct: true, feedback: `THH beats HHT ${c4} per cent of the time. The beating goes round in a circle, so there is no best pattern. Games like this are called non-transitive.` },
+        { id: 'tie', text: 'They tie.', feedback: 'They do not: THH wins about three rounds in four.' },
+      ]}
+    />
+
+    <Question
+      id="four"
+      kind="apply"
+      prompt="A friend says: let us use patterns of four flips instead of three. With more flips to choose from, it will be fairer. Will it?"
+      choices={[
+        { id: 'fair', text: 'Yes. More flips, more patterns, so nobody has an edge.', feedback: 'More patterns do not remove the edge. The sources say that for patterns of three or more flips, whatever the first player picks, the second can pick a better one.' },
+        { id: 'edge', text: 'No. Whoever picks second can still find a better pattern.', correct: true, feedback: 'The same method works for longer patterns. For three or more flips, the second player has a reply that beats any first pick.' },
+        { id: 'first', text: 'It flips round: the first picker now has the edge.', feedback: 'No. It never flips. Seeing the other pattern is the advantage, and the second player always sees it.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="In a race between patterns of three coin flips, the one who picks second has the edge, by at least 2 rounds in 3. Every pattern is equally likely at any spot, but the race is about which comes first."
+    takeaway="When two choices race and one is made after seeing the other, the later choice can be built to win more often, even on a fair coin."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed who wins when two patterns of coin flips race. Then I played the page.',
+      wrong: 'I guessed who wins when two patterns of coin flips race, and I was off. Then I played the page.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
