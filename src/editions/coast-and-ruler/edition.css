@@ -1,0 +1,139 @@
+/* "The coast that grows with your ruler": the board, the ruler, the readouts and the chart. The pictures
+   carry their own colours, the same in light and dark mode. */
+
+.cr-hook,
+.cr-panel {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.cr-hook figcaption,
+.cr-panel figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.cr-pic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.cr-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.cr-sim {
+  display: grid;
+  gap: 1rem;
+}
+
+.cr-main,
+.cr-side {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .cr-sim {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.cr-label {
+  margin: 0 0 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.cr-ruler {
+  padding: 0 1.1rem;
+}
+
+.cr-track {
+  position: relative;
+  height: 2.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.cr-bar {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 0.7rem;
+  margin-top: -0.35rem;
+  border-radius: 4px;
+  background: #c2410c;
+}
+
+.cr-handle {
+  position: absolute;
+  top: 50%;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: -0.95rem 0 0 -0.95rem;
+  box-sizing: border-box;
+  border: 3px solid #3b3b2a;
+  border-radius: 50%;
+  background: #ffb257;
+  box-shadow: 0 2px 0 #3b3b2a;
+  cursor: grab;
+}
+
+.cr-read {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.cr-read div {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.cr-read dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.cr-read dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.cr-chart {
+  max-width: 34rem;
+}
+
+.cr-mine {
+  font-weight: 700;
+}
+
+.cr-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

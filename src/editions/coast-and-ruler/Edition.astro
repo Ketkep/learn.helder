@@ -1,0 +1,257 @@
+---
+// Learndle No. 8: "The coast that grows with your ruler". The reader drags the end of a ruler and a pair of
+// dividers walks round a shape. A circle settles on one length, a straight road never changes, and a
+// rough island keeps growing as the ruler shrinks.
+// The arc: a hook (Britain is 2,800 km or 3,400 km), a guess about a shorter ruler, the experiment, the
+// explanation (rough shapes have more detail at every scale), three new situations, and the end. The
+// sums are in model.ts, the pictures in draw.ts, the ruler in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { SHAPES, measure } from './model';
+import { boardSvg, chartSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = boardSvg('island', 150, 'A toy island with a ruler of 150 units walked once round it. The orange line joins the footprints.');
+const still = boardSvg('island', 160, 'A toy island with a ruler of 160 units walked once round it.');
+const big = Math.round(measure(SHAPES.island, 240).mean);
+const small = Math.round(measure(SHAPES.island, 6).mean);
+const times = (small / big).toFixed(1);
+const half1 = measure(SHAPES.island, 80).mean;
+const half2 = measure(SHAPES.island, 40).mean;
+const halfPct = Math.round((half2 / half1 - 1) * 100);
+const britPct = Math.round((3400 / 2800 - 1) * 100);
+const group = (n: number) => n.toLocaleString('en-US');
+
+const sources = [
+  { label: 'Wikipedia: the coastline paradox', url: 'https://en.wikipedia.org/wiki/Coastline_paradox', for: 'Great Britain measured with 100 km units is about 2,800 km, and with 50 km units about 3,400 km. Lewis Fry Richardson studied it first, and Benoit Mandelbrot built on that in 1967.' },
+  { label: 'Country Life: why we do not know how long the UK coastline is', url: 'https://www.countrylife.co.uk/nature/why-dont-we-know-how-long-the-uk-coastline-is', for: 'The same two figures for Britain, 2,800 km and 3,400 km, in a second source.' },
+  { label: 'Wolfram MathWorld: the coastline paradox', url: 'https://mathworld.wolfram.com/CoastlineParadox.html', for: 'The paradox stated, and that the measured length depends on the length of the ruler.' },
+  { label: 'Wolfram Demonstrations: how long is the coast of Britain?', url: 'https://demonstrations.wolfram.com/HowLongIsTheCoastOfBritain/', for: 'Measuring a coast with dividers of different lengths, the same method as this page.' },
+  { label: 'University of California, Irvine: fractal geometry notes', url: 'https://www.math.uci.edu/~ndonalds/math161/fractals.html', for: 'The Koch curve: each step multiplies its length by 4/3, so its length has no limit, and its dimension is log 4 over log 3, about 1.26.' },
+  { label: 'University of British Columbia: dimension of the Koch snowflake', url: 'https://personal.math.ubc.ca/~cass/courses/m308-03b/projects-03b/skinner/ex-dimension-koch_snowflake.htm', for: 'The dimension of the Koch curve worked out, a second source.' },
+  { label: 'Yale: box counting dimension', url: 'https://gauss.math.yale.edu/fractals/FracAndDim/BoxDim/BoxDim.html', for: 'How the dimension of a rough curve comes from counting boxes of different sizes.' },
+  { label: 'NRICH (University of Cambridge): fractal curves', url: 'https://nrich.maths.org/content/id/4759/canon__ttm.html', for: 'The Koch curve and why a bounded shape can have a boundary of infinite length.' },
+];
+
+const sourcesNote =
+  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The two figures for Britain (about 2,800 km with a 100 km ruler and 3,400 km with a 50 km ruler) appear in two sources. The idea that a rough curve has no single length comes from Richardson and Mandelbrot and from the Koch curve sources. The island on the page is not a real coast: it is made by a rule (random bumps on bumps) with the same random numbers every time, and the units are made up. The ruler walks along the drawn outline, and the length shown is the mean over 16 starting points, because one start can land badly on a corner. Its numbers belong to the toy island and say nothing about a real coast. The growth of 21 per cent for Britain when the ruler is halved was worked out here from the two figures. No dimension is given for Britain because no source for one was found. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="One coast, two lengths" next="Make a guess" hint="">
+    <figure class="cr-hook">
+      <div class="cr-pic" set:html={hook} />
+      <figcaption>A made-up island measured with a ruler of 150 units. The orange line joins the footprints of the ruler.</figcaption>
+    </figure>
+    <p class="lead">Measure the coast of Britain with a ruler 100 km long and you get about 2,800 km. Measure it with a ruler 50 km long and you get about 3,400 km. Both are measured correctly.</p>
+    <p>On this page you set the ruler yourself, and walk it round a coast, a circle and a road.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="cr-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="What does a shorter ruler do?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>You walk a ruler round a rough coast and count the steps. Then you do it again with a shorter ruler. A shorter ruler can follow smaller bays and bumps.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="With the shorter ruler, the length of the coast you measure is…"
+      right="longer"
+      noted="Saved. Now you can set the ruler and see."
+      choices={[
+        { id: 'same', text: 'about the same, just a little more exact.' },
+        { id: 'longer', text: 'clearly longer, and longer again with a still shorter ruler.' },
+        { id: 'shorter', text: 'shorter, because the ruler is more exact.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Walk the ruler round three shapes"
+    wide
+    needs={['island', 'circle', 'road', 'correct:obs']}
+    todo={[
+      { goal: 'island', text: 'On the rough island, measure with a long ruler and with a very short one (at least four times shorter).' },
+      { goal: 'circle', text: 'Do the same on the smooth circle.' },
+      { goal: 'road', text: 'Measure the straight road once.' },
+    ]}
+    next="See why"
+    hint="Do the three things in the list, then answer the question, to go on."
+  >
+    <p>Pick a shape. Drag the end of the ruler below, or focus it and use the arrow keys (Shift for bigger steps). The dividers walk once round the shape: orange footprints, one ruler length apart. The page counts the steps. Each setting you rest on is added to the chart.</p>
+
+    <div class="cr-sim" data-cr-sim>
+
+      <div class="cr-main">
+        <figure class="cr-panel">
+          <div class="cr-pic" data-cr-board set:html={still} />
+          <figcaption>The orange line joins the footprints of the ruler. The units are made up.</figcaption>
+        </figure>
+      </div>
+      <div class="cr-side">
+        <div class="ed-chips needs-js" role="group" aria-label="The shape to measure">
+        <button type="button" class="ed-chip" data-cr-shape="island" aria-pressed="true">A rough island</button>
+        <button type="button" class="ed-chip" data-cr-shape="circle" aria-pressed="false">A smooth circle</button>
+        <button type="button" class="ed-chip" data-cr-shape="road" aria-pressed="false">A straight road</button>
+      </div>
+
+      <div class="cr-ruler needs-js">
+        <p class="cr-label">The ruler. Drag its end: short on the left, long on the right.</p>
+        <div class="cr-track" data-cr-track>
+          <span class="cr-bar" data-cr-bar style="width: 75%"></span>
+          <span class="cr-handle" data-cr-handle role="slider" tabindex="0" aria-label="Ruler length" aria-valuemin="6" aria-valuemax="240" aria-valuenow="160" aria-valuetext="160 units" style="left: 75%"></span>
+        </div>
+      </div>
+
+      <dl class="cr-read">
+        <div><dt>Ruler</dt><dd data-cr-ruler>160 units</dd></div>
+        <div><dt>Steps counted</dt><dd data-cr-steps>0</dd></div>
+        <div><dt>Length measured</dt><dd data-cr-length>about 0 units</dd></div>
+      </dl>
+
+      <figure class="cr-panel needs-js">
+        <div class="cr-pic cr-chart" data-cr-chart set:html={chartSvg([])} />
+        <figcaption>Your measures. Orange is the island, blue the circle, grey the road.</figcaption>
+        <button type="button" class="ed-btn ed-btn-quiet" data-cr-clear>Clear the chart</button>
+      </figure>
+      <p class="cr-note">The length is the mean of 16 walks from different starting points. The island is made by a rule, not a real coast. These numbers belong to the toy.</p>
+      <p class="visually-hidden" aria-live="polite" data-cr-say></p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="You made the ruler shorter and shorter. What happened to the three lengths?"
+      choices={[
+        {
+          id: 'all',
+          text: 'All three kept growing.',
+          feedback: 'Only one did. The road gave the same length every time, and the circle settled on one number.',
+        },
+        {
+          id: 'one',
+          text: 'The road stayed put, the circle settled, and only the island kept growing.',
+          correct: true,
+          feedback: `The road is straight, so a shorter ruler finds nothing new. The circle bends smoothly, so the length settles near 1,131 units. The island has bays on bumps on bays: every shorter ruler follows detail the longer one jumped over. On this toy island the length went from about ${group(big)} to about ${group(small)}.`,
+        },
+        {
+          id: 'none',
+          text: 'None of them changed, so the ruler does not matter.',
+          feedback: 'Look at the island: its length changed a lot with the ruler.',
+        },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="A rough shape has detail at every size" next="Use it" hint="">
+    <p class="lead">A longer ruler jumps over the small bays. A shorter one follows them. On a rough coast there are always smaller bays, so there is no ruler short enough to be the last.</p>
+
+    <h3 class="cr-h3">Your measures</h3>
+    <p class="cr-mine" data-cr-mine-island>Measure the island with a long and a short ruler, and your own numbers appear here.</p>
+    <p class="cr-mine" data-cr-mine-circle>Do the same with the circle and its numbers appear here.</p>
+    <p>On the toy island, from the longest ruler to the shortest, the length went about {times} times larger: {group(big)} against {group(small)} units. The circle did not move past 1,131.</p>
+
+    <h3 class="cr-h3">The real coast</h3>
+    <p>For Britain, halving the ruler from 100 km to 50 km added about {britPct} per cent: 2,800 km became 3,400 km. On the toy island, halving the ruler from 80 to 40 added about {halfPct} per cent. The numbers are not the same, and no one should expect them to be: the island is made up. What matches is the direction. A shorter ruler finds a longer coast.</p>
+
+    <h3 class="cr-h3">Is there a true length?</h3>
+    <p>Not a single one. A coast has a length for a ruler of a given size. Benoit Mandelbrot argued in 1967 that a rough coast needs a second number, for its roughness, and called it a dimension between 1 and 2. The simplest rough curve, the Koch curve, grows by one third with every ruler three times shorter and has no limit. A real coast is not as extreme as that, but a shorter ruler still finds a longer one, as the Britain figures show.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['same'], label: 'If you guessed about the same', html: '<strong>You guessed about the same.</strong> That fits smooth shapes, like the circle, where the length settles. On a rough coast a shorter ruler finds more to follow, so the length keeps growing.' },
+        { when: ['longer'], label: 'If you guessed longer', html: '<strong>You guessed longer.</strong> Right. The shorter ruler follows bays that the longer one jumped over. On the toy island the length grew about {times} times.' },
+        { when: ['shorter'], label: 'If you guessed shorter', html: '<strong>You guessed shorter.</strong> A more exact ruler sounds like it would trim the length. It does the opposite on a rough coast: it follows the small bays and counts them in.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is the island a real coast?</p>
+      <p>No. It is drawn by a rule with random bumps on bumps. It looks like a coast because real coasts also have detail at every size. The two figures for Britain are real. The island's numbers are made up.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:border', 'correct:fair', 'correct:watch']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="border"
+      kind="apply"
+      prompt="Two neighbouring countries publish different lengths for their shared border: 1,200 km and 1,350 km (made up numbers). What is the likely reason?"
+      choices={[
+        { id: 'liar', text: 'One of them measured badly or is lying.', feedback: 'It is possible, but there is a simpler reason that needs no mistake. Think about the ruler.' },
+        { id: 'scale', text: 'They used maps at different scales, which is a different ruler.', correct: true, feedback: 'A detailed map follows more bends and gives a longer border. A map with less detail gives a shorter one. Both are right for their own ruler.' },
+        { id: 'year', text: 'Borders grow longer each year.', feedback: 'Not by this much. Different map detail explains a gap like this without any change on the ground.' },
+      ]}
+    />
+
+    <Question
+      id="fair"
+      kind="apply"
+      prompt="A school wants to rank two lakes by the length of their shore. Lake A was measured with a 10 metre ruler and Lake B with a 100 metre ruler. Lake A came out longer. What should they do before saying A has the longer shore?"
+      choices={[
+        { id: 'say', text: 'Nothing. The longer number wins.', feedback: 'The shorter ruler alone could explain the gap. The comparison is not fair yet.' },
+        { id: 'same', text: 'Measure both lakes with the same ruler.', correct: true, feedback: 'With the same ruler, both shores are measured to the same level of detail, so the lengths can be compared.' },
+        { id: 'avg', text: 'Add the two lengths and halve them.', feedback: 'That gives an average of two different rulers, which is neither. Only the same ruler makes the comparison fair.' },
+      ]}
+    />
+
+    <Question
+      id="watch"
+      kind="apply"
+      prompt="Two running watches record a winding forest trail. One saves a point every second. The other saves a point every ten seconds. Which records the longer distance, and why?"
+      choices={[
+        { id: 'one', text: 'The one that saves every second: its short steps follow the bends.', correct: true, feedback: 'Ten seconds of running cuts corners, like a long ruler. One second follows more of the bends, like a short ruler.' },
+        { id: 'ten', text: 'The one that saves every ten seconds, because its steps are longer.', feedback: 'Longer steps cut across the bends, so the line joining the points is shorter than the path.' },
+        { id: 'same', text: 'They record the same, because the runner ran the same trail.', feedback: 'The runner ran the same trail, but the watches draw it with different rulers.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A rough coast has no single length. The shorter the ruler, the more bays and bumps it follows, so the length keeps growing, while a smooth circle settles on one number and a straight road never changes."
+    takeaway="Before you compare two lengths of something rough, such as a coast or a trail, check that they were measured with the same ruler."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed what happens to a coast’s length when the ruler gets shorter. Then I measured one myself.',
+      wrong: 'I guessed what happens to a coast’s length when the ruler gets shorter, and I was off. Then I measured one myself.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

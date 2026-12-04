@@ -170,6 +170,24 @@ export const editions: Edition[] = [
       'Spot the same idea in waiting times and in games where no choice is best.',
     ],
   },
+  {
+    number: 8,
+    slug: 'coast-and-ruler',
+    date: '2026-12-05',
+    status: 'ready',
+    title: 'The coast that grows with your ruler',
+    question: 'How long is the coast of Britain, if a shorter ruler always gives a longer answer?',
+    teaser:
+      'Walk a ruler round a rough coast, a smooth circle and a straight road. Make the ruler shorter, and watch which lengths settle and which never do.',
+    minutes: 7,
+    subject: 'Places',
+    accent: '#5A6B1A',
+    goals: [
+      'Explain why the length of a rough coast depends on the ruler.',
+      'Say why a circle and a straight road do not do this.',
+      'Compare two lengths fairly, such as shores, borders or trails, by using the same ruler.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

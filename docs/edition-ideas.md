@@ -126,7 +126,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Roger Shepard (1964), Jean-Claude Risset.
 - Care: sound carries this one, so the page also draws the layers, and it follows the sound switch. Keep the volume low by default.
 
-### The coast that grows with your ruler (places)
+### The coast that grows with your ruler (places) (used: edition No. 8, coast-and-ruler)
 - Hook: measure a coastline with a shorter ruler and it gets longer, without end.
 - Mix-up: a coast has one true length.
 - The reader: walks a pair of dividers along a coast at different steps and watches the total grow.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 8: a rough island with a pair of dividers walking round it in big steps, and a
+       second, finer set of footprints in orange. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#5a6b1a"/>
+  <path d="M70 150 L84 118 L108 126 L124 92 L152 100 L170 70 L196 86 L226 62 L250 84 L282 78 L296 108 L326 118 L318 146 L340 168 L318 192 L324 224 L290 232 L270 258 L236 244 L212 266 L186 246 L152 252 L138 224 L106 226 L100 196 L72 186 Z" fill="#e8dcb0" stroke="#2e3a0c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M70 150 L124 92 L196 86 L282 78 L326 118 L340 168 L324 224 L236 244 L152 252 L106 226 Z" fill="none" stroke="#c2410c" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="#7c2d12" stroke="#e8dcb0" stroke-width="3">
+    <circle cx="70" cy="150" r="9"/><circle cx="124" cy="92" r="9"/><circle cx="196" cy="86" r="9"/><circle cx="282" cy="78" r="9"/><circle cx="326" cy="118" r="9"/><circle cx="340" cy="168" r="9"/><circle cx="324" cy="224" r="9"/><circle cx="236" cy="244" r="9"/><circle cx="152" cy="252" r="9"/><circle cx="106" cy="226" r="9"/>
+  </g>
+</svg>
