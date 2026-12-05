@@ -188,6 +188,24 @@ export const editions: Edition[] = [
       'Compare two lengths fairly, such as shores, borders or trails, by using the same ruler.',
     ],
   },
+  {
+    number: 9,
+    slug: 'word-ranks',
+    date: '2026-12-06',
+    status: 'ready',
+    title: 'Counting every word',
+    question: 'In a long English text, how much less often is the second most common word used than the first?',
+    teaser:
+      'Paste in your own writing and count its words. Then let a monkey type at random, and see how much of the pattern survives.',
+    minutes: 7,
+    subject: 'Language',
+    accent: '#A3322B',
+    goals: [
+      'Say how word counts fall with rank, and check it on your own text.',
+      'Use the pattern to guess how often a word at another rank turns up.',
+      'Tell why a falling line alone does not prove that a text has meaning.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

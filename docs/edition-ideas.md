@@ -145,3 +145,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Share: "I failed the cards, then got the tickets right."
 - Sources: Peter Wason (1966, 1968), Leda Cosmides (1989), the share of people who solve it.
 - Care: not a test of anyone's intelligence, and the page says so.
+
+### Counting every word (language) (used: edition No. 9, word-ranks)
+- Hook: in a long English text the second most common word is used about half as often as the first.
+- Used as written in the daily log. Not on the list before, added so the idea is not repeated.

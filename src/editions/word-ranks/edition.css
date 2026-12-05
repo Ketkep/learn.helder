@@ -1,0 +1,143 @@
+/* "Counting every word": the text box, the rank chart, the readouts and the table of top words.
+   The chart carries its own colours, the same in light and dark mode. */
+
+.wr-hook,
+.wr-panel {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.wr-hook figcaption,
+.wr-panel figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.wr-pic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.wr-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.wr-sim {
+  display: grid;
+  gap: 1rem;
+}
+
+.wr-left,
+.wr-right {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .wr-sim {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .wr-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.wr-label {
+  font-weight: 700;
+}
+
+.wr-area {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 11rem;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.wr-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.wr-pinrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.wr-read {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.wr-read div {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.wr-read dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.wr-read dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-ratio {
+  margin: 0;
+}
+
+.wr-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.wr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.wr-table th,
+.wr-table td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-mine {
+  font-weight: 700;
+}
+
+.wr-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

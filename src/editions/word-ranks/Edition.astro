@@ -1,0 +1,245 @@
+---
+// Learndle No. 9: "Counting every word". The reader counts the words of their own text (typed
+// or pasted, kept in the browser), of this page, or of a monkey's random keys, and sees how often each
+// word is used against its rank.
+// The arc: a hook (the second most common word is about half as common as the first), a guess, the
+// experiment (count, then compare with a monkey), the explanation (a few words do most of the work, and
+// chance alone makes a falling line too), three new situations, and the end. The sums are in model.ts,
+// the chart in draw.ts, the counting in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { chartSvg, topTable } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const sources = [
+  { label: 'Wikipedia: Zipf’s law', url: 'https://en.wikipedia.org/wiki/Zipf%27s_law', for: 'The law: a word’s count is about the top word’s count divided by its rank. In the Brown Corpus “the” makes up nearly 7 per cent of words (69,971), “of” slightly over 3.5 per cent (36,411) and “and” 28,852.' },
+  { label: 'Wikipedia: the Brown Corpus', url: 'https://en.wikipedia.org/wiki/Brown_Corpus', for: 'A sample of a little over a million words of American English, and that only 135 different words make up half of it.' },
+  { label: 'Charles Yang (University of Pennsylvania): talk on Zipf’s law', url: 'https://sites.socsci.uci.edu/~lpearl/CoLaLab/isa2009/presentations/Yang_ISA2009.pdf', for: 'The same counts in a second source: the top word, “the”, is used about 70,000 times and the second, “of”, about 36,000.' },
+  { label: 'Wentian Li (1992), random texts and Zipf’s law (Chance News, Dartmouth)', url: 'https://chance.dartmouth.edu/chance_news/for_chance_news/ChanceNews12.03/RandomZipf.pdf', for: 'Random keys with a space as the word break give word counts with a falling, Zipf-like trend.' },
+  { label: 'Statistical patterns in written language (arXiv)', url: 'https://arxiv.org/pdf/1412.3336', for: 'A review of Zipf’s law in real text and of the explanations for it, including the monkey model and its limits.' },
+  { label: 'Randomness versus specifics for word-frequency distributions (arXiv)', url: 'https://arxiv.org/pdf/1404.1461', for: 'What random text gets right and wrong about real word counts.' },
+  { label: 'Random text, Zipf’s law and critical length (arXiv)', url: 'https://arxiv.org/html/2511.17575v1', for: 'Zipf-like counts from random text, and when the match breaks down.' },
+  { label: 'Two universality properties of the monkey model of Zipf’s law (arXiv)', url: 'https://arxiv.org/pdf/1511.09449', for: 'A mathematical look at the monkey typing model, with its credit to George Miller (1957).' },
+];
+
+const sourcesNote =
+  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The Brown Corpus counts (69,971 for “the”, 36,411 for “of”) appear in two sources, and the second most common word “of” is used about 0.52 times as often as “the”. Sources differ slightly on which word is second in other corpora. That a monkey typing keys at random gives a falling, Zipf-like line comes from Miller (1957) and Li (1992), and some researchers (Ferrer-i-Cancho and Elvevåg, 2010) argue it does not match real language in detail, so the page shows the monkey’s line next to the real one and says they differ. The monkey on this page types each of 26 letters equally often and a space one key in five, with the same random numbers every time. Words are runs of letters and apostrophes, capitals do not matter, and the slope is a straight line through the log of rank and the log of frequency for up to the first 100 ranks. The text you paste is counted in your browser only and is not stored or sent. This page’s own words are counted from the text on this page. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Words come in a very uneven crowd" next="Make a guess" hint="">
+    <figure class="wr-hook">
+      <div class="wr-pic" set:html={chartSvg(null)} />
+      <figcaption>The chart you will fill with your own words. The dashed line is the pattern to look for.</figcaption>
+    </figure>
+    <p class="lead">Take any long English text and count its words. The most common word is “the”. By itself it makes up nearly 7 words in every 100.</p>
+    <p>Then comes the word in second place. How far behind “the” is it? You can check your guess on your own writing.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="wr-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How much rarer is the second word?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>In a big sample of English, the most common word is “the”. Say the second most common word is used much less often. How much less?</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="Compared with the most common word, the second most common word is used…"
+      right="half"
+      noted="Saved. Now you can count words in a text and see."
+      choices={[
+        { id: 'most', text: 'almost as often, about nine times in ten.' },
+        { id: 'half', text: 'about half as often.' },
+        { id: 'tenth', text: 'about a tenth as often.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Count the words of a text"
+    wide
+    needs={['own', 'page', 'monkey', 'correct:obs']}
+    todo={[
+      { goal: 'own', text: 'Type or paste a text of at least 50 words of your own (a message, an email, a story).' },
+      { goal: 'page', text: 'Count the words of this page.' },
+      { goal: 'monkey', text: 'Let a monkey type at random and count that.' },
+    ]}
+    next="See why"
+    hint="Do the three things in the list, then answer the question, to go on."
+  >
+    <p>The box holds the text that is counted. Type or paste your own, or fill it with this page's words or with a monkey's random keys. Everything stays in your browser. A short text gives a rough picture, because a few hundred words is a small sample, and the pattern is clearer with thousands. The chart gives each word a dot: rank across (1 is the most common), times used up. Both scales are logarithmic, so a pattern of “one over the rank” is a straight line going down. The dashed line is that pattern.</p>
+
+    <div class="wr-sim" data-wr-sim>
+      <div class="wr-left needs-js">
+        <label class="wr-label" for="wr-text">The text to count</label>
+        <textarea id="wr-text" class="wr-area" data-wr-text rows="8" spellcheck="false" placeholder="Type or paste a text here. It is counted in your browser and nothing is sent."></textarea>
+        <div class="wr-buttons">
+          <button type="button" class="ed-btn" data-wr-fill-page>Count this page's words</button>
+          <button type="button" class="ed-btn" data-wr-fill-monkey>Let a monkey type</button>
+          <button type="button" class="ed-btn ed-btn-quiet" data-wr-clear>Clear</button>
+        </div>
+        <p class="wr-note" aria-live="polite">Counting now: <strong data-wr-kind-label>your text</strong></p>
+      </div>
+
+      <div class="wr-right">
+        <figure class="wr-panel">
+          <div class="wr-pic" data-wr-chart set:html={chartSvg(null)} />
+          <figcaption>Amber: the text being counted. Teal: a chart you pinned. Dashed: one over the rank.</figcaption>
+        </figure>
+        <div class="needs-js wr-pinrow">
+          <button type="button" class="ed-btn ed-btn-quiet" data-wr-pin disabled>Pin this chart to compare</button>
+          <span class="wr-note" data-wr-pin-note></span>
+        </div>
+        <dl class="wr-read">
+          <div><dt>Words counted</dt><dd data-wr-n>0</dd></div>
+          <div><dt>Different words</dt><dd data-wr-distinct>0</dd></div>
+          <div><dt>Different words used once</dt><dd data-wr-once>none yet</dd></div>
+          <div><dt>Slope of the line</dt><dd data-wr-slope>needs 10 different words</dd></div>
+        </dl>
+        <p class="wr-ratio">Second most common against most common: <strong data-wr-ratio>none yet</strong></p>
+      </div>
+
+      <div class="wr-wide needs-js">
+        <h3 class="wr-h3">The ten most common words</h3>
+        <div data-wr-top set:html={topTable(null)} />
+      </div>
+      <p class="wr-note wr-wide">The slope is a straight line fitted to the first 100 ranks on the log chart. Zipf's law says about minus 1. The numbers belong to the text you counted.</p>
+      <p class="visually-hidden" aria-live="polite" data-wr-say></p>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Look at the monkey's chart and its top words. What is different from a real text?"
+      choices={[
+        {
+          id: 'none',
+          text: 'Nothing. It is the same chart.',
+          feedback: 'Look at the table of top words and at how the dots fall. The monkey’s dots do not fall smoothly.',
+        },
+        {
+          id: 'steps',
+          text: 'It falls in steps: many words are used exactly as often as one another.',
+          correct: true,
+          feedback: 'All the one letter words are about equally likely, all the two letter words are about equally likely, and so on, so the monkey’s dots come in flat steps. A real text has no such steps: its counts fall smoothly. The overall slope is still close to the real one.',
+        },
+        {
+          id: 'flat',
+          text: 'It is a flat line: the monkey uses every word equally often.',
+          feedback: 'It is not flat. The monkey’s short words come up far more often than its long ones, because there are only a few of them to be hit.',
+        },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="A few words do most of the work" next="Use it" hint="">
+    <p class="lead">In real text, a handful of words make up a large share of everything written, and most different words appear once or twice. Word counts fall with rank like one over the rank, so the second word is used about half as often as the first, the third about a third, and so on.</p>
+
+    <h3 class="wr-h3">Your own counts</h3>
+    <p class="wr-mine" data-wr-mine-own>Count a text of your own and its numbers appear here.</p>
+    <p class="wr-mine" data-wr-mine-page>Count this page and its numbers appear here.</p>
+    <p class="wr-mine" data-wr-mine-monkey>Let the monkey type and its numbers appear here.</p>
+
+    <h3 class="wr-h3">The big picture</h3>
+    <p>In the Brown Corpus, a sample of about a million words of American English, “the” was used 69,971 times and “of” 36,411 times. That is 0.52, close to one half. “And” came third with 28,852 times. The corpus is a sample of printed American English, and your own text may differ, especially if it is short.</p>
+
+    <h3 class="wr-h3">What the monkey shows</h3>
+    <p>A monkey hitting random keys, with a space now and then as the word break, also makes a falling line on the chart. So a line like this does not prove a text carries meaning. It also does not mean the pattern is empty: real text is smoother than the monkey's, and researchers still argue about how much of Zipf's law chance explains. What matters here is the habit of checking: a falling line is something chance can make too.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['most'], label: 'If you guessed almost as often', html: '<strong>You guessed nine times in ten.</strong> It feels natural that the top few words are close. In real text they are not: the second is used about half as often as the first, and the third about a third as often.' },
+        { when: ['half'], label: 'If you guessed about half', html: '<strong>You guessed about half.</strong> Right. In the Brown Corpus “of” was used 0.52 times as often as “the”. Your own text may be slightly off, because shorter texts are noisier.' },
+        { when: ['tenth'], label: 'If you guessed a tenth', html: '<strong>You guessed a tenth.</strong> The gap is smaller than that. The second most common word is used about half as often as the first, and the tenth about a tenth.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is it a law?</p>
+      <p>It is an observed pattern, named after the linguist George Zipf. It fits many texts well for the first few thousand ranks and loosely after that. It is not an exact law, and the page's slope is only a rough fit.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:scale', 'correct:learn', 'correct:proof']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="scale"
+      kind="apply"
+      prompt="In a long text, the 20th most common word is used 30 times (made up numbers). If the counts follow one over the rank, about how often is the 2nd most common word used?"
+      choices={[
+        { id: 'sixty', text: 'About 60 times.', feedback: 'The 2nd word has a rank 10 times smaller than the 20th. Counts go up by the same factor, not just by two.' },
+        { id: 'three', text: 'About 300 times.', correct: true, feedback: 'Rank 2 is ten times smaller than rank 20, so its count is ten times bigger: about 300. (Count times rank stays near 600, and 2 times 300 is 600.)' },
+        { id: 'three-k', text: 'About 3,000 times.', feedback: 'That is a hundred times more. Rank 2 against rank 20 is a factor of ten.' },
+      ]}
+    />
+
+    <Question
+      id="learn"
+      kind="apply"
+      prompt="You are learning a new language by reading everyday texts. You can learn 100 words before you start. Which gives you more understanding?"
+      choices={[
+        { id: 'common', text: 'The 100 most common words.', correct: true, feedback: 'A few common words make up a large share of any text. In the Brown Corpus, only 135 different words made up half of it. The 100 most common words show up all the time.' },
+        { id: 'random', text: '100 words picked at random from a dictionary.', feedback: 'Most dictionary words are rare, so most of the 100 would hardly turn up in everyday texts.' },
+        { id: 'long', text: 'The 100 longest words, because they carry the most meaning.', feedback: 'Long words are usually rare. You would meet them seldom.' },
+      ]}
+    />
+
+    <Question
+      id="proof"
+      kind="apply"
+      prompt="A hobbyist says: “I counted the symbols of a mysterious old manuscript, and their counts fall in a straight line on a log chart, as in real language. So it must be a real language.” Is the chart enough?"
+      choices={[
+        { id: 'yes', text: 'Yes. Only real language can make that pattern.', feedback: 'The monkey made a similar falling line with random keys, and the text it typed means nothing.' },
+        { id: 'no', text: 'No. Chance alone can also make a falling line, so it is a hint at most.', correct: true, feedback: 'The monkey’s random keys fall in a line too, though in steps. A falling line is consistent with a language, but it does not prove one.' },
+        { id: 'never', text: 'No, and the pattern never appears in real language either.', feedback: 'It does appear in real texts, as your own counts show. The point is that it is not unique to meaning.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="In real text, the second most common word is used about half as often as the first, the third about a third as often, and so on. A few words make up much of everything we write, and a monkey on a keyboard makes a falling line too, so the line alone does not prove meaning."
+    takeaway="When counts fall away steeply with rank, a few items do most of the work: learn the most common ones first, and be careful not to read meaning into a falling line alone."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed how much rarer the second most common word is. Then I counted the words of my own text.',
+      wrong: 'I guessed how much rarer the second most common word is, and I was off. Then I counted the words of my own text.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
