@@ -1,0 +1,115 @@
+/* "Fold to the Moon": the folded sheet, the buttons, the readouts and the tall scale. The pictures carry
+   their own colours, the same in light and dark mode. */
+
+.fm-hook,
+.fm-right {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.fm-hook figcaption,
+.fm-right figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.fm-pic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.fm-hook .fm-pic {
+  max-width: 26rem;
+}
+
+.fm-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.fm-sim {
+  display: grid;
+  gap: 1rem;
+}
+
+.fm-left {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.fm-sheet {
+  max-width: 17rem;
+  border-radius: var(--radius);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.fm-sheet:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.fm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.fm-scale {
+  max-width: 26rem;
+}
+
+@media (min-width: 60rem) {
+  .fm-sim {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.fm-read {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.fm-read div {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.fm-read dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.fm-read dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fm-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.fm-mine {
+  font-weight: 700;
+}
+
+.fm-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

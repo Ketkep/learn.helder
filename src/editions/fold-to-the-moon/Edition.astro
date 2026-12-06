@@ -1,0 +1,245 @@
+---
+// Learndle No. 10: "Fold to the Moon". The reader folds an ideal sheet of paper in half again and again,
+// and watches the stack climb a scale from one sheet to the Moon.
+// The arc: a hook (every fold doubles), a guess of how many folds reach the Moon, the experiment
+// (fold, and watch the height), the explanation (doubling is faster than it feels, and real paper
+// cannot do it), three new situations, and the end. The sums are in model.ts, the pictures in draw.ts,
+// the folding in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { LANDMARKS, foldsPast, gallivan, longLabel, lengthLabel, thickness } from './model';
+import { scaleSvg, sheetSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const past = (id: string) => foldsPast(LANDMARKS.find((l) => l.id === id)!.m);
+const moonFolds = past('moon');
+const everestFolds = past('everest');
+const earthFolds = past('earth');
+const a4Folds = past('a4');
+const h10 = lengthLabel(thickness(10));
+const h20 = lengthLabel(thickness(20));
+const g7 = lengthLabel(gallivan(7));
+const g12 = lengthLabel(gallivan(12));
+const g42 = longLabel(gallivan(42));
+const thirds = Math.ceil(Math.log(LANDMARKS.find((l) => l.id === 'moon')!.m / 0.0001) / Math.log(3));
+
+const sources = [
+  { label: 'Wolfram MathWorld: folding', url: 'https://mathworld.wolfram.com/Folding.html', for: 'Britney Gallivan’s formula for the shortest paper that can be folded n times in one direction: L = (1/6) π t (2 to the n plus 4)(2 to the n minus 1), with t the thickness. It was found in December 2001.' },
+  { label: 'Science News: folding paper in half, twelve times', url: 'https://www.sciencenews.org/article/folding-paper-half-twelve-times', for: 'The 12 folds of 2002 and the maths behind them, including the length of paper that needs.' },
+  { label: 'Gaurish Korpal, At Right Angles (2015): folding paper in half', url: 'https://gkorpal.github.io/files/folding_paper_in_half.pdf', for: 'Why paper is lost in each fold, and that the formula is for folding in the same direction each time.' },
+  { label: 'Guinness World Records: most times to fold a piece of paper', url: 'https://guinnessworldrecords.com/world-records/494571-most-times-to-fold-a-piece-of-paper', for: 'Britney Gallivan’s 12 folds on 27 January 2002, with a strip of about 1,200 metres.' },
+  { label: 'Mental Floss: how many times can you fold a piece of paper?', url: 'https://www.mentalfloss.com/article/62865/how-many-times-can-you-fold-piece-paper', for: 'The old idea that paper cannot be folded more than seven times, and what changed.' },
+  { label: 'NASA Space Place: how far away is the Moon?', url: 'https://spaceplace.nasa.gov/moon-distance/en/', for: 'The Moon is on average 384,400 km (238,855 miles) from the Earth.' },
+  { label: 'Royal Museums Greenwich: how far away is the Moon?', url: 'https://www.rmg.co.uk/stories/space-astronomy/how-far-away-moon', for: 'The same average distance, and that it varies from about 356,000 to about 406,000 km.' },
+  { label: 'Britannica: the height of Everest', url: 'https://www.britannica.com/place/Mount-Everest/The-height-of-Everest', for: 'Mount Everest is 8,848.86 metres high, as agreed by China and Nepal in 2020.' },
+  { label: 'Al Jazeera: Nepal and China announce the revised height of Everest', url: 'https://www.aljazeera.com/news/2020/12/8/mt-everest-nepal-china-announce-revised-height-at-8848-metres', for: 'The 2020 figure, in a second source.' },
+  { label: 'NASA Imagine the Universe: Earth', url: 'https://imagine.gsfc.nasa.gov/features/cosmic/earth_info.html', for: 'The circumference of the Earth is about 40,070 km.' },
+  { label: 'NASA Imagine the Universe: the Milky Way', url: 'https://imagine.gsfc.nasa.gov/features/cosmic/milkyway_info.html', for: 'The disc of our galaxy is about 100,000 light years across.' },
+  { label: 'WJEC: papers and boards, standards', url: 'https://resource.download.wjec.co.uk/vtc/2016-17/16-17_1-4/website/category/5/1papers_and_boards/category_and_standards/index.html', for: 'Copy paper of 80 grams per square metre is about 100 microns, or 0.1 mm, thick.' },
+  { label: 'Wikipedia: grammage', url: 'https://en.wikipedia.org/wiki/Grammage', for: 'The A4 size, 210 by 297 mm, and the weight of an 80 gram sheet.' },
+];
+
+const sourcesNote =
+  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The Moon at 384,400 km (NASA and Royal Museums Greenwich), Everest at 8,848.86 m (Britannica and Al Jazeera) and Gallivan’s 12 folds (Guinness, Science News and MathWorld) each appeared in at least two sources. The thickness of 0.1 mm is a typical value for office paper (one source gives about 100 microns for 80 gram copy paper) and it varies, so the 42 folds hold for paper between about 0.08 and 0.12 mm thick, where the answer is 42 or 43. The page folds an ideal sheet: it folds perfectly flat, with no bending loss and no limit on how small it gets, so these are not real folds. The heights of the stack, the folds that pass each landmark and the length of paper from Gallivan’s formula (879 m for 12 folds of 0.1 mm paper, which the record, with thicker paper, needed about 1,200 m for) were worked out here. The galaxy comparison uses 100,000 light years, a rounded figure. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A sheet of paper and a very tall tower" next="Make a guess" hint="">
+    <figure class="fm-hook">
+      <div class="fm-pic" set:html={scaleSvg(0)} />
+      <figcaption>One sheet of paper, 0.1 mm thick, at the bottom. The scale climbs to the Moon at the top. Each step up is ten times higher than the one below.</figcaption>
+    </figure>
+    <p class="lead">Fold a sheet of paper in half. Fold it in half again. Every fold doubles the number of layers, so the stack gets twice as thick each time.</p>
+    <p>An ordinary sheet is about a tenth of a millimetre thick. Keep folding, and sooner or later the stack is taller than a house, a mountain, the Earth, and the distance to the Moon.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="fm-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many folds to the Moon?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Imagine a sheet of paper that folds perfectly flat, as many times as you like. The Moon is about 384,400 km away. How many times in half must it be folded before the stack is that tall?</p>
+    <Guess
+      id="guess"
+      prompt="How many folds does it take for the stack to reach the Moon?"
+      min={1}
+      max={1000}
+      start={300}
+      unit="folds"
+      rightMin={40}
+      rightMax={45}
+      noted="Saved. Now you can fold and see."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Fold the sheet again and again"
+    wide
+    needs={['ten', 'everest', 'moon', 'correct:obs']}
+    todo={[
+      { goal: 'ten', text: 'Fold it ten times.' },
+      { goal: 'everest', text: 'Fold it until the stack is taller than Mount Everest.' },
+      { goal: 'moon', text: 'Fold it until the stack reaches the Moon.' },
+    ]}
+    next="See why"
+    hint="Do the three things in the list, then answer the question, to go on."
+  >
+    <p>Press “Fold in half”, or drag the sheet to the left, or focus it and press Enter. “Fold 5 more” saves your thumb. The scale on the right is logarithmic: each step up is ten times higher. The sheet is ideal, so it folds perfectly flat however small it gets.</p>
+
+    <div class="fm-sim" data-fm-sim>
+      <div class="fm-left">
+        <div class="fm-sheet needs-js" data-fm-sheet tabindex="0" role="button" aria-label="The sheet of paper. Press Enter to fold it in half, or drag it to the left.">
+          <div class="fm-pic" data-fm-paper set:html={sheetSvg(0)} />
+        </div>
+        <div class="fm-buttons needs-js">
+          <button type="button" class="ed-btn ed-btn-big" data-fm-fold>Fold in half</button>
+          <button type="button" class="ed-btn" data-fm-fold5>Fold 5 more</button>
+          <button type="button" class="ed-btn ed-btn-quiet" data-fm-reset disabled>Unfold it</button>
+        </div>
+        <dl class="fm-read">
+          <div><dt>Folds</dt><dd data-fm-n>0</dd></div>
+          <div><dt>Layers</dt><dd data-fm-layers>1</dd></div>
+          <div><dt>Stack height</dt><dd data-fm-height>0.1 mm</dd></div>
+          <div><dt>Real paper needed to do this, one way</dt><dd data-fm-real>any strip will do</dd></div>
+        </dl>
+        <p class="fm-note" data-fm-next>Next: Long side of an A4 sheet, after 12 folds.</p>
+        <p class="fm-note">An ideal sheet, 0.1 mm thick, no bending loss. Real paper needed: Gallivan’s formula for folding in one direction.</p>
+        <p class="visually-hidden" aria-live="polite" data-fm-say></p>
+      </div>
+      <figure class="fm-right">
+        <div class="fm-pic fm-scale" data-fm-scale set:html={scaleSvg(0)} />
+        <figcaption>The height of the stack on a log scale. The landmarks turn amber once the stack is taller.</figcaption>
+      </figure>
+
+      <div class="nojs-only">
+        <p>Without a script, here are the heights of the stack:</p>
+        <ul>
+          <li>After {a4Folds} folds it is taller than the long side of an A4 sheet.</li>
+          <li>After {everestFolds} folds it is taller than Mount Everest.</li>
+          <li>After {earthFolds} folds it is taller than the distance once round the Earth.</li>
+          <li>After {moonFolds} folds it is taller than the distance to the Moon.</li>
+        </ul>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Look at the scale as you fold. Which fold adds the most height to the stack?"
+      choices={[
+        { id: 'first', text: 'The first one, because the paper is biggest then.', feedback: 'The first fold only adds 0.1 mm. How big the sheet is does not matter for the thickness, only how many layers there are.' },
+        { id: 'same', text: 'They all add the same amount.', feedback: 'They do not. A fold adds a copy of the whole stack so far, so the later folds add far more.' },
+        { id: 'last', text: 'The latest one: it adds as much as all the earlier folds put together.', correct: true, feedback: 'Each fold doubles the stack, so it adds a copy of the whole stack so far. Fold 20 adds as much as the stack held after fold 19. That is why the last folds climb so fast on the scale.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Doubling is faster than it feels" next="Use it" hint="">
+    <p class="lead">Each fold multiplies the thickness by two, so the stack after n folds is 0.1 mm times 2 to the power n. That grows slowly at first and then explosively. It takes {moonFolds} folds to reach the Moon, and the first {everestFolds} do not even reach Everest.</p>
+
+    <h3 class="fm-h3">Your folding</h3>
+    <p class="fm-mine" data-fm-mine>Fold the sheet and your own numbers appear here.</p>
+
+    <h3 class="fm-h3">The numbers</h3>
+    <p>After 10 folds the stack is {h10} thick. After 20 folds it is {h20}. Past Everest at {everestFolds} folds, once round the Earth at {earthFolds} folds, and the Moon at {moonFolds} folds. Most of the climb happens in the last few folds.</p>
+
+    <h3 class="fm-h3">Why real paper stops</h3>
+    <p>Real paper cannot do this. Each fold uses up some of the sheet in the curve of the bend, and the more layers there are, the more it uses. In 2001 a student, Britney Gallivan, worked out how much paper is needed to fold n times in one direction: its length must be at least (π × thickness ÷ 6) × (2 to the n plus 4) × (2 to the n minus 1). For paper 0.1 mm thick, 7 folds need {g7} of paper, more than the 29.7 cm of an A4 sheet. Six folds need about 22 cm, so six fit and seven do not. In January 2002 she folded 12 times, with about 1,200 m of toilet paper. For 12 folds the formula gives {g12} for 0.1 mm paper. For {moonFolds} folds, the paper would need to be {g42} long, more than the width of our galaxy’s disc.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 39, label: 'If you guessed fewer than 40', html: '<strong>You guessed {guess}.</strong> That is fewer than it takes. Doubling is fast, but it starts slowly: even {everestFolds} folds do not reach the height of a mountain, and the Moon needs about 42.' },
+        { from: 40, to: 45, label: 'If you guessed 40 to 45', html: '<strong>You guessed {guess}.</strong> Right: about 42. Most people guess many more, because 0.1 mm against 384,400 km feels hopeless. Doubling beats that gap in 42 steps.' },
+        { from: 46, to: 1000, label: 'If you guessed more than 45', html: '<strong>You guessed {guess}.</strong> It takes far fewer: about 42. The gap between 0.1 mm and the Moon is huge, but doubling closes it in 42 steps.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Why 42 and not 41?</p>
+      <p>After 41 folds the stack is about 219,902 km, which is not enough. After 42 it is about 439,805 km, past the Moon. With paper a little thinner or thicker, 0.08 to 0.12 mm, it takes 42 or 43.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:pond', 'correct:thirds', 'correct:chain']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="pond"
+      kind="apply"
+      prompt="A patch of lily pads doubles in size every day. It covers the whole pond on day 48. On which day was the pond half covered?"
+      choices={[
+        { id: 'half', text: 'Day 24.', feedback: 'Half the time is not half the pond. The patch doubles every day, so the day before the last it was half the size.' },
+        { id: 'one', text: 'Day 47.', correct: true, feedback: 'The patch doubles every day, so the day before it covered the pond, it covered half. Most of the growth happens in the last days, like the last folds of the paper.' },
+        { id: 'late', text: 'Day 40.', feedback: 'By day 40 the patch would be only 1 in 256 of the pond. It was half covered much later than that.' },
+      ]}
+    />
+
+    <Question
+      id="thirds"
+      kind="apply"
+      prompt="Instead of halves, you fold the sheet in thirds. Each fold triples the layers. About how many folds does it take to reach the Moon?"
+      choices={[
+        { id: 'half', text: 'About 21, half of 42.', feedback: 'Tripling is faster than doubling, but not twice as fast. It is not simply half the folds.' },
+        { id: 'tw', text: `About ${thirds}.`, correct: true, feedback: `Each fold multiplies by 3, so you need 3 to the power n times 0.1 mm to pass 384,400 km. That gives n = ${thirds}: 3 to the 26th is 254,186 km, not enough, and 3 to the ${thirds} is 762,559 km.` },
+        { id: 'same', text: 'About 42 again, the paper does not care.', feedback: 'The number of folds depends on how much each fold multiplies the stack. Three layers per fold gets there sooner than two.' },
+      ]}
+    />
+
+    <Question
+      id="chain"
+      kind="apply"
+      prompt="A message is passed on in rounds. In round 1 its author tells 2 people. In every later round, each person who heard it for the first time in the round before tells 2 new people. About how many people hear it for the first time in round 20?"
+      choices={[
+        { id: 'forty', text: 'About 40, two for each round.', feedback: 'That would be a fixed two a round. Here everyone who heard the message passes it on, so the numbers double each round.' },
+        { id: 'million', text: 'About a million.', correct: true, feedback: 'Each round doubles the number of new listeners: 2, 4, 8, and so on. In round 20 it is 2 to the 20th, which is 1,048,576. Doubling is the same arithmetic as the folds.' },
+        { id: 'billion', text: 'About a billion.', feedback: 'A billion is round 30. In round 20 it is still about a million.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="Every fold doubles the stack, so a sheet 0.1 mm thick would pass Mount Everest in 27 folds and reach the Moon in 42. Real paper cannot be folded that often: it loses paper in every bend, and the length it needs doubles over and over."
+    takeaway="When something doubles at every step, the first steps look tiny and the last ones are enormous. Do the sums step by step before you trust your gut."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed how many folds it takes for a sheet of paper to reach the Moon. Then I folded one.',
+      wrong: 'I guessed {guess} folds for a sheet of paper to reach the Moon. Then I folded one.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

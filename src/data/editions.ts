@@ -206,6 +206,24 @@ export const editions: Edition[] = [
       'Tell why a falling line alone does not prove that a text has meaning.',
     ],
   },
+  {
+    number: 10,
+    slug: 'fold-to-the-moon',
+    date: '2026-12-07',
+    status: 'ready',
+    title: 'Fold to the Moon',
+    question: 'How many times must you fold a sheet of paper in half before the stack reaches the Moon?',
+    teaser:
+      'Fold an ideal sheet again and again, and watch the stack climb past a mountain and round the Earth. Then see why real paper gives up.',
+    minutes: 7,
+    subject: 'Maths',
+    accent: '#2A4A8B',
+    goals: [
+      'Say what doubling does over many steps, and why it feels slower than it is.',
+      'Find how many folds it takes to pass a given height.',
+      'Spot doubling in a pond, a chain message and a fold of any other number.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

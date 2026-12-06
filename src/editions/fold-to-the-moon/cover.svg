@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 10: a sheet of paper folding up into a tower of doubling steps that reaches a
+       small Moon at the top right. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#2a4a8b"/>
+  <g fill="#f3ead6" stroke="#101a33" stroke-width="3">
+    <rect x="30" y="248" width="60" height="10"/>
+    <rect x="30" y="238" width="30" height="10"/>
+    <rect x="90" y="228" width="40" height="20"/>
+    <rect x="130" y="198" width="40" height="50"/>
+    <rect x="170" y="148" width="40" height="100"/>
+    <rect x="210" y="68" width="40" height="180"/>
+  </g>
+  <path d="M20 258H280" stroke="#f3ead6" stroke-width="4"/>
+  <circle cx="330" cy="70" r="38" fill="#ffb257" stroke="#101a33" stroke-width="4"/>
+  <circle cx="318" cy="62" r="8" fill="#e08a2b"/>
+  <circle cx="344" cy="84" r="6" fill="#e08a2b"/>
+  <path d="M250 68L292 70" stroke="#ffb257" stroke-width="4" stroke-dasharray="5 6"/>
+</svg>

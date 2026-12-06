@@ -26,7 +26,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: the Sugiyama experiment (New Journal of Physics, 2008), the Stern experiment with one automated car (2018), university pages on traffic waves.
 - Care: a toy model of drivers, called a toy model on the page. Starts on a click, pauses, steps with reduced motion.
 
-### 42 folds to the Moon (maths)
+### 42 folds to the Moon (maths) (used: edition No. 10, fold-to-the-moon)
 - Hook: a sheet of paper folded 42 times would be thicker than the distance to the Moon.
 - Mix-up: doubling feels like adding.
 - The reader: folds a sheet by dragging. The stack climbs past a book, a house, a mountain, the space station, the Moon, with the camera pulling back.
