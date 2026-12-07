@@ -1,0 +1,240 @@
+---
+// Learndle No. 11: "A jam out of nothing". Cars on a ring road, each following the one ahead by the
+// Intelligent Driver Model. The reader taps one car's brakes, changes how many cars are on the ring, and
+// adds one calm driver, and watches a jam form, travel backwards, or fade.
+// The arc: a hook (a jam with no cause), a guess about one tap on the brakes, the experiment, the
+// explanation (small gaps make a slowdown grow, and the jam moves backwards), three new situations,
+// and the end. The sums are in model.ts, the first picture in draw.ts, the ring and chart in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { newRing } from './model';
+import { ringSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const still = ringSvg(newRing(23), 'A ring road with 23 cars spread evenly round it, all green: moving at full speed.');
+
+const sources = [
+  { label: 'Sugiyama and others (2008), New Journal of Physics: traffic jams without bottlenecks', url: 'https://iopscience.iop.org/article/10.1088/1367-2630/10/3/033001', for: 'The experiment: 22 cars on a circular road, asked to drive steadily at about 30 km/h. A jam appeared by itself, with no bottleneck, and moved backwards.' },
+  { label: 'Phys.org (2008): traffic jams without an accident or a bottleneck', url: 'https://phys.org/news/2008-03-accident-bottleneck-traffic.pdf', for: 'A press report of the experiment: small speed variations grow, and a jam forms within about a minute.' },
+  { label: 'ScienceDaily (2008): the same experiment', url: 'https://sciencedaily.com/releases/2008/03/080304075707.htm', for: 'A second report of the same study.' },
+  { label: 'EurekAlert (2008): the same experiment', url: 'https://www.eurekalert.org/news-releases/677375', for: 'A third report, with the researchers’ explanation of a jam as a collective effect.' },
+  { label: 'Stern and others (2018): dissipation of stop-and-go waves, field experiments (arXiv)', url: 'https://arxiv.org/abs/1705.01693', for: 'About 20 cars on a ring: traffic waves appear every time, and one automated car holding its speed smoothed them out.' },
+  { label: 'University of Arizona record of Stern and others (2018)', url: 'https://experts.arizona.edu/en/publications/dissipation-of-stop-and-go-waves-via-control-of-autonomous-vehicl/', for: 'The same paper, Transportation Research Part C, 89: 205 to 221.' },
+  { label: 'Wikipedia: traffic wave', url: 'https://en.wikipedia.org/wiki/Traffic_wave', for: 'Traffic waves travel backwards relative to the cars.' },
+  { label: 'Plus Magazine: phantom jams', url: 'https://plus.maths.org/phantom-jams', for: 'Jams without a visible cause, and how the mathematics of traffic explains them.' },
+  { label: 'MIT Mathematics: phantom traffic jams and travelling jamitons', url: 'https://math.mit.edu/traffic/', for: 'Models in which a jam moves as a wave and sustains itself.' },
+  { label: 'Wikipedia: the intelligent driver model', url: 'https://en.wikipedia.org/wiki/Intelligent_driver_model', for: 'The car-following model used here: a wanted speed, a wanted time gap and gentle braking.' },
+  { label: 'Treiber and Kesting: traffic flow dynamics (arXiv)', url: 'https://arxiv.org/abs/1008.1639', for: 'Congestion patterns that move upstream, and the models that produce them.' },
+  { label: 'HERE: the physics of traffic', url: 'https://www.here.com/learn/blog/the-physics-of-traffic', for: 'A short account of the ring road experiment and why jams form without a cause.' },
+];
+
+const sourcesNote =
+  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. That 22 cars on a ring, driving at about 30 km/h, made a jam by themselves within about a minute, and that the jam moved backwards, appears in several sources. The length of the real ring and the speed of the backward wave were not found in a source, so the page gives neither. The page is a toy model: cars follow the intelligent driver model (a wanted speed of 50 km/h, a wanted gap of 1 second, gentle acceleration and braking), on one lane, with no overtaking, no reaction delay and a made-up ring of 350 m. Its numbers (the 23 cars at which a tap grows into a jam, the 21 at which it fades, the 80 seconds) belong to the toy and say nothing about a real road. The calm driver is a car that holds a steady speed a little below the traffic’s own, which echoes the one automated car in the field experiment of Stern and others (2018) but is not a copy of it. Time runs 5 times faster than real time. This is not driving advice. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A traffic jam with no cause" next="Make a guess" hint="">
+    <figure class="pj-hook">
+      <div class="pj-pic" set:html={still} />
+      <figcaption>A toy ring road with 23 cars, all moving at full speed (green). Red means a car at a standstill.</figcaption>
+    </figure>
+    <p class="lead">Put 22 cars on a ring road. Ask the drivers to keep a steady 30 km/h. There is no accident, no junction and no roadworks. Researchers in Japan did exactly that in 2008, and within about a minute there was a traffic jam.</p>
+    <p>This page has a toy ring road of your own. You can tap one car's brakes, take cars away, and add one calm driver.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="pj-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="One tap on the brakes" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>On a toy ring road, 23 cars drive at an even speed, with the same gap between them. Everyone follows the car in front. Then one driver taps the brakes for two seconds, gently, and lets go. A minute and a half later, what do you see?</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="A minute and a half after one gentle tap on the brakes, the traffic…"
+      right="stays"
+      noted="Saved. Now you can tap the brakes yourself."
+      choices={[
+        { id: 'fades', text: 'is back to even speed. The slowdown has faded away.' },
+        { id: 'stays', text: 'has a jam in it. Some cars are crawling or stopped, and the jam is still there.' },
+        { id: 'one', text: 'is fine except for the one car that braked, which is still slow.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Tap the brakes on a busy ring"
+    wide
+    needs={['jam', 'fewer', 'calm', 'correct:obs']}
+    todo={[
+      { goal: 'jam', text: 'With 23 cars, tap a car and let the traffic run for 80 seconds.' },
+      { goal: 'fewer', text: 'With 21 cars, tap a car and let it run for 80 seconds.' },
+      { goal: 'calm', text: 'With 23 cars and the calm driver on, tap a car and let it run for 80 seconds.' },
+    ]}
+    next="See why"
+    hint="Do the three things in the list, then answer the question, to go on."
+  >
+    <p>Start the traffic. Click a car, or move with the arrow keys and press Enter, to tap its brakes for two seconds. Time runs five times faster than real time. The ring on the left shows the cars: green is fast, red is stopped. The chart on the right shows each car as time goes down the page. The page marks each thing in the list 80 seconds (of traffic time) after your tap.</p>
+
+    <div class="pj-sim" data-pj-sim>
+      <div class="pj-left">
+        <div class="pj-stage" data-pj-still>
+          <div class="pj-pic" set:html={still} />
+        </div>
+        <canvas class="pj-canvas needs-js" data-pj-ring width="320" height="320" hidden tabindex="0" role="application" aria-label="The ring road. Use the left and right arrow keys to pick a car and Enter to tap its brakes. Or click a car."></canvas>
+        <div class="pj-buttons needs-js">
+          <button type="button" class="ed-btn ed-btn-big" data-pj-play aria-pressed="false">Start the traffic</button>
+          <button type="button" class="ed-btn ed-btn-big" data-pj-run hidden>Run 30 seconds</button>
+          <button type="button" class="ed-btn" data-pj-tap>Tap the selected car's brakes</button>
+          <button type="button" class="ed-btn ed-btn-quiet" data-pj-reset>Start again</button>
+        </div>
+        <div class="pj-group needs-js" role="group" aria-label="Number of cars">
+          <p class="pj-label">Cars on the ring</p>
+          <div class="ed-chips">
+            <button type="button" class="ed-chip" data-pj-cars="19" aria-pressed="false">19</button>
+            <button type="button" class="ed-chip" data-pj-cars="21" aria-pressed="false">21</button>
+            <button type="button" class="ed-chip" data-pj-cars="23" aria-pressed="true">23</button>
+          </div>
+        </div>
+        <button type="button" class="ed-chip needs-js pj-calm" data-pj-calm aria-pressed="false">One calm driver (white ring)</button>
+      </div>
+
+      <div class="pj-right">
+        <figure class="pj-panel needs-js">
+          <canvas class="pj-canvas" data-pj-chart width="400" height="240"></canvas>
+          <figcaption>Each car is a short block. The chart shows the last 80 seconds. A jam is a red band, and it leans backwards.</figcaption>
+        </figure>
+        <dl class="pj-read">
+          <div><dt>Traffic time</dt><dd data-pj-time>0 s</dd></div>
+          <div><dt>Cars crawling</dt><dd data-pj-slow>0</dd></div>
+          <div><dt>Slowest to fastest</dt><dd data-pj-speed>0 km/h</dd></div>
+          <div><dt>Average speed</dt><dd data-pj-mean>0 km/h</dd></div>
+        </dl>
+        <p class="pj-state" data-pj-state aria-live="polite">Traffic is flowing.</p>
+        <p class="pj-note">A toy model with made-up numbers (a ring of 350 m). Not a forecast and not driving advice.</p>
+        <p class="visually-hidden" aria-live="polite" data-pj-say></p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="In the chart, the red band of the jam leans to the left as time goes down. What does that say about the jam?"
+      choices={[
+        { id: 'forward', text: 'The jam moves forward with the traffic.', feedback: 'Every car moves forward, but the jam does not. In the chart a car drives to the right. The red band leans the other way.' },
+        { id: 'back', text: 'The jam moves backwards, against the traffic, while every car drives forward.', correct: true, feedback: 'Cars leave the jam at its front and join it at its back, so the jam as a whole creeps backwards while each car moves forward. The researchers saw the same on the real ring.' },
+        { id: 'still', text: 'The jam stays where it began.', feedback: 'It drifts backwards. A band that stayed put would be a vertical stripe on the chart.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="A small slowdown grows as it travels back" next="Use it" hint="">
+    <p class="lead">A tap on the brakes slows one car a little. The driver behind has a small gap, so brakes a bit harder than the car ahead did. The next driver brakes harder still. The slowdown grows as it travels back, until some car stops.</p>
+
+    <h3 class="pj-h3">Your taps</h3>
+    <p class="pj-mine" data-pj-mine-jam>With 23 cars, tap a car and let it run for 80 seconds, and your own number appears here.</p>
+    <p class="pj-mine" data-pj-mine-fewer>With 21 cars, do the same and your own number appears here.</p>
+    <p class="pj-mine" data-pj-mine-calm>With 23 cars and the calm driver, do it again and your own number appears here.</p>
+
+    <h3 class="pj-h3">Why the number of cars matters</h3>
+    <p>With fewer cars, the gaps are bigger, so a slowdown can fade before it grows. With more cars, there is less room, and each driver has to correct harder. Below a certain number of cars the traffic shrugs off a tap. Above it, a tap, or even tiny random wobbles in speed, can start a jam. In the toy, that number is around 22 cars. It will be different on a real road.</p>
+
+    <h3 class="pj-h3">Why one calm driver helps</h3>
+    <p>The calm driver holds a steady speed, a little under the speed of the traffic, and does not copy every little slowdown. The wave runs into a car that absorbs it instead of passing it on. In a real field experiment in 2018, about 20 cars drove round a ring, and one automated car that held its speed smoothed out the waves. This toy only echoes that: it is not a copy of the experiment.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['fades'], label: 'If you guessed it fades', html: '<strong>You guessed it fades.</strong> It does with fewer cars, as you may have seen with 21. With 23 cars on this ring, one tap leaves a jam that stays.' },
+        { when: ['stays'], label: 'If you guessed a jam stays', html: '<strong>You guessed a jam.</strong> Right, for 23 cars on this ring. The slowdown grows as it travels back until cars stop, and it does not go away by itself.' },
+        { when: ['one'], label: 'If you guessed one car stays slow', html: '<strong>You guessed only one car.</strong> The braking car recovers quickly. It is the cars behind it that end up crawling, as the slowdown travels back and grows.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Does this prove how real jams work?</p>
+      <p>No. It shows an idea: followers can grow a small slowdown into a jam. The real experiments found the same pattern on a ring, and researchers use models like this one to study it. A real road has lanes, junctions and many kinds of driver.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:dir', 'correct:gap', 'correct:friday']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="dir"
+      kind="apply"
+      prompt="On a straight motorway, every car in a stop-and-go jam drives forward. In which direction does the jam itself move?"
+      choices={[
+        { id: 'fwd', text: 'Forward, with the cars.', feedback: 'A car leaves the jam at its front, so the front moves back, not forward.' },
+        { id: 'back', text: 'Backwards, against the traffic.', correct: true, feedback: 'Cars leave at the front and arrive at the back, so the jam creeps backwards while every car moves forward. That is why you can drive out of a jam at the front and not know what started it.' },
+        { id: 'stay', text: 'It stays at one place on the road.', feedback: 'It drifts backwards. A jam that stays put needs a fixed cause, such as a narrowing.' },
+      ]}
+    />
+
+    <Question
+      id="gap"
+      kind="apply"
+      prompt="The model suggests a habit that helps the cars behind you. You see brake lights far ahead on a crowded motorway. Which habit helps traffic most? (A model idea, not driving instruction. Follow the rules and signs.)"
+      choices={[
+        { id: 'close', text: 'Close the gap, so nobody can cut in.', feedback: 'A small gap leaves less room to absorb a slowdown, so you would have to brake harder, and so would everyone behind you.' },
+        { id: 'ease', text: 'Ease off early and keep a larger gap, so you brake gently, if at all.', correct: true, feedback: 'The calm driver in the toy does the same. A larger gap and an early, gentle slowdown absorb the wave instead of passing it on.' },
+        { id: 'hard', text: 'Brake hard as soon as you see them, to be safe.', feedback: 'Hard braking makes the slowdown deeper for everyone behind you, and the wave grows.' },
+      ]}
+    />
+
+    <Question
+      id="friday"
+      kind="apply"
+      prompt="On Friday afternoon a road carries a bit more traffic than on Wednesday. Nothing else changes. Why can a jam now start from nothing?"
+      choices={[
+        { id: 'mood', text: 'Drivers are in a worse mood on Fridays.', feedback: 'The toy has the same drivers on every run. Only the number of cars changed, and the jam changed with it.' },
+        { id: 'gaps', text: 'The gaps are smaller, so there is less room to absorb a slowdown, and each driver must brake harder than the one ahead.', correct: true, feedback: 'That is what changed between 21 and 23 cars in the toy: the gaps, and with them how much a slowdown grows.' },
+        { id: 'accident', text: 'There must have been an accident ahead.', feedback: 'Not needed. On the ring there was no accident, and a jam formed anyway.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A traffic jam can start with no accident and no bottleneck. On a busy enough road, a small tap on the brakes grows as it travels back until cars stop, and the jam then moves backwards while every car drives forward. A calm driver who holds a steady speed can stop it growing."
+    takeaway="In a line of followers, small gaps make small slowdowns grow. Leave a bigger gap and ease off early, and the cars behind you keep moving."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed what one gentle tap on the brakes does on a busy ring road. Then I made a traffic jam out of nothing.',
+      wrong: 'I guessed what one gentle tap on the brakes does on a busy ring road, and I was off. Then I made a traffic jam out of nothing.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

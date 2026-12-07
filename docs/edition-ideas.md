@@ -16,7 +16,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Scott Aaronson's "oracle" program, studies of how people make up random sequences (reviews by Wagenaar, 1972, and Nickerson, 2002).
 - Care: nothing leaves the browser, and the page says so.
 
-### A traffic jam out of nothing (technology)
+### A traffic jam out of nothing (technology) (used: edition No. 11, phantom-jam)
 - Hook: put 22 cars on a circular road with no accident and no narrowing, and a jam still appears.
 - Mix-up: every jam has a cause up ahead.
 - The reader: watches a ring of cars, taps one car to make it brake for a moment, and sees a stop-and-go wave travel backwards. Then they change how closely drivers follow, and add one calm driver who keeps a gap.

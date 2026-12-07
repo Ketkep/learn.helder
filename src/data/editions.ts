@@ -224,6 +224,24 @@ export const editions: Edition[] = [
       'Spot doubling in a pond, a chain message and a fold of any other number.',
     ],
   },
+  {
+    number: 11,
+    slug: 'phantom-jam',
+    date: '2026-12-08',
+    status: 'ready',
+    title: 'A jam out of nothing',
+    question: 'Can a traffic jam start with no accident, no roadworks and no bottleneck?',
+    teaser:
+      'Tap the brakes of one car on a busy toy ring road and watch a jam form and creep backwards. Then try fewer cars, and one calm driver.',
+    minutes: 7,
+    subject: 'Technology',
+    accent: '#2F5D50',
+    goals: [
+      'Explain how a small slowdown can grow into a jam with no accident.',
+      'Say which way a jam moves, and why.',
+      'Name two things that keep a busy road moving: bigger gaps and a calm driver.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
