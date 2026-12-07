@@ -134,7 +134,7 @@ function start(sim: HTMLElement) {
     } else if (!tap.calm && tap.n >= 23 && s.slow >= 3) {
       goal('jam');
       text('[data-pj-mine-jam]', `With ${tap.n} cars, one tap on the brakes left ${s.slow} cars crawling 80 seconds later.`, document);
-    } else if (!tap.calm && tap.n <= 21 && s.slow === 0) {
+    } else if (!tap.calm && tap.n <= 19 && s.slow === 0) {
       goal('fewer');
       text('[data-pj-mine-fewer]', `With ${tap.n} cars, the same tap faded out: 80 seconds later no car was crawling.`, document);
     }
@@ -208,6 +208,8 @@ function start(sim: HTMLElement) {
 
   function doTap(i: number) {
     ring.hold[i] = 2;
+    // The calm driver sits half a ring away from the tap, wherever the tap lands, so the toggle order does not matter
+    if (ring.calm !== null) ring.calm = (i + Math.floor(ring.n / 2)) % ring.n;
     tap = { at: ring.time, n: ring.n, calm: ring.calm !== null };
     judged = false;
     selected = i;

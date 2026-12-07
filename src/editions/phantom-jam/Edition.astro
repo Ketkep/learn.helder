@@ -47,7 +47,7 @@ const sources = [
 ];
 
 const sourcesNote =
-  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. That 22 cars on a ring, driving at about 30 km/h, made a jam by themselves within about a minute, and that the jam moved backwards, appears in several sources. The length of the real ring and the speed of the backward wave were not found in a source, so the page gives neither. The page is a toy model: cars follow the intelligent driver model (a wanted speed of 50 km/h, a wanted gap of 1 second, gentle acceleration and braking), on one lane, with no overtaking, no reaction delay and a made-up ring of 350 m. Its numbers (the 23 cars at which a tap grows into a jam, the 21 at which it fades, the 80 seconds) belong to the toy and say nothing about a real road. The calm driver is a car that holds a steady speed a little below the traffic’s own, which echoes the one automated car in the field experiment of Stern and others (2018) but is not a copy of it. Time runs 5 times faster than real time. This is not driving advice. Nothing is sent from your browser.';
+  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. That 22 cars on a ring, driving at about 30 km/h, made a jam by themselves within about a minute, and that the jam moved backwards, appears in several sources. The length of the real ring and the speed of the backward wave were not found in a source, so the page gives neither. The page is a toy model: cars follow the intelligent driver model (a wanted speed of 50 km/h, a wanted gap of 1 second, gentle acceleration and braking), on one lane, with no overtaking, no reaction delay and a made-up ring of 350 m. Its numbers (the 23 cars at which a tap grows into a jam, the 19 at which it fades, the 80 seconds) belong to the toy and say nothing about a real road. In the toy a jam also grows by itself from 20 cars up if you wait several minutes, only more slowly, so the page uses 17, 19 and 23 as the clear cases. The calm driver is a car that holds a steady speed a little below the traffic’s own, which echoes the one automated car in the field experiment of Stern and others (2018) but is not a copy of it. Time runs 5 times faster than real time. This is not driving advice. Nothing is sent from your browser.';
 ---
 
 <EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
@@ -94,7 +94,7 @@ const sourcesNote =
     needs={['jam', 'fewer', 'calm', 'correct:obs']}
     todo={[
       { goal: 'jam', text: 'With 23 cars, tap a car and let the traffic run for 80 seconds.' },
-      { goal: 'fewer', text: 'With 21 cars, tap a car and let it run for 80 seconds.' },
+      { goal: 'fewer', text: 'With 19 cars, tap a car and let it run for 80 seconds.' },
       { goal: 'calm', text: 'With 23 cars and the calm driver on, tap a car and let it run for 80 seconds.' },
     ]}
     next="See why"
@@ -117,8 +117,8 @@ const sourcesNote =
         <div class="pj-group needs-js" role="group" aria-label="Number of cars">
           <p class="pj-label">Cars on the ring</p>
           <div class="ed-chips">
+            <button type="button" class="ed-chip" data-pj-cars="17" aria-pressed="false">17</button>
             <button type="button" class="ed-chip" data-pj-cars="19" aria-pressed="false">19</button>
-            <button type="button" class="ed-chip" data-pj-cars="21" aria-pressed="false">21</button>
             <button type="button" class="ed-chip" data-pj-cars="23" aria-pressed="true">23</button>
           </div>
         </div>
@@ -160,7 +160,7 @@ const sourcesNote =
 
     <h3 class="pj-h3">Your taps</h3>
     <p class="pj-mine" data-pj-mine-jam>With 23 cars, tap a car and let it run for 80 seconds, and your own number appears here.</p>
-    <p class="pj-mine" data-pj-mine-fewer>With 21 cars, do the same and your own number appears here.</p>
+    <p class="pj-mine" data-pj-mine-fewer>With 19 cars, do the same and your own number appears here.</p>
     <p class="pj-mine" data-pj-mine-calm>With 23 cars and the calm driver, do it again and your own number appears here.</p>
 
     <h3 class="pj-h3">Why the number of cars matters</h3>
@@ -172,7 +172,7 @@ const sourcesNote =
     <Reveal
       question="guess"
       cases={[
-        { when: ['fades'], label: 'If you guessed it fades', html: '<strong>You guessed it fades.</strong> It does with fewer cars, as you may have seen with 21. With 23 cars on this ring, one tap leaves a jam that stays.' },
+        { when: ['fades'], label: 'If you guessed it fades', html: '<strong>You guessed it fades.</strong> It does with fewer cars, as you may have seen with 19. With 23 cars on this ring, one tap leaves a jam that stays.' },
         { when: ['stays'], label: 'If you guessed a jam stays', html: '<strong>You guessed a jam.</strong> Right, for 23 cars on this ring. The slowdown grows as it travels back until cars stop, and it does not go away by itself.' },
         { when: ['one'], label: 'If you guessed one car stays slow', html: '<strong>You guessed only one car.</strong> The braking car recovers quickly. It is the cars behind it that end up crawling, as the slowdown travels back and grows.' },
       ]}
@@ -216,7 +216,7 @@ const sourcesNote =
       prompt="On Friday afternoon a road carries a bit more traffic than on Wednesday. Nothing else changes. Why can a jam now start from nothing?"
       choices={[
         { id: 'mood', text: 'Drivers are in a worse mood on Fridays.', feedback: 'The toy has the same drivers on every run. Only the number of cars changed, and the jam changed with it.' },
-        { id: 'gaps', text: 'The gaps are smaller, so there is less room to absorb a slowdown, and each driver must brake harder than the one ahead.', correct: true, feedback: 'That is what changed between 21 and 23 cars in the toy: the gaps, and with them how much a slowdown grows.' },
+        { id: 'gaps', text: 'The gaps are smaller, so there is less room to absorb a slowdown, and each driver must brake harder than the one ahead.', correct: true, feedback: 'That is what changed between 19 and 23 cars in the toy: the gaps, and with them how much a slowdown grows.' },
         { id: 'accident', text: 'There must have been an accident ahead.', feedback: 'Not needed. On the ring there was no accident, and a jam formed anyway.' },
       ]}
     />
