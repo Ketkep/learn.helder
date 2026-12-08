@@ -1,0 +1,214 @@
+---
+// Learndle No. 12: "The four cards". Peter Wason's selection task in three clothes: letters and numbers, a
+// rule about beer and age, and a rule about parcels. The reader picks the cards to turn, and each round hides
+// one break in the rule behind one of the two cards that can hide it.
+// The arc: a hook (four cards and a rule), a guess of how many people solve it, the experiment (three
+// rounds), the explanation (look for what could break the rule, not for what fits it), three new
+// situations, and the end. The material is in model.ts, the first picture in draw.ts, the rounds in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { ROUNDS } from './model';
+import { cardsSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = cardsSvg(['E', 'K', '4', '7'], 'Four cards on a table, showing E, K, 4 and 7.');
+
+const sources = [
+  { label: 'University of Sussex: Wason selection task materials', url: 'https://users.sussex.ac.uk/~grahamh/RM1web/Wason%20materials2010.pdf', for: 'The task as Peter Wason set it in 1966, and versions of it with beer, cola and ages.' },
+  { label: 'Stanovich: cognitive ability and variation in selection task performance', url: 'https://researchgate.net/profile/Keith-Stanovich/publication/228580834_Cognitive_Ability_and_Variation_in_Selection_Task_Performance/links/0deec5268138eeb619000000/Cognitive-Ability-and-Variation-in-Selection-Task-Performance.pdf', for: 'On the abstract version, typically fewer than 10 in 100 people make the correct choice.' },
+  { label: 'Nautilus: the Wason selection test', url: 'https://nautil.us/?p=235449', for: 'About three quarters of people solve the puzzle when it is framed as checking the ages of drinkers in a bar.' },
+  { label: 'Language Log: the Wason selection test', url: 'https://languagelog.ldc.upenn.edu/nll/?p=2449', for: 'The puzzle and the usual wrong answers explained, with its history.' },
+  { label: 'Psychology Today: making sense of the Wason task', url: 'https://psychologytoday.com/us/blog/the-imprinted-brain/201205/making-sense-wason', for: 'Why the same logic is easy in a social setting and hard in a bare one.' },
+  { label: 'University of Pennsylvania: Leda Cosmides and the Wason selection task', url: 'https://www.ling.upenn.edu/courses/hum100/evolutionary_psychology.html', for: 'Cosmides’s account: rules about cheating on a social contract are solved far more often, about 65 to 80 per cent.' },
+  { label: 'Cosmides, Barrett and Tooby (2010), PNAS', url: 'https://cep.ucsb.edu/wp-content/uploads/2023/05/PNASCosmidesBarrettTooby2010.pdf', for: 'The social contract results and the control cases with the same logic.' },
+  { label: 'Yale Ahn Thinking Lab: selection task paper', url: 'https://ahnthinkinglab.yale.edu/sites/default/files/files/Papers/1999-2.pdf', for: 'A paper on the selection task and what people look for when they test a rule.' },
+  { label: 'Big Think: logic and illogical people', url: 'https://bigthink.com/thinking/logic-illogical-people/', for: 'A plain account of the task and why abstract versions are hard.' },
+];
+
+const sourcesNote =
+  'Most pages below could not be opened directly while this edition was made, so each fact was checked through search results that quote them. That fewer than 10 in 100 people choose the right cards in the abstract version comes from one source and another says fewer than a quarter, so the page says "typically fewer than 10 in 100, and fewer than a quarter in some studies". The drinking version is given as about three quarters: a news article gives 75, and the exact figure in the original paper (it is often quoted as 74) was not confirmed, so the page says about three quarters. Researchers still argue about why the real-life versions are easier (Cosmides and others say cheater detection, others say rules about permission, others say relevance), and the page says so. The rule and the cards in the three rounds are made up for this puzzle (the age of 18 is made up). The hidden break in each round is placed at random behind one of the two cards that can hide one. Nothing is sent from your browser, and nothing here is legal advice.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Four cards and one rule" next="Make a guess" hint="">
+    <figure class="fc-hook">
+      <div class="fc-pic" set:html={hook} />
+      <figcaption>Four cards lie on a table. Each has a letter on one side and a number on the other. You see one side of each.</figcaption>
+    </figure>
+    <p class="lead">Someone says: “If a card has a vowel on one side, then it has an even number on the other side.” You want to find out whether they are right. You may turn over as few cards as you like, and you want to turn only the ones that could tell you something.</p>
+    <p>Which cards would you turn? Think about it for a moment before you read on. Most people pick quickly.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="fc-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many people get it right?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>The puzzle is called the Wason selection task, after the psychologist Peter Wason, who made it in 1966. It has been given to many people, in many countries, with the same four cards. Before you try it, guess how they did.</p>
+    <Guess
+      id="guess"
+      prompt="Out of 100 people given the E, K, 4 and 7 puzzle, how many pick exactly the right cards to turn?"
+      min={0}
+      max={100}
+      start={50}
+      unit="of 100"
+      rightMin={0}
+      rightMax={25}
+      noted="Saved. Now try it yourself, three times."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Pick the cards to turn"
+    wide
+    needs={['r1', 'r2', 'r3', 'correct:obs']}
+    todo={[
+      { goal: 'r1', text: 'Play round 1: letters and numbers.' },
+      { goal: 'r2', text: 'Play round 2: drinks and ages.' },
+      { goal: 'r3', text: 'Play round 3: parcels and stickers.' },
+    ]}
+    next="See why"
+    hint="Play the three rounds, then answer the question, to go on."
+  >
+    <p>In each round, a rule is claimed about four cards. In every round, the rule is broken once, behind one card. Pick the cards you would turn over, then turn them. You find the break only if you turn the card that hides it. Each round is the same puzzle in different clothes.</p>
+
+    <div class="fc-sim" data-fc-sim>
+      <p class="fc-round" data-fc-round aria-live="polite">Round 1 of 3: Letters and numbers</p>
+      <p class="fc-rule" data-fc-rule>{ROUNDS[0].rule}</p>
+      <div class="fc-cards needs-js" data-fc-cards role="group" aria-label="The four cards. Press a card to pick it."></div>
+      <div class="fc-controls needs-js">
+        <button type="button" class="ed-btn ed-btn-big" data-fc-turn disabled>Turn the cards I picked</button>
+        <button type="button" class="ed-btn" data-fc-rest hidden>Show the other sides of the rest</button>
+        <button type="button" class="ed-btn ed-btn-big" data-fc-next hidden>Next round</button>
+      </div>
+      <div class="fc-result" data-fc-result aria-live="polite"></div>
+      <p class="visually-hidden" aria-live="polite" data-fc-say></p>
+
+      <div class="nojs-only">
+        <p>Without a script, here are the three rounds and their answers:</p>
+        <ul>
+          {ROUNDS.map((r) => <li><strong>{r.title}.</strong> {r.rule} Cards: {r.cards.map((c) => c.front).join(', ')}. Turn “{r.cards[0].front}” and “{r.cards[3].front}”.</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="In the letters and numbers round, which two cards can never break the rule, whatever is on their backs?"
+      choices={[
+        { id: 'ek', text: 'The E and the K.', feedback: 'The E can break the rule: if it has an odd number on the back, the rule is false.' },
+        { id: 'k4', text: 'The K and the 4.', correct: true, feedback: 'The rule only talks about vowels. The K is not a vowel, so whatever is behind it, the rule holds. The 4 is even, so whatever is behind it, the rule holds: it says vowels go with even numbers, not that even numbers go only with vowels.' },
+        { id: 'e7', text: 'The E and the 7.', feedback: 'These are the two cards that can break the rule: the vowel might have an odd number behind it, and the 7 might have a vowel behind it.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Look for what could break the rule" next="Use it" hint="">
+    <p class="lead">A rule of the form “if P, then Q” is only broken by a case that has P and does not have Q. So you turn the cards that could be that case: the card that shows P, and the card that shows not Q.</p>
+
+    <h3 class="fc-h3">Your rounds</h3>
+    <p class="fc-mine" data-fc-mine>Play the three rounds and your own results appear here.</p>
+
+    <h3 class="fc-h3">What most people do</h3>
+    <p>Most people turn the card that shows P, which is right, and then the card that shows Q, which cannot break the rule. They look for cards that go with the rule, not for a card that could go against it. And they skip the card that shows not Q, because the rule does not seem to be about it. In the bare version with letters and numbers, typically fewer than 10 in 100 people pick the right two, and in some studies fewer than a quarter.</p>
+
+    <h3 class="fc-h3">Why the drinks round feels easier</h3>
+    <p>In the drinks version, about three quarters of people solve it. Researchers disagree on why. Leda Cosmides and others argue that people are good at spotting cheating on a social rule. Others think it is the rule about what is allowed, or that familiar content makes the point clear. Either way, the logic is the same as with the letters: turn the beer drinker, and the 16 year old.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 25, label: 'If you guessed up to 25', html: '<strong>You guessed {guess} out of 100.</strong> That is about right. In the best known studies typically fewer than 10 in 100 pick the right two, and in some, fewer than a quarter.' },
+        { from: 26, to: 100, label: 'If you guessed more than 25', html: '<strong>You guessed {guess} out of 100.</strong> That is higher than the studies find. In the bare version with letters and numbers, typically fewer than 10 in 100 pick the right two cards, and in some studies fewer than a quarter. The same people do far better when the rule is about drinks and ages.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is it a test of intelligence?</p>
+      <p>No. Clever people fail the bare version too. It shows a habit: looking for what fits an idea instead of what could prove it wrong. The page is a puzzle, not a test of anyone.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:bank', 'correct:swans', 'correct:apples']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="bank"
+      kind="apply"
+      prompt="A friend says: “Every email from my bank has my name in it.” You have four emails. One is from the bank. One is from someone else. One has the friend's name in it. One does not. Which do you check to test the claim?"
+      choices={[
+        { id: 'bn', text: 'The one from the bank, and the one without the name.', correct: true, feedback: 'The claim is broken by an email from the bank without the name. The bank email might lack the name. The email without the name might turn out to be from the bank.' },
+        { id: 'bname', text: 'The one from the bank, and the one with the name.', feedback: 'The one with the name cannot break the claim: the claim does not say that only bank emails have the name.' },
+        { id: 'other', text: 'The one from someone else, and the one with the name.', feedback: 'Neither of these can break the claim. The claim says nothing about emails from other senders.' },
+      ]}
+    />
+
+    <Question
+      id="swans"
+      kind="apply"
+      prompt="A birdwatcher claims: “Every swan is white.” Which of these is the best way to test it?"
+      choices={[
+        { id: 'more', text: 'Look at more white swans.', feedback: 'Each white swan fits the claim, but none of them could break it.' },
+        { id: 'nonwhite', text: 'Look at a bird that is not white and see if it is a swan.', correct: true, feedback: 'A non-white swan would break the claim. So a non-white bird is worth a look: if it turns out to be a swan, the claim is false. A white bird, whether swan or not, cannot break it.' },
+        { id: 'whitebird', text: 'Look at white birds to see if they are swans.', feedback: 'Whether a white bird is a swan or not, the claim holds. It could not break the claim.' },
+      ]}
+    />
+
+    <Question
+      id="apples"
+      kind="apply"
+      prompt="You think: “All green apples in this box are sweet.” You can taste or look at only two things. Which two give you the best chance of proving yourself wrong?"
+      choices={[
+        { id: 'green-sour', text: 'Taste a green apple, and look at the colour of a sour apple.', correct: true, feedback: 'You are wrong if a green apple is sour. A green apple might be sour, and a sour apple might be green.' },
+        { id: 'green-sweet', text: 'Taste a green apple, and look at the colour of a sweet apple.', feedback: 'The colour of a sweet apple cannot break the claim: it says all green apples are sweet, not that all sweet apples are green.' },
+        { id: 'red', text: 'Taste a red apple, and look at the colour of a sweet apple.', feedback: 'The claim says nothing about red apples, and nothing about the colour of sweet ones. Neither can break it.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="To test a rule of the form “if P, then Q”, look for a case that could break it: something that shows P, and something that shows not Q. Cases that fit the rule cannot prove it wrong, but most people look at those first."
+    takeaway="When you want to test an idea, ask which cases would prove it wrong, and look at those first, not at the cases that fit."
+    deeper={edition.basedOn}
+    share={{
+      right: 'I guessed how many people solve the four card puzzle. Then I tried it myself, three times.',
+      wrong: 'I guessed {guess} out of 100 people would solve the four card puzzle. Then I tried it myself, three times.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

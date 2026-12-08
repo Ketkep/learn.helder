@@ -136,7 +136,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Lewis Fry Richardson's measurements, Benoit Mandelbrot, "How long is the coast of Britain?" (Science, 1967).
 - Care: a drawn coast is a model unless its outline comes from a named public source.
 
-### The four card puzzle most people fail (the mind)
+### The four card puzzle most people fail (the mind) (used: edition No. 12, four-cards)
 - Hook: a puzzle with four cards that most people get wrong, until the same puzzle is about checking tickets.
 - Mix-up: people think they test a rule by looking for cases that fit it.
 - The reader: turns cards, then meets the same rule as a ticket check at a door.
@@ -149,3 +149,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 ### Counting every word (language) (used: edition No. 9, word-ranks)
 - Hook: in a long English text the second most common word is used about half as often as the first.
 - Used as written in the daily log. Not on the list before, added so the idea is not repeated.
+
+### Later ideas added on 8 December
+- Seven shuffles, the sound that rises for ever, when to stop looking, compound interest, a body edition (kept from earlier notes). New: why the second ticket check feels easier than the first (permission rules), or a version of the four cards built on the reader's own reaction time.

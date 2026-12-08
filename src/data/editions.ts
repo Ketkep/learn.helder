@@ -242,6 +242,24 @@ export const editions: Edition[] = [
       'Name two things that keep a busy road moving: bigger gaps and a calm driver.',
     ],
   },
+  {
+    number: 12,
+    slug: 'four-cards',
+    date: '2026-12-09',
+    status: 'ready',
+    title: 'The four cards',
+    question: 'Four cards, one rule: which cards must you turn over to find out whether the rule is true?',
+    teaser:
+      'Most people get this puzzle wrong, and most people get the same puzzle about beer and ages right. Play three rounds and find out why.',
+    minutes: 7,
+    subject: 'The mind',
+    accent: '#8C2F4B',
+    goals: [
+      'Say which cases can break a rule of the form "if P, then Q".',
+      'Spot the habit of looking for cases that fit an idea instead of ones that could disprove it.',
+      'Use the idea to test claims about emails, swans and apples.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

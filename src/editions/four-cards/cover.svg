@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 12: four cards on a table, two of them turned a little as if picked, with a
+       question mark on the table. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#8c2f4b"/>
+  <g font-family="system-ui, sans-serif" font-weight="800" text-anchor="middle" stroke="#3a1520" stroke-width="4">
+    <g transform="translate(26 70) rotate(-4 40 55)"><rect width="80" height="112" rx="9" fill="#f3ead6"/><text x="40" y="76" font-size="52" fill="#3a1520" stroke="none">E</text></g>
+    <g transform="translate(112 66)"><rect width="80" height="112" rx="9" fill="#f3ead6"/><text x="40" y="76" font-size="52" fill="#3a1520" stroke="none">K</text></g>
+    <g transform="translate(198 66)"><rect width="80" height="112" rx="9" fill="#f3ead6"/><text x="40" y="76" font-size="52" fill="#3a1520" stroke="none">4</text></g>
+    <g transform="translate(284 70) rotate(4 40 55)"><rect width="80" height="112" rx="9" fill="#f3ead6"/><text x="40" y="76" font-size="52" fill="#3a1520" stroke="none">7</text></g>
+  </g>
+  <text x="200" y="250" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="22" font-weight="800" text-anchor="middle">Which would you turn?</text>
+</svg>
