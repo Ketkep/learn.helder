@@ -152,3 +152,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### Later ideas added on 8 December
 - Seven shuffles, the sound that rises for ever, when to stop looking, compound interest, a body edition (kept from earlier notes). New: why the second ticket check feels easier than the first (permission rules), or a version of the four cards built on the reader's own reaction time.
+
+### The false start (the body) (used: edition No. 13, start-gun)
+- Hook: a hurdler was disqualified for starting 0.099 s after the gun. Too fast, not too slow.
+- Later: a version with a sound start (sound reaches the brain faster than light), or reaction time while distracted.

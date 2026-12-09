@@ -1,0 +1,212 @@
+---
+// Learndle No. 13: "The false start". The reader times their own reaction twice, with a random wait and with
+// a steady wait, and sees that a time under 0.100 s is a guess, not a reaction.
+// The arc: a hook (a start thrown out for being too fast), a guess of the reader's own reaction time, the
+// experiment (two tests of five tries), the explanation (a reaction takes about a fifth of a second, and
+// a steady wait lets you predict), three new situations, and the end. The sums are in model.ts, the
+// first picture and the strip in draw.ts, the tests in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { hookSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = hookSvg('A line of time after the starting gun. Before 0.100 seconds is a false start. One start at 0.099 seconds sits just inside it.');
+
+const sources = [
+  { label: 'arXiv: on a hurdler’s disqualification at the 2022 World Championships', url: 'https://arxiv.org/html/2506.11460v1', for: 'The 0.100 s rule, and the 2022 start at 0.099 s that was ruled a false start.' },
+  { label: 'CBC: time has come for World Athletics to budge on false starts', url: 'https://www.cbc.ca/1.6527053', for: 'The same case in a news article, and the "one strike and you are out" rule.' },
+  { label: 'World Athletics: how the 100 metres works', url: 'https://worldathletics.org/disciplines/sprint/100-metres', for: 'The sprint start and what a false start is.' },
+  { label: 'Wikipedia: false start', url: 'https://en.wikipedia.org/wiki/False_start', for: 'The history of the 0.100 s limit and the sensors in the blocks.' },
+  { label: 'University of Limerick: sprint start regulation in athletics, a critical review', url: 'https://pure.ul.ie/en/publications/sprint-start-regulation-in-athletics-a-critical-review/', for: 'That the evidence behind the limit is argued over, and where the first movement can be detected.' },
+  { label: 'Harvard BioNumbers: reaction times to sound, light and touch', url: 'https://bionumbers.hms.harvard.edu/bionumber.aspx?id=110800', for: 'Typical simple reaction times: about 190 ms for light and about 160 ms for sound in young adults.' },
+  { label: 'Wikipedia: mental chronometry', url: 'https://en.wikipedia.org/wiki/Mental_chronometry', for: 'The history and ranges of simple reaction time, and what it is made of.' },
+  { label: 'PubMed Central: the foreperiod effect in simple reaction time', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8049906', for: 'A predictable wait gives faster responses than an unpredictable one.' },
+  { label: 'City, University of London: foreperiod effects on simple reaction time', url: 'https://openaccess.city.ac.uk/id/eprint/38356/3/ForePeriodEffectsSimpleRTAuthorFinal.pdf', for: 'Why a fixed wait lets people time their response.' },
+  { label: 'US Federal Highway Administration: speed concepts', url: 'https://highways.dot.gov/safety/speed-management/speed-concepts-informational-guide/chapter-4-engineering-and-technical', for: 'Driver perception and reaction time of about 0.75 to 1.5 seconds, and stopping distance.' },
+];
+
+const sourcesNote =
+  'Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The limit of 0.100 s and the 2022 case (0.099 s) are given in two places. Typical simple reaction times (about 190 ms for light and 160 ms for sound) are classic norms from the textbooks and one reference table, and modern measures differ by tens of milliseconds, so the page says "about a fifth of a second". Your own times here are a little longer than your true reaction, because the screen, the browser and the input add some milliseconds. The tests are a toy: five tries each, and a wait made up for this page (1.5 to 4 seconds, or exactly 2 seconds). Researchers still argue about where the false start line should be, and the page says so. The driver figure of 1.5 seconds is a usual value from the range in the highway source, used as an example. The goalkeeper sum (11 m at 100 km/h is about 0.4 s) is simple arithmetic. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Disqualified for being too fast" next="Make a guess" hint="">
+    <figure class="rt-hook">
+      <div class="rt-pic" set:html={hook} />
+      <figcaption>Time after the starting gun. Athletics counts a start before 0.100 s as a false start.</figcaption>
+    </figure>
+    <p class="lead">At a world championship in 2022, a hurdler left the blocks 0.099 seconds after the gun. They were disqualified. Not for being slow. For being one thousandth of a second too fast.</p>
+    <p>How can a start be too fast? To see it, you need your own reaction time. In a few minutes you will measure it, twice.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="rt-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How fast are you?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>A screen turns green. You press a button as fast as you can. The time from green to your press is your reaction time. It is counted in milliseconds: one thousandth of a second each.</p>
+    <Guess
+      id="guess"
+      prompt="How many milliseconds do you think you need, on average, to press a button after a screen turns green?"
+      min={50}
+      max={500}
+      step={10}
+      start={300}
+      unit="ms"
+      rightMin={170}
+      rightMax={300}
+      noted="Saved. Now measure it."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Two tests of five tries"
+    wide
+    needs={['ra', 'sb', 'correct:obs']}
+    todo={[
+      { goal: 'ra', text: 'Do the random wait test (five tries).' },
+      { goal: 'sb', text: 'Do the steady wait test (five tries).' },
+    ]}
+    next="See why"
+    hint="Do both tests, then answer the question, to go on."
+  >
+    <p>Both tests use the same pad. It shows “Wait for green”, then turns green. Press it as soon as it does. If you press before it turns green, the try does not count. In the first test the wait is random. In the second it is always exactly two seconds.</p>
+
+    <div class="rt-sim" data-rt-sim>
+      <div class="rt-controls needs-js">
+        <button type="button" class="ed-btn ed-btn-big" data-rt-start="random">Start the random wait test</button>
+        <button type="button" class="ed-btn ed-btn-big" data-rt-start="steady">Start the steady wait test</button>
+      </div>
+      <button type="button" class="rt-pad needs-js" data-rt-pad data-state="idle" aria-label="Reaction pad. Press it when it turns green.">
+        <span class="rt-pad-text" data-rt-pad-text>Press a start button</span>
+        <span class="rt-pad-sub" data-rt-pad-sub>Then press this pad when it turns green.</span>
+      </button>
+      <p class="visually-hidden" aria-live="polite" data-rt-say></p>
+      <ul class="rt-list needs-js" data-rt-list></ul>
+      <div class="rt-strip needs-js" data-rt-strip hidden></div>
+      <p class="rt-mine needs-js" data-rt-mine>Do the two tests and your own times appear here.</p>
+      <div class="nojs-only">
+        <p>Without a script you cannot time yourself, but here is what people usually find. With a random wait, a young adult needs about a fifth of a second. With a steady wait, some presses come in under a tenth of a second, which is too fast to be a reaction. They are guesses timed to the clock.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Say one of your presses in the steady test came 40 ms after the signal. What does that tell you?"
+      choices={[
+        { id: 'fast', text: 'You have unusually fast nerves.', feedback: 'It does not look that way. Seeing a signal, sending it on and moving a finger takes longer than 40 ms for everyone, so a press that quick was not a reaction.' },
+        { id: 'predicted', text: 'You were not reacting to the colour. You pressed at the time you expected it to turn.', correct: true, feedback: 'The wait was always exactly two seconds, so you could count it and press to your own clock. A time under 100 ms is a timed guess, not a reaction.' },
+        { id: 'broken', text: 'The timer is broken.', feedback: 'A browser can be off by a few milliseconds, and those make your time a little longer, not shorter. A 40 ms press is you predicting the signal.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="A reaction takes time, a guess does not" next="Use it" hint="">
+    <p class="lead">Your eye sees the signal. The news goes to your brain, your brain decides to move, and the order goes down to your hand. That takes time. In young adults, textbooks give about 190 ms for a light and about 160 ms for a sound, so about a fifth of a second.</p>
+
+    <h3 class="rt-h3">Your two tests</h3>
+    <p class="rt-mine" data-rt-mine>Do the two tests and your own times appear here.</p>
+
+    <h3 class="rt-h3">Why 0.100 s is the line</h3>
+    <p>Athletics has a rule that a start under 0.100 s after the gun is a false start. The idea is that nobody can react that fast, so the athlete must have guessed the gun. Researchers still argue about where the line should be, because the evidence for the exact number is thin and fast starts can be measured earlier or later depending on the sensor.</p>
+
+    <h3 class="rt-h3">Why the steady wait can give shorter times</h3>
+    <p>When the wait is always the same, you can learn it and press to the clock instead of the colour. With a random wait you cannot. That is why studies of reaction time usually vary the wait.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 50, to: 169, label: 'If you guessed under 170 ms', html: '<strong>You guessed {guess} ms.</strong> That is faster than the textbook values for young adults, which are about 190 ms for a light and about 160 ms for a sound. Your screen and your browser add a little more on top of that.' },
+        { from: 170, to: 300, label: 'If you guessed 170 to 300 ms', html: '<strong>You guessed {guess} ms.</strong> That is in the range that studies and reference tables give for a simple reaction, about a fifth of a second.' },
+        { from: 301, to: 500, label: 'If you guessed over 300 ms', html: '<strong>You guessed {guess} ms.</strong> That is slower than the textbook values for young adults, about 190 ms for a light and about 160 ms for a sound. Most people react faster than they think.' },
+      ]}
+    />
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is a faster reaction better?</p>
+      <p>Not always. Reaction time changes with sleep, age, attention and the signal. A short time on this page says little about you. It is a way to see what a reaction is.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:gap', 'correct:keeper', 'correct:fair']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="gap"
+      kind="apply"
+      prompt="You drive at 50 km/h. A driver takes about 1.5 seconds to start braking after the car ahead brakes (a usual figure from the range in the sources). How far does your car travel in that time, before the brakes even start?"
+      choices={[
+        { id: 'two', text: 'About 2 metres, a car length.', feedback: 'Too short. At 50 km/h you cover about 14 metres every second, so 1.5 seconds is more than a car length.' },
+        { id: 'twenty', text: 'About 20 metres, several car lengths.', correct: true, feedback: '50 km/h is about 13.9 m/s, and 1.5 seconds of that is about 21 metres. A reaction time is a distance you have already travelled.' },
+        { id: 'twohundred', text: 'About 200 metres.', feedback: 'Too far. That is about 15 seconds at this speed.' },
+      ]}
+    />
+
+    <Question
+      id="keeper"
+      kind="apply"
+      prompt="A penalty kick travels at 100 km/h over 11 metres, so it takes about 0.4 seconds. The goalkeeper needs about 0.2 seconds just to react, and then more time to dive. What gives the goalkeeper any chance?"
+      choices={[
+        { id: 'wait', text: 'Waiting to see which way the ball goes, then diving.', feedback: 'By the time the reaction is done, half the flight is gone, and a dive takes longer still. Waiting leaves too little time.' },
+        { id: 'predict', text: 'Moving early, on a guess or on clues from the kicker, before the ball is struck.', correct: true, feedback: 'The reaction and the dive do not fit into 0.4 seconds. A goalkeeper has to start before the signal, which is the steady wait test in a stadium.' },
+        { id: 'fast', text: 'Reacting faster than the textbook time.', feedback: 'A reaction under about a tenth of a second is not possible. What is possible is to start without waiting for the signal.' },
+      ]}
+    />
+
+    <Question
+      id="fair"
+      kind="apply"
+      prompt="A school sports day wants a start that rewards reaction, not guessing. Which signal is better?"
+      choices={[
+        { id: 'count', text: 'A countdown in steady steps: “3, 2, 1, go”.', feedback: 'Steady steps are like the steady wait test. Runners learn the rhythm and start to the clock, not to the word.' },
+        { id: 'random', text: 'A wait after “ready” that varies from start to start.', correct: true, feedback: 'When nobody can predict the moment, the only way to start on time is to react to the signal, which is what the random wait test did.' },
+        { id: 'both', text: 'It makes no difference.', feedback: 'It does. A steady wait lets people guess the signal, and a random one does not.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A reaction to a signal takes about a fifth of a second. A response much quicker than that is not a reaction but a prediction, and you can only predict a signal that comes on a steady beat."
+    takeaway="When you want people to react, make the signal come at an unpredictable moment. When you move at a time you can predict, you are not reacting."
+    share={{
+      right: 'I guessed my own reaction time and was close. Then I tested what happens when I can predict the signal.',
+      wrong: 'I guessed my reaction time at {guess} ms, then measured it twice, once with a signal I could predict.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

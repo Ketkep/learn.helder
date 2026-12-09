@@ -1,0 +1,116 @@
+/* "The false start": the pad, the list of tries and the strip of the reader's times. The pad and the pictures
+   carry their own colours, the same in light and dark mode. */
+
+.rt-hook {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.rt-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.rt-pic svg,
+.rt-strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.rt-hook .rt-pic {
+  max-width: 26rem;
+}
+
+.rt-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rt-sim {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.rt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.rt-pad {
+  display: grid;
+  align-content: center;
+  gap: 0.3rem;
+  min-height: 11rem;
+  padding: 1rem;
+  border: 4px solid #241407;
+  border-radius: 16px;
+  background: #5a4328;
+  color: #f3ead6;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.rt-pad[data-state='wait'] {
+  background: #8c2f1b;
+}
+
+.rt-pad[data-state='go'] {
+  background: #1d7a43;
+}
+
+.rt-pad:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.rt-pad-text {
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.rt-pad-sub {
+  font-size: 1rem;
+}
+
+.rt-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rt-list:empty {
+  display: none;
+}
+
+.rt-list .is-fast {
+  font-weight: 700;
+}
+
+.rt-strip[hidden] {
+  display: none;
+}
+
+.rt-strip {
+  max-width: 32rem;
+}
+
+.rt-mine {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rt-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

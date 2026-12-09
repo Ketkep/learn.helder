@@ -260,6 +260,24 @@ export const editions: Edition[] = [
       'Use the idea to test claims about emails, swans and apples.',
     ],
   },
+  {
+    number: 13,
+    slug: 'start-gun',
+    date: '2026-12-10',
+    status: 'ready',
+    title: 'The false start',
+    question: 'You press a button the moment a light turns green. How fast is too fast?',
+    teaser:
+      'A hurdler was disqualified for reacting too fast. Time your own reaction twice, and find out how that can happen.',
+    minutes: 7,
+    subject: 'The body',
+    accent: '#9A3F0A',
+    goals: [
+      'Say what a reaction time is, and about how long one takes.',
+      'Tell a real reaction from a timed guess.',
+      'Turn a reaction time into a distance moved.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 13: a stopwatch face reading 0.099 and a green light. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#9a3f0a"/>
+  <rect x="50" y="80" width="300" height="130" rx="22" fill="#241407"/>
+  <text x="200" y="172" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="78" font-weight="800" text-anchor="middle">0.099</text>
+  <circle cx="200" cy="244" r="16" fill="#3ecf8e" stroke="#241407" stroke-width="4"/>
+  <text x="200" y="58" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="26" font-weight="800" text-anchor="middle">too fast?</text>
+</svg>
