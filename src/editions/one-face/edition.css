@@ -1,0 +1,158 @@
+/* "The same face every night": the scene, the side panel and the slice chips. The pictures carry their own
+   colours, the same in light and dark mode. */
+
+.of-hook {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.of-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.of-pic {
+  max-width: 22rem;
+}
+
+.of-pic svg,
+.of-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.of-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.of-sim {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.of-spin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.of-spin legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.of-spin label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.2rem;
+  cursor: pointer;
+}
+
+.of-spin input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.of-board {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 40rem) {
+  .of-board {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
+}
+
+.of-stage {
+  max-width: 24rem;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.of-stage:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.of-side {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.of-side-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.of-swatch {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border: 3px solid #150f1f;
+  border-radius: 12px;
+  color: #150f1f;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.of-tally {
+  display: grid;
+  grid-template-columns: repeat(6, 2.2rem);
+  gap: 0.3rem;
+}
+
+.of-chip {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 8px;
+  color: #150f1f;
+  font-weight: 800;
+}
+
+.of-chip.is-seen {
+  border: 2px solid #150f1f;
+}
+
+.of-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.of-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.of-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.of-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

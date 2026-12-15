@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 14: the Earth, the Moon on a dashed orbit, and the words "same face". Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#6b2e6f"/>
+  <circle cx="150" cy="165" r="78" fill="none" stroke="#d9c3e6" stroke-width="3" stroke-dasharray="8 9"/>
+  <circle cx="150" cy="165" r="30" fill="#2a6fb0" stroke="#150f1f" stroke-width="4"/>
+  <path d="M138 152 q10 -8 17 3 q5 9 -5 14 q-9 3 -12 -7 z M158 174 q7 -3 9 4 q-3 7 -9 5 z" fill="#4c9a58"/>
+  <circle cx="228" cy="165" r="26" fill="#d9d4cb" stroke="#150f1f" stroke-width="4"/>
+  <circle cx="221" cy="158" r="6" fill="#9b958b"/>
+  <circle cx="235" cy="173" r="8" fill="#9b958b"/>
+  <circle cx="232" cy="153" r="3.5" fill="#9b958b"/>
+  <text x="200" y="64" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="30" font-weight="800" text-anchor="middle">same face</text>
+  <text x="200" y="282" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="22" font-weight="700" text-anchor="middle">spinning or not?</text>
+</svg>

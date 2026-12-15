@@ -278,6 +278,24 @@ export const editions: Edition[] = [
       'Turn a reaction time into a distance moved.',
     ],
   },
+  {
+    number: 14,
+    slug: 'one-face',
+    date: '2026-12-16',
+    status: 'ready',
+    title: 'The same face every night',
+    question: 'We always see the same side of the Moon. Does that mean the Moon does not spin?',
+    teaser:
+      'One side of the Moon never turns toward us. Drag the Moon round its orbit and find out what that says about its spin.',
+    minutes: 6,
+    subject: 'Space',
+    accent: '#6B2E6F',
+    goals: [
+      'Say how often the Moon turns on its axis for each orbit.',
+      'Explain why one face always points at the Earth.',
+      'Spot the same idea in a ball on a string and in other locked moons.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

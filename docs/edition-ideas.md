@@ -156,3 +156,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 ### The false start (the body) (used: edition No. 13, start-gun)
 - Hook: a hurdler was disqualified for starting 0.099 s after the gun. Too fast, not too slow.
 - Later: a version with a sound start (sound reaches the brain faster than light), or reaction time while distracted.
+
+### The same face every night (space) (used: edition No. 14, one-face)
+- Hook: we always see the same side of the Moon, so it does not spin? It spins once per orbit.
+- Later: libration as a second toy (oval orbit and tilt), or the Earth day getting longer.

@@ -1,0 +1,226 @@
+---
+// Learndle No. 14: "The same face every night". The reader drags the Moon round its orbit with different
+// amounts of spin and sees which part of its surface faces the Earth.
+// The arc: a hook (we always see the same side, so the Moon does not spin?), a guess of how often the Moon
+// turns in one orbit, the experiment (drag it with 0, 1 and 2 turns), the explanation (the same face means one
+// turn each orbit), three new situations, and the end. The sums are in model.ts, the scene in draw.ts, the
+// dragging in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { sceneSvg } from './draw';
+import { sliceColour, LETTERS, SLICES } from './model';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = sceneSvg(30, 1, 'The Earth in the middle and the Moon on a dashed orbit around it. The Moon is drawn in twelve coloured slices.');
+const slices = Array.from({ length: SLICES }, (_, i) => ({ letter: LETTERS[i], colour: sliceColour(i) }));
+
+const sources = [
+  { label: 'NASA Science: tidal locking', url: 'https://science.nasa.gov/moon/tidal-locking/', for: 'The Moon turns once on its axis for each trip round the Earth, so one face stays toward us.' },
+  { label: 'NASA Moon: tidal locking', url: 'https://moon.nasa.gov/moon-in-motion/earth-and-tides/tidal-locking', for: 'How the Earth’s pull slowed the Moon’s spin until it matched its orbit.' },
+  { label: 'NASA Goddard: what is lunar libration', url: 'https://science.gsfc.nasa.gov/attic/eclipse2017.gsfc.nasa.gov/what%27s-lunar-libration.html', for: 'The slow wobble that lets us see about 59 per cent of the Moon over time.' },
+  { label: 'University of Nevada, Las Vegas: lunar tidal locking illustrated', url: 'https://www.physics.unlv.edu/~jeffery/astro/moon/tidal_locking_moon.html', for: 'A diagram of a Moon turning once per orbit, and the sidereal month of 27.32 days.' },
+  { label: 'PBS NewsHour: why we never see the far side of the Moon', url: 'https://www.pbs.org/newshour/science/never-see-far-side-moon', for: 'The far side is not dark: it gets sunlight like the near side.' },
+  { label: 'Science ABC: why the dark side of the Moon cannot be seen', url: 'https://www.scienceabc.com/nature/universe/dark-side-moon-cant-see.html', for: 'The "dark side" is a name for the side we never see, not for a side without light.' },
+  { label: 'Wikipedia: tidal locking', url: 'https://en.wikipedia.org/wiki/Tidal_locking', for: 'The general idea, and Pluto and Charon as a pair that locked to each other.' },
+  { label: 'Wikipedia: libration', url: 'https://en.wikipedia.org/wiki/Libration', for: 'The kinds of lunar libration and the share of the surface seen.' },
+  { label: 'Universe Today: when will the Earth lock to the Moon', url: 'https://universetoday.com/articles/will-earth-lock-moon', for: 'That the Moon turned faster long ago, and that the Earth is not locked to the Moon yet.' },
+];
+
+const sourcesNote =
+  'Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. That the Moon turns once for each orbit (27.3 days) is given by NASA and by a university page. The 59 per cent of the surface that can be seen over time comes from NASA pages on libration and is cumulative, not what you see at one moment (that is about half). That the Moon once turned faster comes from general audience pages, not from the research papers, so the page says "probably". The picture is a toy: it is seen from above the north pole, the orbit is drawn as a circle (the real one is slightly oval), the Moon is far too close and too big, and the 12 coloured slices are made up to show which part of the surface faces the Earth. Libration is left out of the toy and named in the text. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="One face, every night" next="Make a guess" hint="">
+    <figure class="of-hook">
+      <div class="of-pic" set:html={hook} />
+      <figcaption>The Earth and the Moon on its orbit, seen from above. Not to scale.</figcaption>
+    </figure>
+    <p class="lead">From the Earth we always see the same side of the Moon. The far side stays hidden, whatever the night.</p>
+    <p>It is easy to think that the Moon therefore does not spin: it just hangs there with one side pointed at us. Is that right?</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="of-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How often does the Moon turn?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Picture someone standing high above the Earth’s north pole, watching the Moon go once round the Earth. They can see the Moon turn on its own axis, or not.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="In one trip round the Earth, how many times does the Moon turn on its own axis?"
+      right="once"
+      noted="Saved. Now move the Moon yourself."
+      choices={[
+        { id: 'none', text: 'Not at all. It does not spin, and that is why one face points at us.' },
+        { id: 'once', text: 'Exactly once.' },
+        { id: 'daily', text: 'About 27 times, once a day like the Earth.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Drag the Moon round its orbit"
+    wide
+    needs={['k0', 'k1', 'k2', 'correct:obs']}
+    todo={[
+      { goal: 'k0', text: 'Go round once with a Moon that does not turn.' },
+      { goal: 'k1', text: 'Go round once with a Moon that turns once per orbit.' },
+      { goal: 'k2', text: 'Go round once with a Moon that turns twice per orbit.' },
+    ]}
+    next="See why"
+    hint="Go round once with each setting, then answer the question, to go on."
+  >
+    <p>The Moon here is cut into twelve coloured slices, A to L. The slice that faces the Earth has a white edge, and its colour shows in the box on the right. Choose how often the Moon turns in space, then drag it round its orbit. Slices you have seen from the Earth light up in the row below.</p>
+
+    <div class="of-sim" data-of-sim>
+      <fieldset class="of-spin needs-js">
+        <legend>How often the Moon turns in space for each trip round the Earth</legend>
+        <label><input type="radio" name="of-spin" value="0" /> Not at all</label>
+        <label><input type="radio" name="of-spin" value="1" checked /> Once</label>
+        <label><input type="radio" name="of-spin" value="2" /> Twice</label>
+      </fieldset>
+      <div class="of-board">
+        <div class="of-stage needs-js" data-of-stage tabindex="0" role="application" aria-label="The Moon on its orbit. Drag it, or use the arrow keys to move it round the Earth."></div>
+        <div class="of-side needs-js">
+          <p class="of-side-title">What the Earth sees</p>
+          <div class="of-swatch" data-of-swatch aria-hidden="true"></div>
+          <p class="of-side-title">Slices seen so far</p>
+          <div class="of-tally" data-of-tally aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="of-controls needs-js">
+        <button type="button" class="ed-btn" data-of-step>Move 30 degrees</button>
+        <button type="button" class="ed-btn" data-of-play aria-pressed="false">Play</button>
+        <button type="button" class="ed-btn ed-btn-quiet" data-of-reset>Start again</button>
+      </div>
+      <p class="of-line needs-js" data-of-line aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-of-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot move the Moon, but here is what you would find. A Moon that does not turn shows the Earth all twelve slices in one orbit. A Moon that turns once per orbit shows the Earth the same slice all the way round. A Moon that turns twice shows all twelve again, in the other order.</p>
+        <ul class="of-legend">
+          {slices.map((s) => <li><span class="of-chip is-seen" style={`background:${s.colour}`}>{s.letter}</span></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Which setting showed the Earth only one slice of the Moon, all the way round?"
+      choices={[
+        { id: 'none', text: 'The Moon that does not turn in space.', feedback: 'That one showed all twelve slices: as it goes round, a different side points at the Earth each time.' },
+        { id: 'once', text: 'The Moon that turns once for each orbit.', correct: true, feedback: 'Its turn exactly cancels the swing of the Earth’s direction, so the same slice always faces us. A Moon that always shows one face is a Moon that spins.' },
+        { id: 'twice', text: 'The Moon that turns twice for each orbit.', feedback: 'That one showed all twelve slices again, in the other order.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Showing one face takes one turn" next="Use it" hint="">
+    <p class="lead">As the Moon goes round, the direction to the Earth swings through a full circle. To keep one face pointed at us, the Moon has to swing its own face round once to match. That is one turn for each orbit: about 27.3 days for both.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['none'], label: 'If you picked “not at all”', html: '<strong>You said it does not spin.</strong> That is the usual first thought, and the test shows the opposite: a Moon that did not spin would show every side to the Earth in a month. It spins exactly once per orbit.' },
+        { when: ['once'], label: 'If you picked “exactly once”', html: '<strong>You said once, and that is right.</strong> The turn is hard to notice because it is so well matched to the orbit: the Moon turns as fast as it goes round, so the same face stays toward us.' },
+        { when: ['daily'], label: 'If you picked “about 27 times”', html: '<strong>You said 27 times.</strong> That is the number of days in one orbit, not the number of turns. The Moon turns once in about 27.3 days, not once a day like the Earth.' },
+      ]}
+    />
+
+    <h3 class="of-h3">Why the two match</h3>
+    <p>The Earth’s pull stretches the Moon a little, and the bulge is dragged a bit out of line as the Moon turns. That drag acts like a brake. Over a very long time it slowed the Moon’s spin until it matched its orbit. The Moon probably turned faster long ago. This is called tidal locking.</p>
+
+    <h3 class="of-h3">The far side is not dark</h3>
+    <p>The side we never see gets sunlight like the near side, with about two weeks of day and two weeks of night. It is called "far" because it is far from us, and sometimes called "dark" because it is unseen, not because it has no light.</p>
+
+    <h3 class="of-h3">We see a bit more than half</h3>
+    <p>The Moon’s orbit is slightly oval and tilted, so it seems to rock a little, which is called libration. Over time we see about 59 per cent of its surface, though never more than about half at once. The picture here leaves the rocking out.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is it a coincidence?</p>
+      <p>No. Many moons in the solar system are locked to their planets this way. Pluto and its moon Charon are locked to each other, so each keeps the same face toward the other.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:string', 'correct:charon', 'correct:farside']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="string"
+      kind="apply"
+      prompt="You swing a ball on a string round your head, and the same side of the ball always faces your hand. How many times does the ball turn on its own axis in one loop?"
+      choices={[
+        { id: 'zero', text: 'Not at all. The same side faces your hand because it points that way.', feedback: 'Look at which way the ball’s side points: toward the middle, which keeps changing direction as the ball goes round. To keep pointing at your hand it has to turn.' },
+        { id: 'one', text: 'Once for each loop.', correct: true, feedback: 'The direction to your hand turns through a full circle in one loop, so a face that keeps pointing at it turns through a full circle too. This is the Moon.' },
+        { id: 'two', text: 'Twice for each loop.', feedback: 'Two turns would show the hand every side of the ball. One turn keeps one side toward it.' },
+      ]}
+    />
+
+    <Question
+      id="charon"
+      kind="apply"
+      prompt="Pluto and its moon Charon are each locked to the other, so each keeps one face toward the other. Someone standing on Pluto’s side that faces Charon looks up. What do they see?"
+      choices={[
+        { id: 'moves', text: 'Charon rises and sets like our Moon does.', feedback: 'Charon would rise and set if Pluto spun at a different rate. When the two are locked, they turn at the same rate as their orbit.' },
+        { id: 'fixed', text: 'Charon hanging in the same spot in the sky, always.', correct: true, feedback: 'With Pluto and Charon each showing one face, Charon stays put in the sky for that observer. For someone on Pluto’s other side, Charon is never visible.' },
+        { id: 'never', text: 'Charon is never visible from Pluto.', feedback: 'It is visible from the Charon-facing side. From the other side it is never seen.' },
+      ]}
+    />
+
+    <Question
+      id="farside"
+      kind="apply"
+      prompt="A person says: “The far side of the Moon is dark because the Sun never shines on it.” What is wrong with that?"
+      choices={[
+        { id: 'sun', text: 'The Moon turns, so the Sun shines on the far side as well. It has day and night like the near side.', correct: true, feedback: 'The Moon turns once in about 27 days relative to the stars, so every part of its surface gets sunlight. "Far" means unseen from the Earth, not unlit.' },
+        { id: 'earth', text: 'The Earth lights it up.', feedback: 'The Earth shines on the near side, not the far side. The far side is lit by the Sun, like everything else.' },
+        { id: 'nothing', text: 'Nothing is wrong. The far side is always dark.', feedback: 'The Moon turns once per orbit, so the Sun reaches every part of it. The far side has day and night.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="The Moon does spin. It turns exactly once on its axis in each orbit, and that is why one face always points at the Earth."
+    takeaway="When something shows one face to the thing it circles, it has to turn once per trip, from a ball on a string to a moon in the sky."
+    share={{
+      right: 'I guessed right how often the Moon turns. Then I dragged it round to see why.',
+      wrong: 'I guessed wrong how often the Moon turns. Then I dragged it round to see why.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
