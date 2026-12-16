@@ -36,7 +36,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Britney Gallivan's folding formula and record (2002), NASA for the Moon's distance, the thickness of office paper.
 - Care: the stacked paper is an idea, not a real object, and the page says so.
 
-### Seven shuffles (games)
+### Seven shuffles (games) (used: edition No. 15, seven-shuffles)
 - Hook: a well shuffled deck is almost certainly in an order no deck has ever been in.
 - Mix-up: shuffles repeat, and more shuffling is always better.
 - The reader: riffles a deck on screen and watches the order spread out, then does eight perfect shuffles and sees the deck come back to where it started.

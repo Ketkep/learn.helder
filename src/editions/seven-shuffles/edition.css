@@ -1,0 +1,95 @@
+/* "How many shuffles?": the row of cards, the chart and the table. The pictures carry their own colours, the
+   same in light and dark mode. */
+
+.ss-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.ss-hook figcaption,
+.ss-figure figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.ss-pic,
+.ss-deck,
+.ss-chart {
+  max-width: 32rem;
+}
+
+.ss-pic svg,
+.ss-deck svg,
+.ss-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.ss-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ss-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.ss-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.ss-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ss-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.ss-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.ss-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  max-width: 32rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.ss-table th:first-child {
+  width: 28%;
+}
+
+.ss-table th,
+.ss-table td {
+  padding: 0.3rem 0.2rem;
+  border: 1px solid var(--ink-soft);
+  text-align: center;
+}
+
+.ss-table tbody th {
+  text-align: left;
+}
+
+.ss-big {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}

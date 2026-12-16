@@ -1,0 +1,216 @@
+---
+// Learndle No. 15: "How many shuffles?". The reader riffles a deck and watches the order spread out, then
+// does eight perfect shuffles and sees the deck come home.
+// The arc: a hook (a shuffled deck is in an order no deck has been in before), a guess of the number of
+// riffles needed, the experiment (riffle, and perfect shuffle), the explanation (a riffle mixes little at a
+// time, then all at once, and a perfect shuffle is not random), three new situations, and the end. The sums
+// are in model.ts, the pictures in draw.ts, the buttons in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { DISTANCE, factorial, newDeck } from './model';
+import { deckSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = deckSvg(newDeck(), 'A new deck of 52 cards as a row of coloured bars, in a smooth rainbow from the top card to the bottom card.');
+// 52 factorial, written out, and in the usual short form.
+const big = factorial(52);
+const bigText = big.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const bigShort = `${big[0]}.${big.slice(1, 3)} × 10^${big.length - 1}`;
+
+const sources = [
+  { label: 'Bayer and Diaconis (1992): trailing the dovetail shuffle to its lair', url: 'https://www.stat.berkeley.edu/~aldous/157/Papers/bayer_diaconis.pdf', for: 'The paper behind "seven shuffles", with the table of how far a deck is from random after 1 to 8 riffles.' },
+  { label: 'Annals of Applied Probability: the same paper', url: 'https://www.projecteuclid.org/euclid.aoap/1177005705', for: 'The journal record (volume 2, pages 294 to 313, 1992).' },
+  { label: 'Harvey Mudd College: seven shuffles', url: 'https://math.hmc.edu/funfacts/seven-shuffles/', for: 'A short account of why about seven riffles mix a deck of 52 cards.' },
+  { label: 'Berkeley (Aldous): lecture on shuffling', url: 'https://www.stat.berkeley.edu/~aldous/150/Lectures/lecture_37_shuffling.pdf', for: 'The riffle model and how mixing is measured.' },
+  { label: 'Chen and Saloff-Coste: the cutoff phenomenon for randomized riffle shuffles', url: 'https://arxiv.org/pdf/math/0701827', for: 'About three halves times the base 2 logarithm of the number of cards in shuffles are needed.' },
+  { label: 'Harvey Mudd College: perfect shuffles', url: 'https://math.hmc.edu/funfacts/?p=339', for: 'Eight perfect out-shuffles bring a deck of 52 back to the start.' },
+  { label: 'Wikipedia: faro shuffle', url: 'https://en.wikipedia.org/wiki/Faro_shuffle', for: 'Out-shuffles and in-shuffles, and how many bring a deck of 52 home (8 and 52).' },
+  { label: 'MathWorks (Cleve Moler): perfect shuffles of playing cards', url: 'https://blogs.mathworks.com/cleve/2016/02/01/perfect-shuffles-of-playing-cards/', for: 'The arithmetic of the perfect shuffle (position times 2, modulo 51).' },
+  { label: 'Wikipedia: Persi Diaconis', url: 'https://en.wikipedia.org/wiki/Persi_Diaconis', for: 'That experiments support the model as a fair picture of real riffling, and the "seven shuffles" story.' },
+];
+
+const sourcesNote =
+  'Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The table of distances from random (1.000 up to four riffles, then 0.924, 0.614, 0.334 and 0.167 at five, six, seven and eight) is quoted from the 1992 paper in the search results. "Seven" is a simplification, and the page says so: by that measure the deck is still far from random until about the fifth riffle and passes the halfway mark at seven. The number of cards a riffle mixes is a toy: the page uses the Gilbert-Shannon-Reeds model, which is a good picture of a careful human riffle, not of a sloppy one. 52 factorial is worked out exactly by the page. The chart is the average of 200 simulated decks (a fixed seed) of a measure made up for this page, how many cards still sit directly after the card that was above them in a new deck. It is not the measure of the paper. "About one and a half more shuffles for twice as many cards" follows from the formula in the sources. Perfect shuffles are rare in practice, and the page uses them to show a shuffle that is not random. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A deck nobody has ever held" next="Make a guess" hint="">
+    <figure class="ss-hook">
+      <div class="ss-pic" set:html={hook} />
+      <figcaption>A new deck of 52 cards, in order. Each bar is one card, coloured by where it starts.</figcaption>
+    </figure>
+    <p class="lead">Shuffle a deck of cards well, and the order it ends up in has almost certainly never existed before, in any deck, anywhere.</p>
+    <p>That sounds like too much. And yet the number of ways to order 52 cards is so large that it is true. The question is how much shuffling it takes to reach one of those orders.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="ss-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many shuffles is enough?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>A riffle shuffle is the usual one: cut the deck in two, then let the cards from both halves fall together, one or two at a time.</p>
+    <Guess
+      id="guess"
+      prompt="How many riffle shuffles does it take to mix a deck of 52 cards well?"
+      min={1}
+      max={30}
+      start={3}
+      unit="shuffles"
+      rightMin={6}
+      rightMax={8}
+      noted="Saved. Now shuffle a deck yourself."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Shuffle and watch"
+    wide
+    needs={['rif', 'faro', 'correct:obs']}
+    todo={[
+      { goal: 'rif', text: 'Riffle a new deck seven times in a row.' },
+      { goal: 'faro', text: 'Do eight perfect shuffles on a new deck.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>Each bar is a card, coloured by where it started: a smooth rainbow in a new deck. The count below says how many cards still sit directly after the card that was above them at the start. A new deck has 51 of these pairs, and a deck in random order keeps about one.</p>
+
+    <div class="ss-sim" data-ss-sim>
+      <div class="ss-deck needs-js" data-ss-deck></div>
+      <div class="ss-controls needs-js">
+        <button type="button" class="ed-btn ed-btn-big" data-ss-riffle>Riffle once</button>
+        <button type="button" class="ed-btn ed-btn-big" data-ss-perfect>Perfect shuffle</button>
+        <button type="button" class="ed-btn ed-btn-quiet" data-ss-new>New deck</button>
+      </div>
+      <p class="ss-line needs-js" data-ss-line aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-ss-say></p>
+      <figure class="ss-figure needs-js">
+        <div class="ss-chart" data-ss-chart></div>
+        <figcaption>The average of 200 simulated decks after 0 to 10 riffles, on a log scale. The dashed line is a deck in random order.</figcaption>
+      </figure>
+      <div class="nojs-only">
+        <p>Without a script you cannot shuffle, but here is what you would find. After one riffle, most cards still sit after their old neighbour. After a few, long runs are gone but the order is not random yet. After about seven, the deck behaves like a random one. Eight perfect shuffles, where the two halves alternate exactly, bring a 52 card deck back to the start.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="After eight perfect shuffles, the deck was back in its starting order. What does that say about perfect shuffles?"
+      choices={[
+        { id: 'best', text: 'They are the best way to mix a deck.', feedback: 'It is the opposite. A perfect shuffle does the same thing every time, so you can follow it and undo it. Mixing needs the unpredictable part of a real riffle.' },
+        { id: 'predictable', text: 'They are exact and repeatable, so they are not random at all.', correct: true, feedback: 'The same moves every time, so eight of them just walk the cards round a loop and back home. A real riffle is a little random each time, and that is what mixes the deck.' },
+        { id: 'broken', text: 'The page has a mistake.', feedback: 'There is no mistake. For 52 cards the perfect shuffle (top card stays on top) really does return the deck after eight.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Mixing is slow at first, then fast" next="Use it" hint="">
+    <p class="lead">A riffle only interleaves two piles, so one riffle cannot reach most orders. Each extra riffle can reach many more. For a while the deck still keeps traces of its old order. Then, over a couple of riffles, it stops doing so.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 1, to: 5, label: 'If you guessed 5 or fewer', html: '<strong>You guessed {guess}.</strong> That is fewer than the usual answer. By the measure of the original paper, a deck is still as far from random as it can be after four riffles, and has only just started to fall after five.' },
+        { from: 6, to: 8, label: 'If you guessed 6 to 8', html: '<strong>You guessed {guess}.</strong> That is close to the usual answer: about seven, by the paper’s measure.' },
+        { from: 9, to: 30, label: 'If you guessed 9 or more', html: '<strong>You guessed {guess}.</strong> That is more than you need. By the measure of the original paper, about seven riffles bring a deck of 52 to the point where it behaves like a random one.' },
+      ]}
+    />
+
+    <h3 class="ss-h3">The numbers</h3>
+    <p>The number of ways to order 52 cards is 52 factorial, which is <span class="ss-big">{bigText}</span>. That is about {bigShort}. For comparison, there are far fewer than that many seconds since the universe began.</p>
+
+    <p>The 1992 paper measured how far a deck is from random after m riffles on a scale where 1 means as far as it can be:</p>
+    <table class="ss-table">
+      <thead><tr><th scope="col">Riffles</th>{DISTANCE.map((r) => <th scope="col">{r.m}</th>)}</tr></thead>
+      <tbody><tr><th scope="row">Distance from random</th>{DISTANCE.map((r) => <td>{r.d.toFixed(r.d === 1 ? 0 : 3)}</td>)}</tr></tbody>
+    </table>
+    <p>It stays at 1 for four riffles, then drops quickly, passing one half between six and seven. So "seven shuffles" is a rule of thumb, not a sharp line. A sloppy shuffle needs more.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">A bigger deck needs a few more</p>
+      <p>The number of riffles needed grows slowly with the size of the deck, by about one and a half more for every doubling. So 104 cards need about eight and a half, not fourteen.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:newdeck', 'correct:magic', 'correct:double']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="newdeck"
+      kind="apply"
+      prompt="You open a new deck, which is in order, and riffle it twice before dealing. What is likely to happen?"
+      choices={[
+        { id: 'random', text: 'The hands are as random as with any deck.', feedback: 'Two riffles are far too few. After two, the deck is made of a few long runs of the old order woven together.' },
+        { id: 'runs', text: 'Cards that were next to each other in the box tend to turn up together, so hands are not random.', correct: true, feedback: 'After two riffles the deck is four interleaved stretches of the old order. A new deck needs more shuffles than one that is already mixed up.' },
+        { id: 'worse', text: 'The deck is more ordered than before.', feedback: 'Shuffling does not add order. It still has traces of the old order, but less than before.' },
+      ]}
+    />
+
+    <Question
+      id="magic"
+      kind="apply"
+      prompt="A magician shuffles perfectly, cutting exactly in half and alternating every time, and says the deck is thoroughly mixed. What gives the trick away?"
+      choices={[
+        { id: 'moves', text: 'Perfect shuffles follow a fixed rule, so someone who knows the rule can say where every card went.', correct: true, feedback: 'A perfect shuffle is deterministic, so a person who tracks the rule can follow a card through it. Eight of them even return the deck to the start. A random riffle cannot be followed like that.' },
+        { id: 'none', text: 'Nothing. A perfect shuffle is the best mix there is.', feedback: 'Perfect means exact, not random. The same moves in the same order give the same result.' },
+        { id: 'few', text: 'It takes only one perfect shuffle to mix the deck.', feedback: 'One perfect shuffle moves each card to a known place. It does not make anything random.' },
+      ]}
+    />
+
+    <Question
+      id="double"
+      kind="apply"
+      prompt="A deck of 52 cards needs about seven riffles. Roughly how many does a deck of 104 cards need?"
+      choices={[
+        { id: 'fourteen', text: 'About 14, twice as many.', feedback: 'Not twice as many. The number of riffles grows very slowly with the size of the deck.' },
+        { id: 'eight', text: 'About 8 or 9, a little more.', correct: true, feedback: 'Doubling the deck adds about one and a half riffles, so seven becomes about eight and a half.' },
+        { id: 'seven', text: 'Still 7. The size makes no difference.', feedback: 'It does matter, but only a little: about one and a half more for twice as many cards.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A real riffle mixes a deck slowly at first and then quickly: for 52 cards, about seven riffles. A perfect shuffle, which follows a fixed rule, does not mix at all and brings the deck home after eight."
+    takeaway="Shuffle a deck that is in order about seven times, not two. The unpredictable part of a riffle is what mixes it."
+    share={{
+      right: 'I guessed how many shuffles a deck needs and was close. Then I shuffled one myself.',
+      wrong: 'I guessed a deck needs {guess} shuffles. Then I shuffled one myself.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

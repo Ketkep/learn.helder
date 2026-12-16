@@ -296,6 +296,24 @@ export const editions: Edition[] = [
       'Spot the same idea in a ball on a string and in other locked moons.',
     ],
   },
+  {
+    number: 15,
+    slug: 'seven-shuffles',
+    date: '2026-12-17',
+    status: 'ready',
+    title: 'How many shuffles?',
+    question: 'How many times must you shuffle a deck of cards before it is truly mixed?',
+    teaser:
+      'A well shuffled deck is in an order that has almost certainly never existed before. Riffle one yourself and see how fast that happens.',
+    minutes: 6,
+    subject: 'Games',
+    accent: '#46515E',
+    goals: [
+      'Say roughly how many riffle shuffles mix a deck of 52 cards.',
+      'Explain why a perfect shuffle does not mix a deck.',
+      'Use the idea for a new deck and for a bigger deck.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 15: two fanned piles of coloured cards about to be riffled, and the number 52!. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#46515e"/>
+  <g stroke="#14181d" stroke-width="3">
+    <rect x="62" y="96" width="62" height="96" rx="8" fill="#e5484d" transform="rotate(-18 93 144)"/>
+    <rect x="78" y="90" width="62" height="96" rx="8" fill="#e8a53a" transform="rotate(-9 109 138)"/>
+    <rect x="96" y="86" width="62" height="96" rx="8" fill="#e9d85a" transform="rotate(0 127 134)"/>
+    <rect x="242" y="86" width="62" height="96" rx="8" fill="#3ecf8e" transform="rotate(0 273 134)"/>
+    <rect x="260" y="90" width="62" height="96" rx="8" fill="#4aa8e0" transform="rotate(9 291 138)"/>
+    <rect x="276" y="96" width="62" height="96" rx="8" fill="#9b7be0" transform="rotate(18 307 144)"/>
+    <rect x="170" y="100" width="60" height="96" rx="8" fill="#e5484d"/>
+    <rect x="176" y="92" width="60" height="96" rx="8" fill="#4aa8e0"/>
+  </g>
+  <text x="200" y="54" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="30" font-weight="800" text-anchor="middle">How many shuffles?</text>
+  <text x="200" y="262" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="24" font-weight="700" text-anchor="middle">52 cards</text>
+</svg>
