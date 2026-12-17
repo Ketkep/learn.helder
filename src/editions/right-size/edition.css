@@ -1,0 +1,103 @@
+/* "The giant who could not stand": the two bodies, the slider and the load gauge. The pictures carry their own
+   colours, the same in light and dark mode. */
+
+.rs-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.rs-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.rs-pic,
+.rs-stage {
+  max-width: 28rem;
+}
+
+.rs-pic svg,
+.rs-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.rs-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rs-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.rs-ctl {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 28rem;
+}
+
+.rs-ctl label {
+  font-weight: 700;
+}
+
+.rs-range {
+  width: 100%;
+}
+
+.rs-out {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.rs-gauge {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 28rem;
+}
+
+.rs-gauge-label {
+  font-weight: 700;
+}
+
+.rs-gauge-bar {
+  position: relative;
+  display: block;
+  height: 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.rs-gauge-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--fill, 0%);
+  background: #2e6b3a;
+}
+
+.rs-gauge.is-over .rs-gauge-bar::after {
+  background: #b3321b;
+}
+
+.rs-readout {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rs-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

@@ -160,3 +160,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 ### The same face every night (space) (used: edition No. 14, one-face)
 - Hook: we always see the same side of the Moon, so it does not spin? It spins once per orbit.
 - Later: libration as a second toy (oval orbit and tilt), or the Earth day getting longer.
+
+### The giant who could not stand (nature) (used: edition No. 16, right-size)
+- Hook: a giant ten times taller than a person would break its legs. Square-cube law, Haldane and Galileo.
+- Later: a falling mouse and terminal velocity as its own edition, or why small animals eat so much.

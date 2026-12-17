@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 16: a small figure beside a giant one whose thin legs are cracked, and the words "ten times taller". Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#2e6b3a"/>
+  <line x1="30" y1="250" x2="370" y2="250" stroke="#14201a" stroke-width="4"/>
+  <g fill="#d9a35f">
+    <circle cx="96" cy="206" r="10"/>
+    <rect x="84" y="217" width="24" height="26" rx="8"/>
+  </g>
+  <g fill="#e9d3a8"><rect x="88" y="240" width="7" height="10" rx="2"/><rect x="99" y="240" width="7" height="10" rx="2"/></g>
+  <g fill="#d9a35f">
+    <circle cx="272" cy="74" r="26"/>
+    <rect x="236" y="102" width="72" height="84" rx="22"/>
+  </g>
+  <g fill="#ff7a59"><rect x="244" y="180" width="22" height="70" rx="5"/><rect x="278" y="180" width="22" height="70" rx="5"/></g>
+  <path d="M255 214 l7 10 l-8 8 M289 214 l-7 10 l8 8" stroke="#14201a" stroke-width="3" fill="none"/>
+  <text x="200" y="44" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="26" font-weight="800" text-anchor="middle">ten times taller?</text>
+  <text x="96" y="280" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="20" font-weight="700" text-anchor="middle">1.7 m</text>
+  <text x="272" y="280" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="20" font-weight="700" text-anchor="middle">17 m</text>
+</svg>

@@ -1,0 +1,204 @@
+---
+// Learndle No. 16: "The giant who could not stand". The reader scales a person up and sees that the weight
+// grows faster than the bones can carry it, and what a body built to cope looks like.
+// The arc: a hook (a giant ten times taller breaks its legs), a guess of how much heavier it is, the
+// experiment (one slider, two bodies), the explanation (lengths, areas, volumes), three new situations,
+// and the end. The sums are in model.ts, the pictures in draw.ts, the slider in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { figuresSvg } from './draw';
+import { LIMIT } from './model';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = figuresSvg(6, 'Two bodies of the same height. The one on the left is a straight copy of a person made six times taller, with cracked legs. The one on the right has much thicker legs.');
+
+const sources = [
+  { label: 'Scientific American: Galileo worked out why human giants cannot exist', url: 'https://scientificamerican.com/article/388-years-ago-galileo-worked-out-why-human-giants-cant-exist-and-explained-a-law-of-nature', for: 'Galileo’s argument that strength follows the cross-section and weight follows the volume.' },
+  { label: 'University of Virginia: scaling, why giants do not exist', url: 'https://galileoandeinstein.phys.virginia.edu/lectures/scaling.html', for: 'A lecture on scaling laws: a beam made bigger breaks under its own weight.' },
+  { label: 'MIT Press Reader: why human giants defy the laws of physics', url: 'https://thereader.mitpress.mit.edu/?p=20758', for: 'Haldane’s essay "On being the right size" and the giant ten times taller.' },
+  { label: 'Wikipedia: square-cube law', url: 'https://en.wikipedia.org/wiki/Square%E2%80%93cube_law', for: 'The law, elephants with thicker legs than dogs, and where the simple model stops working.' },
+  { label: 'Harvard (Biewener lab): biomechanical consequences of scaling', url: 'https://biewenerlab.oeb.harvard.edu/publications/biomechanical-consequences-scaling', for: 'That animals of many sizes keep similar bone stress, partly by standing straighter as they get bigger.' },
+  { label: 'Biewener (2005): biomechanical consequences of scaling, J Exp Biol', url: 'https://core.ac.uk/download/357270984.pdf', for: 'Limb posture and the change in muscle leverage with body size.' },
+  { label: 'PeerJ: limb force capacity across body size', url: 'https://peerj.com/articles/12574.pdf', for: 'That differences in force depend mainly on muscle mass.' },
+  { label: 'University of Virginia: Galileo scaling lecture notes', url: 'https://galileo.phys.virginia.edu/classes/609.ral5q.fall04/LecturePDF/L14-GALILEOSCALING.pdf', for: 'The sums behind the square-cube law.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. That strength grows with the cross-section (the square) while weight grows with the volume (the cube) is Galileo's argument, given in several places. Haldane's example of a giant ten times taller (weight about 1,000 times, bone area about 100 times, so ten times the load per bone) is quoted from search summaries of his essay. The limit of ${LIMIT} times the usual load before a bone fails is made up for this page, because the sources say only that animals keep a safety margin of a few times. The page is a toy: it scales a made up body up evenly, and it says that real animals also change their posture as they grow (Biewener), so the straight law gives only the first reason. The drawings are made up and not to scale, and they show a person only to make the idea easy to see. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A giant who breaks his own legs" next="Make a guess" hint="">
+    <figure class="rs-hook">
+      <div class="rs-pic" set:html={hook} />
+      <figcaption>The same body, scaled up six times in every direction. A made up drawing, at one height for easy comparison.</figcaption>
+    </figure>
+    <p class="lead">Take an ordinary person and make them ten times taller. Everything ten times bigger: height, width, thickness. Can they stand up?</p>
+    <p>It sounds like it should work. A copy is a copy. But the biologist J. B. S. Haldane pointed out, long ago, that such a giant would break their thigh bones the first time they stood.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="rs-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How much heavier?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>The giant is exactly ten times as tall, ten times as wide and ten times as thick as the person.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="How many times heavier is the giant than the person?"
+      right="thousand"
+      noted="Saved. Now scale a body yourself."
+      choices={[
+        { id: 'ten', text: 'Ten times heavier.' },
+        { id: 'hundred', text: 'A hundred times heavier.' },
+        { id: 'thousand', text: 'A thousand times heavier.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Scale a body up"
+    wide
+    needs={['break', 'stocky', 'correct:obs']}
+    todo={[
+      { goal: 'break', text: 'Scale the copy until its legs break.' },
+      { goal: 'stocky', text: 'Scale it to 8 times taller or more and look at the legs of the body built to cope.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>Move the slider to scale a person up, from the real size to ten times taller. Both bodies are drawn at the same height so you can compare them. The one on the left is a straight copy. The one on the right has legs built to carry the extra weight. In this toy, bones break at {LIMIT} times their usual load per square centimetre. That number is made up for the page.</p>
+
+    <div class="rs-sim" data-rs-sim>
+      <div class="rs-ctl needs-js">
+        <label for="rs-range">How many times taller</label>
+        <input id="rs-range" class="rs-range" type="range" min="1" max="10" step="0.5" value="1" data-rs-range />
+        <output class="rs-out" data-rs-out for="rs-range"></output>
+      </div>
+      <div class="rs-stage needs-js" data-rs-stage></div>
+      <div class="rs-gauge needs-js" data-rs-gauge><span class="rs-gauge-label">Load on bone, in the straight copy</span><span class="rs-gauge-bar" aria-hidden="true"></span></div>
+      <p class="rs-readout needs-js" data-rs-readout aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-rs-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot scale a body, but here is what you would find. At twice the size, the weight is 8 times as much and the bone area is 4 times as much, so the load on each square centimetre of bone is twice as much. At ten times the size, it is ten times as much. A body built to cope needs legs that are about three times as thick for its height.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="When you scale a body up evenly, which grows fastest: its height, the area of its bones, or its weight?"
+      choices={[
+        { id: 'height', text: 'Its height.', feedback: 'Height grows by the scale itself, which is the slowest of the three.' },
+        { id: 'area', text: 'The area of its bones.', feedback: 'Area grows with the square of the scale, which is faster than height but slower than weight.' },
+        { id: 'weight', text: 'Its weight.', correct: true, feedback: 'Weight follows volume, which grows with the cube of the scale. Bone strength follows area, the square. So the bones fall behind.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Strength is a square, weight is a cube" next="Use it" hint="">
+    <p class="lead">Scale a body up by 10. Every length is 10 times as long. Every area, such as the cut across a bone, is 10 times 10, so 100 times as big. Every volume, and so the weight, is 10 times 10 times 10, so 1,000 times as big.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['ten'], label: 'If you picked ten times', html: '<strong>You said ten times.</strong> That is how much taller the giant is, not how much heavier. Weight grows with volume, so ten times taller is a thousand times heavier.' },
+        { when: ['hundred'], label: 'If you picked a hundred times', html: '<strong>You said a hundred times.</strong> That is how much bigger the bone area is, not the weight. Weight grows with volume, and ten times taller is a thousand times heavier.' },
+        { when: ['thousand'], label: 'If you picked a thousand times', html: '<strong>You said a thousand times, and that is right.</strong> A body ten times taller is a thousand times heavier. And its bones are only a hundred times as strong. Each square centimetre of bone now carries ten times the load.' },
+      ]}
+    />
+
+    <h3 class="rs-h3">Why elephants have thick legs</h3>
+    <p>To carry the weight, the cut across a bone has to grow as fast as the weight does. That means the width of the leg has to grow faster than the height. An elephant’s legs look thick for their length, compared with a dog’s, for this reason. A mouse can have thin legs.</p>
+
+    <h3 class="rs-h3">Real animals do a bit more</h3>
+    <p>The page uses the simple law, and real animals add other tricks. Bigger mammals stand with straighter legs, which uses their muscles better, and animals from mice to elephants end up with bones under a similar stress. The simple law gives the first reason, not the whole story. And above a certain size, even these tricks give out.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Giants in films</p>
+      <p>A film giant that moves like a person but is ten times taller would break its legs. The film has to ignore the law. Films get away with it because the law is hard to see until you try the sums.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:cake', 'correct:mouse', 'correct:ant']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="cake"
+      kind="apply"
+      prompt="You bake a cake and then a bigger one, with every side twice as long. How much more icing do you need, and how much more cake?"
+      choices={[
+        { id: 'both2', text: 'Twice as much of each.', feedback: 'Doubling each side does more than double each. Think of area and volume.' },
+        { id: 'four-eight', text: 'Four times the icing and eight times the cake.', correct: true, feedback: 'Icing covers the surface, which is an area: 2 times 2 is 4. The cake is a volume: 2 times 2 times 2 is 8.' },
+        { id: 'eight-four', text: 'Eight times the icing and four times the cake.', feedback: 'It is the other way round. Surface grows with the square, volume with the cube.' },
+      ]}
+    />
+
+    <Question
+      id="mouse"
+      kind="apply"
+      prompt="Haldane noted that a mouse dropped down a deep mine shaft lands with only a slight shock, while the same fall kills a rat, a person or a horse. What explains it?"
+      choices={[
+        { id: 'area', text: 'A mouse has a lot of surface for its small weight, so the air slows it down a lot.', correct: true, feedback: 'Air resistance goes with area, weight goes with volume. A small body has much more area for each unit of weight, so it falls slowly and lands softly.' },
+        { id: 'tough', text: 'Mice have stronger bones than horses.', feedback: 'Their bones are not stronger. They are lightly loaded because the mouse is small. A mouse falls slowly mainly because of the air.' },
+        { id: 'luck', text: 'It is only luck.', feedback: 'It is not luck. It is the same scaling: area against volume.' },
+      ]}
+    />
+
+    <Question
+      id="ant"
+      kind="apply"
+      prompt="A film shows an ant the size of a house. Using only what you have found out, what would go wrong first?"
+      choices={[
+        { id: 'legs', text: 'Its thin legs could not carry its weight, which grows much faster than the strength of its legs.', correct: true, feedback: 'The legs of an ant are built for an ant. Make the ant a thousand times longer and it is a billion times heavier, but its legs only a million times as strong.' },
+        { id: 'fine', text: 'Nothing. It would be a normal ant, only bigger.', feedback: 'Bigger is not the same as the same. Weight grows much faster than leg strength.' },
+        { id: 'light', text: 'It would float, because it would be mostly air.', feedback: 'It would not. A copy has the same density, so it is just as heavy for its volume.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    deeper={edition.basedOn}
+    discovery="When you scale a body up evenly, its weight grows with the cube but its strength grows with the square. A giant built like a person would break under its own weight, so big animals have thicker legs."
+    takeaway="Whenever something is made bigger, ask what grows with a length, what grows with an area and what grows with a volume. They do not stay in step."
+    share={{
+      right: 'I guessed how much heavier a giant ten times taller would be, and got it right. Then I tried to build one.',
+      wrong: 'I guessed wrong how much heavier a giant ten times taller would be. Then I tried to build one.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

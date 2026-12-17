@@ -263,6 +263,7 @@ export const editions: Edition[] = [
   {
     number: 13,
     slug: 'start-gun',
+    basedOn: 'how-fast-can-you-react',
     date: '2026-12-10',
     status: 'ready',
     title: 'The false start',
@@ -281,6 +282,7 @@ export const editions: Edition[] = [
   {
     number: 14,
     slug: 'one-face',
+    basedOn: 'why-we-always-see-the-same-side-of-the-moon',
     date: '2026-12-16',
     status: 'ready',
     title: 'The same face every night',
@@ -312,6 +314,24 @@ export const editions: Edition[] = [
       'Say roughly how many riffle shuffles mix a deck of 52 cards.',
       'Explain why a perfect shuffle does not mix a deck.',
       'Use the idea for a new deck and for a bigger deck.',
+    ],
+  },
+  {
+    number: 16,
+    slug: 'right-size',
+    date: '2026-12-18',
+    status: 'ready',
+    title: 'The giant who could not stand',
+    question: 'Make a person ten times taller in every direction. Can they stand up?',
+    teaser:
+      'A giant scaled up from a person would break its own legs. Scale a body up yourself and see why elephants have thick ones.',
+    minutes: 6,
+    subject: 'Nature',
+    accent: '#2E6B3A',
+    goals: [
+      'Say how length, area and weight grow when a body is scaled up.',
+      'Explain why a straight copy of a person ten times taller could not stand.',
+      'Use the idea for icing, falling mice and film giants.',
     ],
   },
 ];
