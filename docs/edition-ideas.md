@@ -116,7 +116,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: the geological time scale (International Commission on Stratigraphy), museum pages, Carl Sagan's cosmic calendar for the idea.
 - Care: dates with ranges where the sources give ranges.
 
-### The sound that rises for ever (music)
+### The sound that rises for ever (music) (used: edition No. 17, endless-rise)
 - Hook: a tone that keeps going up and never gets higher.
 - Mix-up: if a sound keeps rising, it must end up very high.
 - The reader: builds the sound from layers an octave apart, and turns the soft edges of the layers on and off to break the effect.

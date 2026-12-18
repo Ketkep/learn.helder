@@ -1,0 +1,218 @@
+---
+// Learndle No. 17: "The sound that rises for ever". The reader plays layers of tone that all glide up, with
+// soft or hard edges, and watches the average pitch of the whole sound stay put.
+// The arc: a hook (a sound that rises for ever and never gets higher), a guess about what a minute of rising
+// ends in, the experiment (layers and edges, with a trace), the explanation (layers fade in below and out at
+// the top), three new situations, and the end. The sums are in model.ts, the pictures in draw.ts, the sound and
+// the controls in sim.ts. The sound is made in the browser at a low volume and follows the sound switch.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { ladderSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = ladderSvg(6, 0.4, 'soft', 'Six dots on a pitch ladder, one octave apart. The dots in the middle are big and bright, the ones near the ends are small and faint. A blue bell curve shows the loudness.');
+
+const sources = [
+  { label: 'Wikipedia: Shepard tone', url: 'https://en.wikipedia.org/wiki/Shepard_tone', for: 'Sine waves one octave apart, and the 1964 paper "Circularity in judgments of relative pitch" (J. Acoust. Soc. Am. 36).' },
+  { label: 'Wikipedia: pitch circularity', url: 'https://www.Wikipedia.org/wiki/Pitch_circularity', for: 'The wider idea of a pitch that seems to go on rising or falling while returning to where it began.' },
+  { label: 'University of Southampton: Shepard and Risset tones', url: 'https://blog.soton.ac.uk/soundwaves/hearing-sounds/2-shepardrisset-tones/', for: 'The bell shaped spectral envelope, held constant while the components rise.' },
+  { label: 'Diana Deutsch, University of California San Diego: pitch circularity', url: 'https://deutsch.ucsd.edu/psychology/pages.php?i=213', for: 'Pitch circularity and the research on it.' },
+  { label: 'Elsevier: Deutsch, The Psychology of Music, chapter 6', url: 'https://booksite.elsevier.com/9780123814609/chapter06.php', for: 'A textbook account of Shepard tones and circular pitch.' },
+  { label: 'Audio Engineering Society: Shepard and Risset tones', url: 'https://www.aes.org/e-lib/download.cfm/22391.pdf?ID=22391', for: 'The Risset continuous glissando, where the layers glide instead of stepping.' },
+  { label: 'Stanford CCRMA: circularity in pitch judgment', url: 'https://ccrma.stanford.edu/~malcolm/correlograms/text/52 Circularity In Pitch Judgment.html', for: 'Why listeners follow the motion of the layers and not the overall range.' },
+  { label: 'CBC: Hans Zimmer explains the audio trickery in Dunkirk', url: 'https://www.cbc.ca/radio/q/blog/hans-zimmer-explains-the-audio-trickery-that-made-dunkirk-audiences-nauseous-1.4311684', for: 'The Shepard tone used in a film score to keep a feeling of rising tension going.' },
+  { label: 'Wikipedia: Dunkirk (soundtrack)', url: 'https://en.wikipedia.org/wiki/Dunkirk_(soundtrack)', for: 'That the 2017 film soundtrack uses Shepard tones and the Risset rhythm.' },
+];
+
+const sourcesNote =
+  'Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. Shepard (1964) and the Risset glissando are given in several places, though the date of Risset\'s first glissando varies by source (the 1960s), so the page gives no year for it. That the layers are one octave apart and shaped by a bell curve of loudness is from the sources, and the exact width of the bell curve on this page (about a fifth of the range) is chosen for this toy. The sound is made in your browser from six pure tones across six octaves (about 65 Hz to 4 kHz) at a low volume, and I could not listen to it while building the page, so the average pitch trace is the check that the maths does what the page says. The page is a toy: real versions are tuned by ear. Nothing is sent from your browser, and the page also works without sound.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A sound that rises for ever" next="Make a guess" hint="">
+    <figure class="er-hook">
+      <div class="er-pic" set:html={hook} />
+      <figcaption>Six layers of tone, one octave apart, on a pitch ladder. The blue curve shows how loud each one is.</figcaption>
+    </figure>
+    <p class="lead">There is a sound that seems to rise and rise and never gets any higher. Your ears say it climbs for ever. A pitch meter says it stays where it is.</p>
+    <p>How can a sound go up without ending up high? You can build one in a minute, and then hear it for yourself, or see how it works if you prefer to keep the sound off.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="er-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="Where does it end up?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Imagine a tone that keeps gliding upward in pitch for a whole minute, without stopping.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="After a minute of rising, where does the sound end up?"
+      right="same"
+      noted="Saved. Now build one."
+      choices={[
+        { id: 'higher', text: 'Far higher than where it started. Rising means getting higher.' },
+        { id: 'same', text: 'In about the same range as it started, even though it sounded like it was rising all the time.' },
+        { id: 'fades', text: 'It disappears, because the pitch rises out of what ears can hear.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Build the sound"
+    wide
+    needs={['soft', 'hard', 'correct:obs']}
+    todo={[
+      { goal: 'soft', text: 'Play six layers with soft edges until they have risen two octaves.' },
+      { goal: 'hard', text: 'Play six layers with hard edges until they have risen two octaves.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>Each dot on the ladder is one pure tone, and they all glide up together. A tone that reaches the top starts again at the bottom. With soft edges, a layer is loud in the middle of the range and almost silent at both ends. With hard edges, every layer is equally loud all the way. The trace below shows the average pitch of the whole sound. Turn the volume down first: the sound is only made if the sound switch is on.</p>
+
+    <div class="er-sim" data-er-sim>
+      <div class="er-choices needs-js">
+        <fieldset class="er-set">
+          <legend>Layers</legend>
+          <label><input type="radio" name="er-layers" value="6" checked /> Six, an octave apart</label>
+          <label><input type="radio" name="er-layers" value="3" /> Three, two octaves apart</label>
+          <label><input type="radio" name="er-layers" value="1" /> One</label>
+        </fieldset>
+        <fieldset class="er-set">
+          <legend>Edges</legend>
+          <label><input type="radio" name="er-edges" value="soft" checked /> Soft (quiet at both ends)</label>
+          <label><input type="radio" name="er-edges" value="hard" /> Hard (equally loud)</label>
+        </fieldset>
+      </div>
+      <div class="er-board needs-js">
+        <div class="er-ladder" data-er-ladder></div>
+        <div class="er-trace" data-er-trace></div>
+      </div>
+      <div class="er-controls needs-js">
+        <button type="button" class="ed-btn ed-btn-big" data-er-play aria-pressed="false">Play</button>
+        <button type="button" class="ed-btn" data-er-step>Rise a quarter octave</button>
+      </div>
+      <p class="er-line needs-js" data-er-line aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-er-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot play the sound, but here is what you would find. Six layers, one octave apart, all rise together. With soft edges, each layer fades in near the bottom, is loud in the middle and fades out near the top, while a new one fades in below it. The average pitch of the whole sound hardly moves. With hard edges, a layer vanishes at the top and another pops in at the bottom, and the average pitch climbs and then drops back, again and again.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="With hard edges, what gives the trick away?"
+      choices={[
+        { id: 'speed', text: 'The layers rise faster.', feedback: 'They rise at the same speed in both versions.' },
+        { id: 'jump', text: 'A layer vanishes at the top and another appears at the bottom, and the average pitch jumps back.', correct: true, feedback: 'With soft edges the layers that enter and leave are almost silent, so you do not notice them. With hard edges each one is as loud as the rest when it jumps, so the average pitch climbs and drops back in a saw tooth.' },
+        { id: 'same', text: 'Nothing. Both versions are the same.', feedback: 'They are not the same. The trace shows a saw tooth for hard edges and a nearly flat line for soft ones.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Every layer rises, the whole stays put" next="Use it" hint="">
+    <p class="lead">Each layer really does rise, and your ear follows each one. But new layers fade in at the bottom as old ones fade out at the top, and the loudness curve stays the same. So the sound as a whole does not move up. It is like a barber’s pole: the stripes seem to climb, and the pole stays the same height.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['higher'], label: 'If you picked “far higher”', html: '<strong>You said it ends far higher.</strong> That is what you would get from one tone gliding up. But this sound is made of layers that fade in and out, so the sound as a whole stays in the same range.' },
+        { when: ['same'], label: 'If you picked “the same range”', html: '<strong>You said it stays in about the same range, and that is right.</strong> Each layer rises, and the whole stays where it was: the trace you drew is nearly flat with soft edges.' },
+        { when: ['fades'], label: 'If you picked “it disappears”', html: '<strong>You said it fades out of hearing.</strong> A single rising tone would, if it kept going. But here a tone reaching the top is already almost silent, and a new one comes in at the bottom, so the sound never leaves the range.' },
+      ]}
+    />
+
+    <h3 class="er-h3">Who found this</h3>
+    <p>The psychologist Roger Shepard described the effect in 1964, with tones that move in steps. The composer and researcher Jean-Claude Risset made a smooth version, where the layers glide. The film Dunkirk (2017) uses the same trick in its music to keep the tension rising.</p>
+
+    <h3 class="er-h3">Why it needs many close layers</h3>
+    <p>If there are only a few layers, far apart, your ear hears them as separate tones that swell and fade. The illusion needs layers an octave apart, so that a new one is always there to take over. Try the one layer setting to hear the difference.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Is it a trick on the ear?</p>
+      <p>Yes, and no. The sound is real, and the rising is real. What is false is the idea that rising must lead somewhere higher.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:pole', 'correct:film', 'correct:few']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="pole"
+      kind="apply"
+      prompt="The stripes on a barber’s pole seem to climb for ever, but the pole stays as tall as it was. What is the same idea as in the sound?"
+      choices={[
+        { id: 'move', text: 'The pattern moves in one direction while the object stays in place.', correct: true, feedback: 'The stripes move along the pole and vanish at the end, and new ones start at the other end. Like the layers, the parts move and the whole stays put.' },
+        { id: 'grow', text: 'The pole grows a little all the time.', feedback: 'The pole does not grow. The stripes only seem to.' },
+        { id: 'magic', text: 'It is a trick of the lights.', feedback: 'It is the pattern moving, not a trick of light.' },
+      ]}
+    />
+
+    <Question
+      id="film"
+      kind="apply"
+      prompt="A film composer wants the music to build tension for several minutes without ending in a painful squeal. What helps?"
+      choices={[
+        { id: 'scale', text: 'A plain scale that climbs higher and higher.', feedback: 'That would soon reach notes too high to bear, or run out of instrument.' },
+        { id: 'layers', text: 'Layers that each rise, with new quiet ones coming in below as loud ones fade out above.', correct: true, feedback: 'This is the layered rise. It can go on as long as the scene needs, and it never reaches the top. Zimmer’s Dunkirk score uses it.' },
+        { id: 'drum', text: 'One very loud drum.', feedback: 'A drum can be loud, but it does not give the feeling of a climb that never ends.' },
+      ]}
+    />
+
+    <Question
+      id="few"
+      kind="apply"
+      prompt="A friend builds the sound with just two layers, three octaves apart, and soft edges. What do you hear?"
+      choices={[
+        { id: 'endless', text: 'A perfect endless rise, like the six layer sound.', feedback: 'Two layers far apart leave gaps. When one fades out, the other is not yet there to take over.' },
+        { id: 'swell', text: 'Two separate tones that swell and fade, so the rise does not feel endless.', correct: true, feedback: 'With only a few layers far apart, you hear each one come and go. The illusion needs close layers, so a new one is always there as one fades.' },
+        { id: 'noise', text: 'Only noise.', feedback: 'They are pure tones, not noise. You hear two rising tones swelling and fading.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A sound can rise for ever and stay in the same range: build it from layers that each rise, fade out at the top and fade in at the bottom."
+    takeaway="When the parts move and the whole stays put, you can feel a climb that never arrives, as in a barber’s pole or a film score."
+    share={{
+      right: 'I guessed right about a sound that rises for ever. Then I built one and tried to break it.',
+      wrong: 'I guessed wrong about a sound that rises for ever. Then I built one and tried to break it.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

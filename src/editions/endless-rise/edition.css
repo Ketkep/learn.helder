@@ -1,0 +1,104 @@
+/* "The sound that rises for ever": the pitch ladder, the trace and the controls. The pictures carry their own
+   colours, the same in light and dark mode. */
+
+.er-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.er-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.er-pic,
+.er-ladder,
+.er-trace {
+  max-width: 24rem;
+}
+
+.er-pic svg,
+.er-ladder svg,
+.er-trace svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.er-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.er-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.er-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.er-set {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.er-set legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.er-set label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.2rem;
+  cursor: pointer;
+}
+
+.er-set input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.er-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+@media (min-width: 52rem) {
+  .er-board {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 24rem);
+    align-items: start;
+  }
+}
+
+.er-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.er-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.er-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

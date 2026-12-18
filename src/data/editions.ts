@@ -334,6 +334,24 @@ export const editions: Edition[] = [
       'Use the idea for icing, falling mice and film giants.',
     ],
   },
+  {
+    number: 17,
+    slug: 'endless-rise',
+    date: '2026-12-19',
+    status: 'ready',
+    title: 'The sound that rises for ever',
+    question: 'Can a sound keep rising for ever without ever getting higher?',
+    teaser:
+      'There is a sound that seems to climb and climb. Build it from layers of tone, then break it to see how it works.',
+    minutes: 6,
+    subject: 'Music',
+    accent: '#5B3A1E',
+    goals: [
+      'Explain how layers of tone make a sound that seems to rise for ever.',
+      'Say what breaks the illusion: hard edges, or too few layers.',
+      'Spot the same idea in a barber pole and in film music.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
