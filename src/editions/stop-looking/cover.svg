@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 18: a row of doors, some open with bars and some closed, and a hand-drawn "?" over the last one. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#233d5c"/>
+  <g stroke="#152230" stroke-width="3">
+    <rect x="34" y="130" width="40" height="86" rx="5" fill="#7fb4e6"/>
+    <rect x="82" y="104" width="40" height="112" rx="5" fill="#7fb4e6"/>
+    <rect x="130" y="150" width="40" height="66" rx="5" fill="#7fb4e6"/>
+    <rect x="178" y="84" width="40" height="132" rx="5" fill="#ffd27a"/>
+    <rect x="226" y="116" width="40" height="100" rx="5" fill="none" stroke-dasharray="6 5" stroke="#b9cce0"/>
+    <rect x="274" y="116" width="40" height="100" rx="5" fill="none" stroke-dasharray="6 5" stroke="#b9cce0"/>
+    <rect x="322" y="116" width="40" height="100" rx="5" fill="none" stroke-dasharray="6 5" stroke="#b9cce0"/>
+  </g>
+  <g fill="#f3ead6" font-family="system-ui, sans-serif" font-size="30" font-weight="800" text-anchor="middle">
+    <text x="246" y="176">?</text><text x="294" y="176">?</text><text x="342" y="176">?</text>
+  </g>
+  <text x="200" y="58" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="28" font-weight="800" text-anchor="middle">Take it, or keep looking?</text>
+  <text x="200" y="262" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="20" font-weight="700" text-anchor="middle">no going back</text>
+</svg>

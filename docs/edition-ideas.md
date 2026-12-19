@@ -76,7 +76,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Scott Feld (American Journal of Sociology, 1991), the Facebook network study by Ugander and others (2011).
 - Care: a made-up town, no real people, no data collected.
 
-### When to stop looking (maths)
+### When to stop looking (maths) (used: edition No. 18, stop-looking)
 - Hook: you see flats one by one and must say yes or no on the spot. The best plan picks the very best flat about 37 times in 100.
 - Mix-up: look at as many as you can, or take the first good one.
 - The reader: plays rounds with hidden scores, decides when to stop, then lets the page run each plan 1,000 times.

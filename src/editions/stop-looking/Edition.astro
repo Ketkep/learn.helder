@@ -1,0 +1,221 @@
+---
+// Learndle No. 18: "When to stop looking". The reader plays a one-way search by hand (twelve flats, no going
+// back, only the best counts), then tries the rule "let k go by, then take the first that beats them all".
+// The arc: a hook (looking costs you the best choice, and so does stopping too soon), a guess of the best chance,
+// the experiment (play by hand, then run the rule), the explanation (look first to know what good is), three
+// new situations, and the end. The sums are in model.ts, the pictures in draw.ts, the game in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { N, best, exact } from './model';
+import { hookSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = hookSvg(5, 'Twelve flats in a row. The first five show their scores as bars, the other seven are hidden behind question marks.');
+const top = best(N);
+const pct = (p: number) => Math.round(p * 100);
+
+const sources = [
+  { label: 'Ferguson: who solved the secretary problem?', url: 'https://www.or.mist.i.u-tokyo.ac.jp/takeda/FreshmanCourse/Ferguson.pdf', for: 'The history of the problem, Gardner’s 1960 column, and the best chance of 1 over e.' },
+  { label: 'Ferguson: who solved the secretary problem (copy)', url: 'https://changyaochen.github.io/assets/pdfs/who_solved_secretary_problem.pdf', for: 'The same paper, with the rule of letting about 37 per cent go by.' },
+  { label: 'Wikipedia: secretary problem (37% rule)', url: 'https://www.wikipedia.org/wiki/37%25_Rule', for: 'The rule, the limit of 37 per cent and the variations.' },
+  { label: 'Wolfram MathWorld: secretary problem', url: 'https://mathworld.wolfram.com/SecretaryProblem.html', for: 'The formula for the chance of winning when the first r minus 1 are rejected.' },
+  { label: 'Encyclopedia of Mathematics: secretary problem', url: 'https://encyclopediaofmath.org/wiki/Secretary_problem', for: 'A short account of the problem and its solution.' },
+  { label: 'Cut the Knot: the marriage problem', url: 'https://www.cut-the-knot.org/Probability/MarriageProblem.shtml', for: 'The problem with a worked example and a simulator.' },
+  { label: 'Goldstein, McAfee, Suri and Wright: learning to stop searching', url: 'https://www.dangoldstein.com/papers/Goldstein_McAfee_Suri_Wright_Learning_To_Stop_Searching.pdf', for: 'An experiment on how people stop in a one-way search, usually too soon.' },
+  { label: 'Judgment and Decision Making (2020): stopping rules in sequential search', url: 'https://dlab.sauder.ubc.ca/sjdm/journal/19/190423/jdm190423.html', for: 'Research on why people stop early in the secretary problem.' },
+];
+
+const sourcesNote =
+  'Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The best chance of 1 over e (about 37 in 100) for many options, and the rule of letting about 37 per cent go by, are given in Ferguson\'s paper, MathWorld and Wikipedia. The numbers for twelve flats (best to let 4 go by, with a chance of about 40 in 100) are worked out exactly by the page and checked by playing 20,000 simulated games for each choice. The page is a toy and makes some choices: the scores are made up, you only win by taking the very best, and you see the scores themselves, while the textbook version shows only the ranks. That people tend to stop too early is reported in several experiments, and the page says so. The game is yours alone: nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Take it, or keep looking?" next="Make a guess" hint="">
+    <figure class="sl-hook">
+      <div class="sl-pic" set:html={hook} />
+      <figcaption>Twelve flats, shown one at a time. Each bar is a made up score. The rest are still hidden.</figcaption>
+    </figure>
+    <p class="lead">You are looking for a flat. Twelve will be shown to you, one at a time. You must say yes or no on the spot, and a flat you turn down is gone for good.</p>
+    <p>Take one too soon and the best may still be to come. Wait too long and you may have passed it already. Is there any way to do better than luck?</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="sl-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How good can you get?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>You win only if you take the very best of the twelve. If you pick one at random, you win 1 time in 12, about 8 in 100.</p>
+    <Guess
+      id="guess"
+      prompt="With the best possible plan, how many times in 100 games could you take the very best flat?"
+      min={0}
+      max={100}
+      step={1}
+      start={20}
+      unit="in 100"
+      rightMin={33}
+      rightMax={45}
+      noted="Saved. Now play it yourself."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Play it, then try the rule"
+    wide
+    needs={['play', 'rule', 'correct:obs']}
+    todo={[
+      { goal: 'play', text: 'Play five games by hand.' },
+      { goal: 'rule', text: 'Run the rule with two different numbers of flats let go by.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>First play by hand. Each flat has a score from 10 to 99. You see the score and the best of the flats before it. Take this one, or keep looking. If you reach the last flat, you must take it. You win if you took the highest score of all twelve.</p>
+
+    <div class="sl-sim" data-sl-sim>
+      <div class="sl-game needs-js">
+        <p class="sl-card" data-sl-card aria-live="polite"></p>
+        <div class="sl-controls">
+          <button type="button" class="ed-btn ed-btn-big" data-sl-take>Take this one</button>
+          <button type="button" class="ed-btn ed-btn-big" data-sl-skip>Keep looking</button>
+          <button type="button" class="ed-btn" data-sl-new hidden>Play another game</button>
+        </div>
+        <div class="sl-row" data-sl-row aria-hidden="true"></div>
+        <p class="sl-result" data-sl-result aria-live="polite"></p>
+        <p class="sl-tally" data-sl-tally></p>
+      </div>
+
+      <h3 class="sl-h3 needs-js">Now try a rule</h3>
+      <p class="needs-js">The rule: let some number of flats go by without taking any, then take the first one that beats every flat you have seen. If none does, you end up with the last. Slide to choose how many to let go by, and run it 2,000 times.</p>
+      <div class="sl-rule needs-js">
+        <label for="sl-range">How many flats to let go by</label>
+        <input id="sl-range" class="sl-range" type="range" min="0" max="11" step="1" value="2" data-sl-range />
+        <output class="sl-kout" data-sl-kout for="sl-range"></output>
+        <button type="button" class="ed-btn ed-btn-big" data-sl-run>Run 2,000 games</button>
+        <p class="sl-simout" data-sl-simout aria-live="polite"></p>
+        <div class="sl-chart" data-sl-chart hidden></div>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-sl-say></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot play, but here is what you would find. For twelve flats, letting the first {top.k} go by and then taking the first that beats them all wins about {pct(top.p)} times in 100, as against about {pct(1 / N)} in 100 for picking at random. Letting none go by wins about {pct(exact(N, 0))} in 100, and letting 11 go by wins the same, because you take the last flat.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Letting no flats go by means taking the first one. How often does that win?"
+      choices={[
+        { id: 'half', text: 'About half the time.', feedback: 'It wins only when the first flat happens to be the best of all twelve, which is 1 time in 12.' },
+        { id: 'twelfth', text: 'About 1 time in 12, like picking at random.', correct: true, feedback: 'The first flat is the best one 1 time in 12. Letting none go by gives you no idea what a good flat looks like, so it is no better than luck.' },
+        { id: 'never', text: 'Never.', feedback: 'It does win sometimes: when the first flat happens to be the best of all twelve, which is 1 time in 12.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Look first so you know what good is" next="Use it" hint="">
+    <p class="lead">There are two ways to fail. Stop too soon, and you take a flat before you know what a good one looks like. Stop too late, and the best has probably gone by. The rule handles both: it uses the first part only to learn, and the second part only to take.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 32, label: 'If you guessed under 33', html: '<strong>You guessed {guess} in 100.</strong> The best plan does better than that. For twelve flats, letting four go by gives about 40 in 100.' },
+        { from: 33, to: 45, label: 'If you guessed 33 to 45', html: '<strong>You guessed {guess} in 100.</strong> That is close. The best plan for twelve flats wins about 40 in 100: let four go by, then take the first one that beats them all.' },
+        { from: 46, to: 100, label: 'If you guessed over 45', html: '<strong>You guessed {guess} in 100.</strong> That is more than is possible. Even with the best plan, you win about 40 in 100 with twelve flats, and never less than about 37 in 100 however many there are.' },
+      ]}
+    />
+
+    <h3 class="sl-h3">The numbers</h3>
+    <p>For twelve flats, the best plan is to let {top.k} go by. It wins about {pct(top.p)} times in 100, against about {pct(1 / N)} in 100 for luck. With many more options, the best plan lets about 37 per cent of them go by, and wins a little over 37 times in 100. That figure is 1 divided by e, a number that turns up all over mathematics.</p>
+
+    <h3 class="sl-h3">People stop too early</h3>
+    <p>In experiments with this kind of search, people usually stop too soon. They are tempted by a good flat before they have seen enough to know it is good.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">It is not magic</p>
+      <p>The rule wins about 40 times in 100. That means it loses 60 times in 100. It gives the best odds, not a sure thing. And it only maximises the chance of the very best. If a good enough one is fine, you should stop earlier.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:thirty', 'correct:back', 'correct:enough']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="thirty"
+      kind="apply"
+      prompt="You expect to see about 30 flats, one at a time, with no going back. About how many do you view without taking any?"
+      choices={[
+        { id: 'three', text: 'About 3.', feedback: 'That is too few. You have not seen enough to know what a good flat looks like.' },
+        { id: 'eleven', text: 'About 11, a bit over a third.', correct: true, feedback: 'The rule lets about 37 per cent go by: 30 times 0.37 is about 11. Then you take the first that beats all of those.' },
+        { id: 'twenty-five', text: 'About 25.', feedback: 'That is too many. By then the best may have gone past you.' },
+      ]}
+    />
+
+    <Question
+      id="back"
+      kind="apply"
+      prompt="Now say you could go back and take any flat you turned down. What changes?"
+      choices={[
+        { id: 'same', text: 'Nothing. The same rule is still best.', feedback: 'If you can go back, there is no need to guess when to stop.' },
+        { id: 'all', text: 'You can look at all of them, then go back and take the best one.', correct: true, feedback: 'The whole difficulty comes from having no way back. With a way back, you just look at everything first.' },
+        { id: 'worse', text: 'You do worse, because there is more to remember.', feedback: 'With a way back you do better, not worse: you can always take the best you saw.' },
+      ]}
+    />
+
+    <Question
+      id="enough"
+      kind="apply"
+      prompt="A friend does not need the very best flat. Any one of the top three will do. How should they search compared with the rule?"
+      choices={[
+        { id: 'earlier', text: 'They can stop sooner, because more flats count as a win.', correct: true, feedback: 'If three flats count as a win, you do not need as much looking to know what good is. The best number to let go by is smaller.' },
+        { id: 'same', text: 'The same: the rule does not depend on the goal.', feedback: 'It does depend on the goal. The best number to let go by changes with what counts as a win.' },
+        { id: 'later', text: 'They should look even longer.', feedback: 'A looser goal means you can stop earlier, not later.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="When options come one at a time and you cannot go back, the best plan is to look at the first third or so without choosing, and then take the first one that beats them all. It wins about 4 times in 10, and never less than about 37 in 100 however many options there are."
+    takeaway="Looking is not wasted: the first part of a search is for learning what good is. The rest is for taking the first thing that beats it."
+    share={{
+      right: 'I guessed how well the best search plan could do, and was close. Then I played the game myself.',
+      wrong: 'I guessed the best search plan wins {guess} in 100. Then I played the game myself.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

@@ -1,0 +1,115 @@
+/* "When to stop looking": the flats, the game and the chart. The pictures carry their own colours, the same in
+   light and dark mode. */
+
+.sl-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.sl-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.sl-pic,
+.sl-chart {
+  max-width: 30rem;
+}
+
+.sl-pic svg,
+.sl-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.sl-chart[hidden] {
+  display: none;
+}
+
+.sl-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sl-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.sl-game,
+.sl-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.sl-card {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.sl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.sl-controls [hidden] {
+  display: none;
+}
+
+.sl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.sl-chip {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.sl-chip.is-best {
+  background: #ffd27a;
+  border-color: #152230;
+  color: #152230;
+}
+
+.sl-chip.is-chosen {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sl-result,
+.sl-tally,
+.sl-simout,
+.sl-kout {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sl-range {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.sl-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

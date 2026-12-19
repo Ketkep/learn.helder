@@ -352,6 +352,24 @@ export const editions: Edition[] = [
       'Spot the same idea in a barber pole and in film music.',
     ],
   },
+  {
+    number: 18,
+    slug: 'stop-looking',
+    date: '2026-12-20',
+    status: 'ready',
+    title: 'When to stop looking',
+    question: 'You see options one at a time and cannot go back. When should you stop looking and choose?',
+    teaser:
+      'Twelve flats, one at a time, no going back. Play it by hand, then find the rule that wins about 4 times in 10.',
+    minutes: 7,
+    subject: 'Maths',
+    accent: '#233D5C',
+    goals: [
+      'Say what a rule of letting some options go by does for a one-way search.',
+      'Explain why looking too little and looking too long both lose.',
+      'Use the 37 per cent idea for flats, parking and other choices.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
