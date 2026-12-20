@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 19: a diamond of roads with a green shortcut across it, and "+15 minutes". Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#b5174f"/>
+  <g stroke-linecap="round" fill="none">
+    <path d="M60 170 L200 90 L340 170" stroke="#f3ead6" stroke-width="12"/>
+    <path d="M60 170 L200 250 L340 170" stroke="#f3ead6" stroke-width="12"/>
+    <path d="M200 112 L200 228" stroke="#9be39b" stroke-width="12" stroke-dasharray="2 16"/>
+  </g>
+  <g fill="#1b1a22" stroke="#f3ead6" stroke-width="4">
+    <circle cx="60" cy="170" r="16"/><circle cx="200" cy="90" r="16"/><circle cx="200" cy="250" r="16"/><circle cx="340" cy="170" r="16"/>
+  </g>
+  <text x="200" y="56" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="28" font-weight="800" text-anchor="middle">A free shortcut</text>
+  <text x="200" y="284" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="20" font-weight="700" text-anchor="middle">and everyone arrives later?</text>
+</svg>

@@ -1,0 +1,56 @@
+/* "A road that makes it worse": the road network, the readout and the buttons. The picture carries its own
+   colours, the same in light and dark mode. */
+
+.xr-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.xr-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.xr-pic,
+.xr-stage {
+  max-width: 30rem;
+}
+
+.xr-pic svg,
+.xr-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.xr-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.xr-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.xr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.xr-readout {
+  margin: 0;
+  font-weight: 700;
+}
+
+.xr-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

@@ -56,7 +56,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Walter Penney (1969), Martin Gardner's columns, Humble and Nishiyama's card version (Significance, 2010).
 - Care: a game between the reader and the page, no money, no betting.
 
-### Why adding a road can slow everyone down (technology)
+### Why adding a road can slow everyone down (technology) (used: edition No. 19, extra-road)
 - Hook: a city added a shortcut and everyone's trip got slower. Remove a road and traffic can flow better.
 - Mix-up: more roads always means less traffic.
 - The reader: sends 4,000 drivers through a small network, opens and closes a new shortcut, and watches every driver choose the fastest route for themselves.

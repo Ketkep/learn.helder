@@ -1,0 +1,209 @@
+---
+// Learndle No. 19: "A road that makes it worse". The reader lets 4,000 drivers pick their fastest routes on a
+// small network, then opens a free shortcut and sees every trip get longer.
+// The arc: a hook (a new road can slow everyone), a guess about a free shortcut, the experiment (switch,
+// open, close), the explanation (each driver's best choice is not the best for all), three new situations, and
+// the end. The sums are in model.ts, the network in draw.ts, the drivers in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { average, settle, start } from './model';
+import { networkSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+// The two settled states, worked out here so that the page text and the toy agree.
+const before = start();
+settle(before, false);
+const after = { ...before };
+settle(after, true);
+const t0 = Math.round(average(before));
+const t1 = Math.round(average(after));
+const hook = networkSvg(before, false, 'A small road network from S to E. Two busy roads and two roads of fixed length make a diamond, and the shortcut across the middle is closed.');
+
+const sources = [
+  { label: 'Wikipedia: Braess’s paradox', url: 'https://en.wikipedia.org/wiki/Braess%27s_paradox', for: 'The paradox, the Stuttgart, Seoul and New York examples, and that it only arises when drivers choose their own routes.' },
+  { label: 'University of Massachusetts Amherst: the Braess paradox', url: 'https://supernet.isenberg.umass.edu/braess/braess-new.html', for: 'The network example, with its numbers and equilibrium flows.' },
+  { label: 'UMass Amherst: the Braess paradox (facts)', url: 'https://supernet.isenberg.umass.edu/facts/braess.html', for: 'A short account and the conditions under which it happens.' },
+  { label: 'UMass Amherst: Braess encyclopaedia entry', url: 'https://supernet.isenberg.umass.edu/articles/braess-encyc.pdf', for: 'The history of the paradox and its link to network equilibrium.' },
+  { label: 'Pomona College: Braess paradox', url: 'https://cs.pomona.edu/classes/cs181aa/week16/Braess Paradox.pdf', for: 'Lecture notes with a worked example of a network where a free road makes every trip slower.' },
+  { label: 'Plus Magazine: the Braess paradox', url: 'https://plus.maths.org/content/comment/6709', for: 'A plain account for general readers.' },
+  { label: 'Roughgarden and Tardos: how bad is selfish routing?', url: 'https://www.math.cmu.edu/~af1p/Teaching/INFONET/Papers/EconomicModels/roughrouting.pdf', for: 'That selfish routing is at most 4/3 as bad as the best plan when delays are linear.' },
+  { label: 'Edinburgh algorithmic game theory notes: selfish routing', url: 'https://www.inf.ed.ac.uk/teaching/courses/agta/lec16_2016.pdf', for: 'The standard illustration and the price of anarchy of 4/3.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The network is made up for this page (4,000 drivers, busy roads that take cars divided by 100 minutes, fixed roads of 45 minutes, and a shortcut that takes no time). It is the classic example, and the page works its numbers out itself: ${t0} minutes for everyone without the shortcut and ${t1} with it, checked by an exact count. The real-world cases (Stuttgart in the 1960s and 1970s, Seoul's Cheonggyecheon highway removal in 2003 to 2005, 42nd Street in New York on Earth Day 1990) are reported in the sources, and details such as dates differ between them, so the page keeps them short and says the evidence is mixed. The paradox is not a law of every network: it happens only in some, and only when drivers pick their own routes. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A road that makes it worse" next="Make a guess" hint="">
+    <figure class="xr-hook">
+      <div class="xr-pic" set:html={hook} />
+      <figcaption>A made up road network. 4,000 drivers go from S to E. Two roads (orange) get slow when busy, two (blue) always take 45 minutes. Roads are drawn as wide as the traffic on them.</figcaption>
+    </figure>
+    <p class="lead">You would think that adding a road can only help the traffic. More road, more room, shorter trips. Sometimes it does the opposite: everyone's trip gets longer.</p>
+    <p>That sounds impossible, because nobody is forced to use the new road. But the page shows a small network where it happens, with exact numbers.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="xr-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="A free shortcut" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Start with the network in the picture. Everyone picks the fastest route they can, and when it gets crowded they switch. Then the city builds a shortcut from A to B that takes no time at all, and costs nothing to use.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="Once drivers have settled again, what happens to the average trip?"
+      right="longer"
+      noted="Saved. Now try it."
+      choices={[
+        { id: 'shorter', text: 'It gets shorter. There is more road to use, and the shortcut is free.' },
+        { id: 'same', text: 'It stays the same. The drivers who do not use the shortcut are not affected.' },
+        { id: 'longer', text: 'It gets longer, for everyone.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Let the drivers choose"
+    wide
+    needs={['closed', 'open', 'correct:obs']}
+    todo={[
+      { goal: 'closed', text: 'Let the drivers settle with the shortcut closed.' },
+      { goal: 'open', text: 'Open the shortcut and let them settle again.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>4,000 drivers go from S to E. The two orange roads take the number of cars on them divided by 100, in minutes. The two blue roads always take 45. At first the drivers are not balanced. Press the button to let them switch to their fastest route, round after round, until nobody gains by switching. Then open the shortcut and do it again.</p>
+
+    <div class="xr-sim" data-xr-sim>
+      <div class="xr-stage needs-js" data-xr-stage></div>
+      <p class="xr-readout needs-js" data-xr-readout aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-xr-say></p>
+      <div class="xr-controls needs-js">
+        <button type="button" class="ed-btn ed-btn-big" data-xr-all>Let drivers settle</button>
+        <button type="button" class="ed-btn" data-xr-step>One round of switching</button>
+        <button type="button" class="ed-btn" data-xr-toggle aria-pressed="false">Open the shortcut</button>
+      </div>
+      <div class="nojs-only">
+        <p>Without a script you cannot move the drivers, but here is what you would find. With the shortcut closed, the drivers split evenly between the top and the bottom road, 2,000 each, and every trip takes {t0} minutes. With the shortcut open, every driver takes it, because it looks faster to each of them alone. Then both busy roads carry all 4,000 cars and every trip takes {t1} minutes. If you close the shortcut again, everyone is back to {t0}.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="With the shortcut open and the drivers settled, why does no single driver go back to the old route?"
+      choices={[
+        { id: 'forced', text: 'They are forced to use the shortcut.', feedback: 'Nobody is forced. Each driver is free to go the old way.' },
+        { id: 'worse', text: 'For one driver alone, the old route would be even slower.', correct: true, feedback: 'With everyone else on the shortcut, both busy roads are full. A driver who switches back would take 85 minutes, not 80. So no one has a reason to leave, even though all of them would gain if they all left together.' },
+        { id: 'unaware', text: 'They do not know it is slower.', feedback: 'They know exactly. Each driver sees the times and picks the fastest route.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="What is best for each is not best for all" next="Use it" hint="">
+    <p class="lead">With the shortcut open, the best choice for any one driver is to use it. So everyone does. But then both busy roads fill up, and everyone is slower than before. No one made a mistake. Everyone chose the fastest route they could, given what the others did.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['shorter'], label: 'If you picked “shorter”', html: '<strong>You said it gets shorter.</strong> That is the natural thought, and the toy shows the opposite: the trip goes from 65 to 80 minutes for everyone.' },
+        { when: ['same'], label: 'If you picked “the same”', html: '<strong>You said it stays the same.</strong> It does not: every driver moves to the shortcut, so there is nobody left who is not affected. The trip goes from 65 to 80 minutes.' },
+        { when: ['longer'], label: 'If you picked “longer”', html: '<strong>You said it gets longer, and that is right.</strong> Every trip goes from 65 minutes to 80. The shortcut tempts each driver in turn, and together they fill both busy roads.' },
+      ]}
+    />
+
+    <h3 class="xr-h3">It has happened for real</h3>
+    <p>Reports say that traffic in Stuttgart got worse after a new road was added in the late 1960s, and improved when it was closed. In New York in 1990, closing 42nd Street for Earth Day was expected to cause chaos, and a newspaper reported that traffic flowed better. In Seoul, taking down a highway to restore a stream was followed by traffic that coped. The evidence is mixed and each city is more complicated than a toy, but the idea matches.</p>
+
+    <h3 class="xr-h3">It does not happen everywhere</h3>
+    <p>The paradox needs drivers who choose their own routes, and a network of the right shape. Many new roads help. On this toy, if the busy roads were not so sensitive to traffic, or if there were far fewer drivers, the shortcut would help.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">How bad can it get?</p>
+      <p>For networks like this one, where trip time rises in a straight line with traffic, researchers have shown that the selfish result is never worse than 4/3 times the best possible. In this toy, {t1} is {(t1 / t0).toFixed(2)} times {t0}, under that limit of 1.33.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:plan', 'correct:boss', 'correct:every']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="plan"
+      kind="apply"
+      prompt="A city has this network with the shortcut open, and everyone's trip takes 80 minutes. Which change could bring the average back to 65?"
+      choices={[
+        { id: 'close', text: 'Close the shortcut, or make it so costly that few use it.', correct: true, feedback: 'With the shortcut gone, the drivers split evenly and every trip is 65 minutes. Taking a road away made things better here.' },
+        { id: 'widen', text: 'Make the shortcut wider.', feedback: 'The shortcut has no delay already. Widening it does nothing. The trouble is that it pulls every car onto the two busy roads.' },
+        { id: 'ask', text: 'Ask drivers to be patient.', feedback: 'Patience changes nothing: each driver is already taking the fastest route.' },
+      ]}
+    />
+
+    <Question
+      id="boss"
+      kind="apply"
+      prompt="Now a traffic controller can tell each driver which route to take, without anyone choosing. What would the controller do with the shortcut open?"
+      choices={[
+        { id: 'ignore', text: 'Send half the cars by the top road and half by the bottom, ignoring the shortcut. Everyone gets 65 minutes.', correct: true, feedback: 'The controller can do what the drivers cannot do alone: leave the shortcut empty. The paradox comes from drivers choosing for themselves.' },
+        { id: 'all', text: 'Send every car through the shortcut.', feedback: 'That is what the drivers did, and it gave 80 minutes.' },
+        { id: 'nothing', text: 'Nothing can be done.', feedback: 'A controller can do better than the drivers by keeping them off the shortcut.' },
+      ]}
+    />
+
+    <Question
+      id="every"
+      kind="apply"
+      prompt="So does every new road make traffic worse?"
+      choices={[
+        { id: 'yes', text: 'Yes. More roads always mean more traffic.', feedback: 'No. In many networks a new road does help. This effect needs a particular shape.' },
+        { id: 'no', text: 'No. Only in some networks, where drivers choose their own routes.', correct: true, feedback: 'The paradox shows that adding a road can make things worse, not that it always does. It depends on the network and on how drivers choose.' },
+        { id: 'never', text: 'Never. It is a trick of the sums.', feedback: 'It is not just a trick: it has been reported in real cities. It needs the right network and drivers choosing for themselves.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery={`In a network where drivers pick their own routes, a free shortcut can make every trip longer: from ${t0} minutes to ${t1} in the toy. Each driver's best choice is not the best for everyone.`}
+    takeaway="When people choose for themselves in a shared system, adding an option can leave everyone worse off. Ask what each person gains alone, and what happens when all of them do it."
+    share={{
+      right: 'I guessed right about a free shortcut, then watched 4,000 drivers use it.',
+      wrong: 'I guessed wrong about a free shortcut, then watched 4,000 drivers use it.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

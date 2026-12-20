@@ -370,6 +370,24 @@ export const editions: Edition[] = [
       'Use the 37 per cent idea for flats, parking and other choices.',
     ],
   },
+  {
+    number: 19,
+    slug: 'extra-road',
+    date: '2026-12-21',
+    status: 'ready',
+    title: 'A road that makes it worse',
+    question: 'Can adding a free shortcut make everyone\'s trip longer?',
+    teaser:
+      'Four thousand drivers, one new road, and every trip gets slower. Watch it happen on a small network, with exact numbers.',
+    minutes: 6,
+    subject: 'Technology',
+    accent: '#B5174F',
+    goals: [
+      'Explain why each driver\'s best choice can leave everyone worse off.',
+      'Say what has to be true for a new road to slow traffic.',
+      'Spot the same idea in other shared systems.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
