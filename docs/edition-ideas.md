@@ -66,7 +66,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Braess (1968), the Cornell textbook by Easley and Kleinberg, reports on Seoul's Cheonggyecheon and New York's 42nd Street.
 - Care: the network is a toy model. No claims about a real city's plans.
 
-### Your friends are more popular than you (the mind)
+### Your friends are more popular than you (the mind) (used: edition No. 20, popular-friends)
 - Hook: on average, your friends have more friends than you do. For most people, that is true.
 - Mix-up: it must be bad luck, or just you.
 - The reader: clicks people in a made-up town and compares each person's number of friends with the average of their friends.

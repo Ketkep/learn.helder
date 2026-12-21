@@ -388,6 +388,24 @@ export const editions: Edition[] = [
       'Spot the same idea in other shared systems.',
     ],
   },
+  {
+    number: 20,
+    slug: 'popular-friends',
+    date: '2026-12-22',
+    status: 'ready',
+    title: 'Your friends are more popular than you',
+    question: 'On average, do your friends have more friends than you do?',
+    teaser:
+      'For most people they do. Meet people in a made up town, ask their friends, and find out why it is not about you.',
+    minutes: 6,
+    subject: 'The mind',
+    accent: '#8E3B7A',
+    goals: [
+      'Say why the average friend has more friends than the average person.',
+      'Explain why this says nothing about how popular you are.',
+      'Use the idea for class sizes and for spotting an outbreak early.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

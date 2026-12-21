@@ -1,0 +1,215 @@
+---
+// Learndle No. 20: "Your friends are more popular than you". The reader meets people in a made up town at
+// random, asks one of their friends, and sees that the friends have more friends.
+// The arc: a hook (your friends have more friends than you), a guess about how many people in the town are
+// in that position, the experiment (random people and their friends, then the whole town), the explanation
+// (popular people are on many friend lists), three new situations, and the end. The sums are in model.ts, the
+// town in draw.ts, the clicks in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { PEOPLE, makeTown, meanDegree, meanFriendDegree, moreSocialFriends } from './model';
+import { townSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const town = makeTown();
+const hook = townSvg(town, null, [], 'A made up town of 40 people as dots, with a line for each friendship. A few dots have many lines.');
+const mean = meanDegree(town).toFixed(1);
+const friendMean = meanFriendDegree(town).toFixed(1);
+const count = moreSocialFriends(town);
+
+const sources = [
+  { label: 'Wikipedia: friendship paradox', url: 'https://en.wikipedia.org/wiki/Friendship_paradox', for: 'Feld (1991), the cause (sampling bias) and the main results.' },
+  { label: 'Scientific American: math explains why your friends are more popular than you', url: 'https://www.scientificamerican.com/article/math-explains-why-your-friends-are-more-popular-than-you/', for: 'A plain account of the paradox and why it happens.' },
+  { label: 'Christakis and Fowler (2010): social network sensors for early detection of contagious outbreaks, PLoS ONE', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2939797', for: 'Harvard students: the friends of randomly chosen students caught the flu about two weeks earlier than the group chosen at random.' },
+  { label: 'Harvard Medical School: the friendship paradox helps predict the spread of flu', url: 'https://hms.harvard.edu/news/friendship-paradox-helps-predict-spread-flu', for: 'A news account of the flu study.' },
+  { label: 'ScienceDaily: friends as flu sensors', url: 'https://www.sciencedaily.com/releases/2010/09/100915150949.htm', for: 'A second account of the flu study, with its number of students (744).' },
+  { label: 'Physics Today: using the friendship paradox to sample a social network', url: 'https://physicstoday.aip.org/news/using-the-friendship-paradox-to-sample-a-social-network', for: 'How a network can be sampled through friends of random people.' },
+  { label: 'arXiv: the friendship paradox in scale-free networks', url: 'https://arxiv.org/pdf/1407.4062', for: 'The paradox for networks with a few very popular nodes.' },
+  { label: 'arXiv: friendship-paradox paradox, do most people’s friends really have more friends?', url: 'https://arxiv.org/pdf/2511.13957', for: 'That the paradox holds for averages, and how often it holds for individuals.' },
+  { label: 'Allen Downey: the inspection paradox is everywhere', url: 'https://allendowney.substack.com/p/the-inspection-paradox-is-everywhere', for: 'The class size version: a class of size x is counted x times when you ask the pupils.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The town is made up for this page: ${PEOPLE} people, each new person befriending two people chosen in proportion to how many friends they already have, with a fixed seed so the page looks the same each time. In it a person has ${mean} friends on average and a friend has ${friendMean}, and ${count} of ${PEOPLE} people have friends who on average have more friends than they do (worked out by the page). A large Facebook figure for how many users have fewer friends than their friends could not be confirmed in the results, so the page does not quote it. The flu study is described from the paper and two news pages. The class size sum (10 and 50 pupils) is arithmetic. Nothing is sent from your browser, and no real people are in the town.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Your friends have more friends than you" next="Make a guess" hint="">
+    <figure class="pf-hook">
+      <div class="pf-pic" set:html={hook} />
+      <figcaption>A made up town of {PEOPLE} people. Each dot is a person and each line is a friendship.</figcaption>
+    </figure>
+    <p class="lead">For most people, it is true: on average, your friends have more friends than you do. It is true of me, and it is probably true of you.</p>
+    <p>That sounds like a sad fact about you. It is not. It is a fact about how friendships are counted, and the town above shows how it works.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="pf-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many people in the town?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>In this made up town, some people have many friends and some have only two. Take each person, count their friends, and work out the average number of friends their friends have.</p>
+    <Guess
+      id="guess"
+      prompt={`How many of the ${PEOPLE} people have friends who, on average, have more friends than they do?`}
+      min={0}
+      max={PEOPLE}
+      step={1}
+      start={20}
+      unit={`of ${PEOPLE}`}
+      rightMin={28}
+      rightMax={36}
+      noted="Saved. Now explore the town."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Meet people and ask their friends"
+    wide
+    needs={['pairs', 'town', 'correct:obs']}
+    todo={[
+      { goal: 'pairs', text: 'Meet ten people at random, and ask one of their friends each time.' },
+      { goal: 'town', text: 'Count the whole town.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>Press the button to meet a person at random and then pick one of their friends at random. The yellow dot is the person you met, and the teal dot is the friend. The number on each dot is how many friends that person has. You can also click any dot to see a person and all their friends.</p>
+
+    <div class="pf-sim" data-pf-sim>
+      <div class="pf-board needs-js">
+        <div class="pf-stage" data-pf-stage></div>
+        <div class="pf-side">
+          <div class="pf-controls">
+            <button type="button" class="ed-btn ed-btn-big" data-pf-pair>Meet someone, ask a friend</button>
+            <button type="button" class="ed-btn" data-pf-more>Do 20 more</button>
+            <button type="button" class="ed-btn" data-pf-all>Count the whole town</button>
+          </div>
+          <p class="pf-info" data-pf-info aria-live="polite">Press a button, or click a dot.</p>
+          <p class="pf-tally" data-pf-tally></p>
+          <p class="pf-town" data-pf-town aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-pf-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot meet people in the town, but here is what you would find. A person has {mean} friends on average. A friend has {friendMean} friends on average. {count} of the {PEOPLE} people have friends who, on average, have more friends than they do.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Why do the friends you ask have more friends than the people you meet?"
+      choices={[
+        { id: 'luck', text: 'It is luck, and it would even out with more tries.', feedback: 'It does not even out. With more tries the gap becomes clearer, not smaller.' },
+        { id: 'popular', text: 'Popular people are friends with many people, so they are more likely to be the friend you land on.', correct: true, feedback: 'A person with 12 friends is on 12 friend lists. A person with 2 friends is on 2. When you pick a random friend, you pick from all the lists together, so the popular people turn up far more often.' },
+        { id: 'better', text: 'Friends are always more popular than the people who have them.', feedback: 'Not each time. Some of your friends have fewer friends than you do. It is the average that comes out higher.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Popular people are on more lists" next="Use it" hint="">
+    <p class="lead">Count every friendship from both ends. A person with many friends appears on many lists, so when you look at friends, you meet the popular people over and over. A person with few friends hardly appears. The average over friends is therefore pulled up.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 27, label: 'If you guessed under 28', html: '<strong>You guessed {guess} of 40.</strong> The real count is higher: in this town, 32 of 40 people have friends who on average have more friends than they do.' },
+        { from: 28, to: 36, label: 'If you guessed 28 to 36', html: '<strong>You guessed {guess} of 40.</strong> That is close. In this town, 32 of 40 people have friends who on average have more friends than they do.' },
+        { from: 37, to: 40, label: 'If you guessed over 36', html: '<strong>You guessed {guess} of 40.</strong> That is a little more than the real count. Here it is 32 of 40. A few very popular people, and a few others whose friends are all quiet, are not in the group.' },
+      ]}
+    />
+
+    <h3 class="pf-h3">The numbers</h3>
+    <p>In the town, a person has {mean} friends on average. A friend has {friendMean} on average. This gap always exists unless everyone has exactly the same number of friends, and it grows the more the counts differ. In a town where one person knows everyone and the rest know only that person, almost everyone has a friend who is far more popular than they are.</p>
+
+    <h3 class="pf-h3">It is not about you</h3>
+    <p>You are not unpopular. Nearly everyone is in your position, because the effect comes from how popular people are counted. The few who have many friends pull everyone else's average up.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">What real research found</p>
+      <p>The sociologist Scott Feld described this in 1991. In 2010, Christakis and Fowler used it to spot a flu outbreak early at Harvard: the friends of randomly chosen students caught the flu about two weeks before a group chosen at random.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:class', 'correct:me', 'correct:flu']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="class"
+      kind="apply"
+      prompt="A school has two classes, one of 10 pupils and one of 50. The average class has 30 pupils. If you ask each of the 60 pupils how big their class is, what is the average answer?"
+      choices={[
+        { id: 'thirty', text: '30, the same as the average class.', feedback: 'Not quite. Fifty pupils say 50 and only ten say 10, so the answers lean towards the big class.' },
+        { id: 'forty-three', text: 'About 43.', correct: true, feedback: 'Ten pupils say 10 and fifty say 50: (10 times 10 plus 50 times 50) divided by 60 is about 43. A big class is counted once for each pupil in it, like a popular person on many friend lists.' },
+        { id: 'fifty', text: '50.', feedback: 'Only fifty of the sixty pupils say 50. The other ten say 10, so the average is a little under 50.' },
+      ]}
+    />
+
+    <Question
+      id="me"
+      kind="apply"
+      prompt="You find that your friends have more friends than you do. What does this tell you about yourself?"
+      choices={[
+        { id: 'unpopular', text: 'That you are unusually unpopular.', feedback: 'It says nothing of the kind. Almost everyone finds the same thing.' },
+        { id: 'nothing', text: 'Nothing much. It is how counting friends works.', correct: true, feedback: 'The popular few are counted many times and pull the average up for everyone. It happens in almost any network where the number of friends varies.' },
+        { id: 'choose', text: 'That you should choose better friends.', feedback: 'You could not avoid it: whoever you picked, the average friend of a person has more friends than a person does.' },
+      ]}
+    />
+
+    <Question
+      id="flu"
+      kind="apply"
+      prompt="Health researchers want to spot a flu outbreak early. Which group should they watch?"
+      choices={[
+        { id: 'friends', text: 'Friends of randomly chosen people, who are likelier to be well connected.', correct: true, feedback: 'This is what Christakis and Fowler did at Harvard in 2010. The friends group caught the flu about two weeks earlier than the random group, because well connected people meet more people.' },
+        { id: 'random', text: 'People chosen at random.', feedback: 'That is the group that fell ill later. People chosen at random are less connected on average than their friends.' },
+        { id: 'oldest', text: 'The oldest people.', feedback: 'Age is not what the friendship paradox is about. The point is to pick people who are better connected.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="On average, your friends have more friends than you do, because popular people are on many friend lists and so are counted many times. It is a fact about counting, not about you."
+    takeaway="When you ask people about their group, you hear most from the biggest groups. Class sizes, busy gyms and friend counts all work the same way."
+    share={{
+      right: 'I guessed how many people in the town have friends more popular than themselves, and was close. Then I tried to find out why.',
+      wrong: 'I guessed {guess} of 40 people in the town would have friends more popular than themselves. Then I tried to find out why.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

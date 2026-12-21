@@ -1,0 +1,80 @@
+/* "Your friends are more popular than you": the town, the controls and the readouts. The picture carries its own
+   colours, the same in light and dark mode. */
+
+.pf-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.pf-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.pf-pic,
+.pf-stage {
+  max-width: 26rem;
+}
+
+.pf-pic svg,
+.pf-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.pf-stage svg g[data-person] {
+  cursor: pointer;
+}
+
+.pf-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pf-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.pf-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .pf-board {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  }
+}
+
+.pf-side {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.pf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pf-info,
+.pf-tally,
+.pf-town {
+  margin: 0;
+  font-weight: 700;
+}
+
+.pf-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
