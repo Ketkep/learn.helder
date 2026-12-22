@@ -406,6 +406,24 @@ export const editions: Edition[] = [
       'Use the idea for class sizes and for spotting an outbreak early.',
     ],
   },
+  {
+    number: 21,
+    slug: 'percent-trap',
+    date: '2026-12-23',
+    status: 'ready',
+    title: 'Down 50, up 50',
+    question: 'Your pay is cut by half and then raised by half. Are you back where you started?',
+    teaser:
+      'Find the rise that undoes a fall for yourself, and see why the way back is always steeper than the way down.',
+    minutes: 6,
+    subject: 'Money',
+    accent: '#3D2C8D',
+    goals: [
+      'Say why a rise and a fall of the same percentage do not cancel.',
+      'Work out the rise that undoes a fall.',
+      'Spot the same trap in discounts, prices and averages.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

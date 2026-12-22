@@ -164,3 +164,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 ### The giant who could not stand (nature) (used: edition No. 16, right-size)
 - Hook: a giant ten times taller than a person would break its legs. Square-cube law, Haldane and Galileo.
 - Later: a falling mouse and terminal velocity as its own edition, or why small animals eat so much.
+
+### Down 50, up 50 (money) (used: edition No. 21, percent-trap)
+- Hook: a 50 per cent cut and a 50 per cent rise leave you at 75. Later: why a 50 per cent discount twice is 75 per cent off, or the rule of 72.

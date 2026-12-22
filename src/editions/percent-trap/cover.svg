@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 21: three bars, 100 then 50 then 75, and a dashed line at the start. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#3d2c8d"/>
+  <line x1="40" y1="110" x2="360" y2="110" stroke="#f3ead6" stroke-width="3" stroke-dasharray="8 7"/>
+  <g stroke="#1c1a2e" stroke-width="3">
+    <rect x="60" y="110" width="70" height="140" rx="6" fill="#9fb4f2"/>
+    <rect x="165" y="180" width="70" height="70" rx="6" fill="#ff9d7a"/>
+    <rect x="270" y="145" width="70" height="105" rx="6" fill="#7fd6a1"/>
+  </g>
+  <g fill="#f3ead6" font-family="system-ui, sans-serif" font-weight="800" text-anchor="middle">
+    <text x="95" y="102" font-size="22">100</text><text x="200" y="172" font-size="22">50</text><text x="305" y="137" font-size="22">?</text>
+    <text x="200" y="52" font-size="28">Down 50, up 50</text>
+    <text x="200" y="282" font-size="18" font-weight="700">back where you began?</text>
+  </g>
+</svg>

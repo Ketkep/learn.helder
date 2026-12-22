@@ -1,0 +1,202 @@
+---
+// Learndle No. 21: "Down 50, up 50". The reader finds the rise that undoes a fall, for falls of 20, 50 and 80
+// per cent, and sees that a rise and a fall of the same percentage do not cancel.
+// The arc: a hook (cut 50, raise 50, and you are not back), a guess of what is left, the experiment (find the way
+// back for three falls), the explanation (a percentage is of a different amount each time), three new
+// situations, and the end. The sums are in model.ts, the bars in draw.ts, the slider in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { DROPS, afterRise, needed } from './model';
+import { barsSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = barsSvg(50, 50, 'Three bars. Start at 100. After a fall of 50 per cent: 50. After a rise of 50 per cent: 75, still below the start.');
+const table = DROPS.map((d) => ({ d, back: needed(d) }));
+const sample = Math.round(afterRise(50, 50));
+
+const sources = [
+  { label: 'Firstlinks: the difference between arithmetic and geometric investment returns', url: 'https://www.firstlinks.com.au/article/the-difference-between-arithmetic-and-geometric-investment-returns', for: 'Why a plain average of yearly changes is higher than the real, compounded result.' },
+  { label: 'Firstlinks: why you should know the difference between arithmetic and geometric returns', url: 'https://www.firstlinks.com.au/why-you-should-know-the-difference-between-arithmetic-and-geometric-investment-returns', for: 'A second account, with an example of a 7.5 per cent average with 20 per cent swings compounding to about 5.9.' },
+  { label: 'O’Reilly: geometric and arithmetic averages', url: 'https://www.oreilly.com/library/view/investment-theory-and/9781118238417/c01anchor-3.html', for: 'The geometric mean multiplies the one plus return figures, takes the root and subtracts one.' },
+  { label: 'Kitces: volatility drag, arithmetic against geometric average returns', url: 'https://www.kitces.com/blog/volatility-drag-variance-drain-mean-arithmetic-vs-geometric-average-investment-returns/', for: 'The gap between the two averages grows with the size of the swings.' },
+  { label: 'CFA Institute: the myth of volatility drag (part 1)', url: 'https://blogs.cfainstitute.org/investor/2015/03/23/the-myth-of-volatility-drag-part-1', for: 'A 10 per cent gain then a 10 per cent loss on 100 leaves 99, and an argument about the name "drag".' },
+  { label: 'CFA Institute: the myth of volatility drag (part 2)', url: 'https://blogs.cfainstitute.org/investor/2018/07/25/the-myth-of-volatility-drag-part-2', for: 'More on how the compounded return falls short of the plain average.' },
+  { label: 'George Mason University: all averages are not created equal', url: 'https://ollitest.gmu.edu/finforum/pdf/all averages are not created equal.pdf', for: 'Why the arithmetic and geometric means differ, and when they match.' },
+  { label: 'Financial Planning: get it right when it comes to calculating returns', url: 'https://www.financial-planning.com/news/the-only-way-to-get-it-right-when-it-comes-to-calculating-returns', for: 'Why the geometric mean is the right average for a return over several years.' },
+  { label: 'Wikipedia: volatility tax', url: 'https://www.wikipedia.org/wiki/Volatility_tax', for: 'The gap between the arithmetic and the geometric return, with the example of a 50 per cent fall.' },
+];
+
+const sourcesNote =
+  'Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The sums themselves are plain arithmetic and are worked out by the page: a fall of d per cent is undone by a rise of d divided by 100 minus d, times 100, which gives 25, 100 and 400 per cent for falls of 20, 50 and 80. The discount example (30 per cent off, then 30 per cent off again, leaves 49) is arithmetic and is not taken from a source. The sources are about investment returns, where the same sum shows up as the gap between the plain average and the compounded result, and one of them argues that the name "volatility drag" is misleading, though not that the sum is wrong. The page is about arithmetic, not about what to do with money, and nothing on it is financial advice. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Down 50, up 50" next="Make a guess" hint="">
+    <figure class="pt-hook">
+      <div class="pt-pic" set:html={hook} />
+      <figcaption>An amount of 100 falls by 50 per cent, and then rises by 50 per cent.</figcaption>
+    </figure>
+    <p class="lead">Your pay is cut by half. A year later it is raised by half. Are you back where you started?</p>
+    <p>It feels like it should be. 50 down and 50 up looks like a fair swap. The bars above say otherwise, and the reason is worth knowing, because it shows up in prices, pay and savings.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="pt-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How much is left?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Start with 100. It falls by 50 per cent. Then the new amount rises by 50 per cent.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="What do you have at the end?"
+      right="seventyfive"
+      noted="Saved. Now find the way back yourself."
+      choices={[
+        { id: 'hundred', text: '100. A fall and a rise of the same size cancel out.' },
+        { id: 'seventyfive', text: '75.' },
+        { id: 'fifty', text: '50. The rise does not help.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Find the way back"
+    wide
+    needs={['back20', 'back50', 'back80']}
+    todo={[
+      { goal: 'back20', text: 'Find the rise that undoes a fall of 20 per cent.' },
+      { goal: 'back50', text: 'Find the rise that undoes a fall of 50 per cent.' },
+      { goal: 'back80', text: 'Find the rise that undoes a fall of 80 per cent.' },
+    ]}
+    next="See why"
+    hint="Find the way back for all three falls to go on."
+  >
+    <p>Choose a fall. Then set the rise, by the slider or by typing a number, until the third bar reaches the dashed line. The rise starts at the same number as the fall, which is the tempting answer. Is it right?</p>
+
+    <div class="pt-sim" data-pt-sim>
+      <fieldset class="pt-drop needs-js">
+        <legend>The amount falls by</legend>
+        <label><input type="radio" name="pt-drop" value="20" /> 20 per cent</label>
+        <label><input type="radio" name="pt-drop" value="50" checked /> 50 per cent</label>
+        <label><input type="radio" name="pt-drop" value="80" /> 80 per cent</label>
+      </fieldset>
+      <div class="pt-stage needs-js" data-pt-stage></div>
+      <div class="pt-ctl needs-js">
+        <label for="pt-range">Then it rises by (per cent)</label>
+        <input id="pt-range" class="pt-range" type="range" min="0" max="500" step="1" value="50" data-pt-range />
+        <input class="pt-num" type="number" min="0" max="500" step="1" value="50" data-pt-num aria-label="Rise in per cent" />
+      </div>
+      <p class="pt-line needs-js" data-pt-line aria-live="polite"></p>
+      <p class="pt-found needs-js" data-pt-found></p>
+      <p class="visually-hidden" aria-live="polite" data-pt-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot try the slider, but here is what you would find. A fall of 20 per cent needs a rise of {table[0].back} per cent to get back. A fall of 50 per cent needs a rise of {table[1].back} per cent. A fall of 80 per cent needs a rise of {table[2].back} per cent. A rise of the same percentage as the fall gets you only part of the way: after 50 down and 50 up you have {sample}.</p>
+      </div>
+    </div>
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Each percentage is of a different amount" next="Use it" hint="">
+    <p class="lead">A percentage is always a share of what you have at that moment. 50 per cent of 100 is 50. But after the fall you have 50, and 50 per cent of 50 is only 25. So the rise gives back less than the fall took away.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['hundred'], label: 'If you picked 100', html: '<strong>You said 100.</strong> That is the usual first thought. The fall takes away 50, but the rise adds only 25, because it is 50 per cent of the smaller amount. You end with 75.' },
+        { when: ['seventyfive'], label: 'If you picked 75', html: '<strong>You said 75, and that is right.</strong> The fall takes away 50, and the rise adds 50 per cent of 50, which is 25.' },
+        { when: ['fifty'], label: 'If you picked 50', html: '<strong>You said 50.</strong> The rise does help: it adds 50 per cent of 50, which is 25, so you end with 75. It just does not bring you all the way back.' },
+      ]}
+    />
+
+    <h3 class="pt-h3">The way back</h3>
+    <p>To undo a fall you have to multiply by the number that reverses it. A fall of 50 per cent multiplies by one half, so the way back multiplies by two, which is a rise of 100 per cent. The bigger the fall, the steeper the climb: 20 per cent down needs 25 up, 50 down needs 100 up, 80 down needs 400 up.</p>
+
+    <h3 class="pt-h3">Where it shows up</h3>
+    <p>Investment writers use the same sum for returns. A plain average of yearly changes comes out higher than what the money really did, and the gap grows with the size of the swings. Some writers call this volatility drag, and others argue the name is misleading. Nobody disputes the sum. This page is about arithmetic, not advice.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">A small fall, a small gap</p>
+      <p>The effect is tiny for small changes. Down 10 per cent and up 10 per cent leaves 99, not 100. It is the large swings that hurt.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:sale', 'correct:avg', 'correct:price']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="sale"
+      kind="apply"
+      prompt="A coat is 30 per cent off. Then there is a further 30 per cent off the sale price. How much is taken off the original price in all?"
+      choices={[
+        { id: 'sixty', text: '60 per cent.', feedback: 'The second 30 per cent is taken from the sale price, not from the original, so it takes off less than 30 of the original.' },
+        { id: 'fiftyone', text: '51 per cent.', correct: true, feedback: 'After the first discount you pay 70. A further 30 per cent off 70 leaves 49. So 51 per cent is taken off in all.' },
+        { id: 'thirty', text: '30 per cent.', feedback: 'The second discount counts too. You pay 49 of the original 100.' },
+      ]}
+    />
+
+    <Question
+      id="avg"
+      kind="apply"
+      prompt="An amount of 100 rises 100 per cent in one year, and falls 50 per cent in the next. The average of the two changes is plus 25 per cent. What happened to the money?"
+      choices={[
+        { id: 'up', text: 'It grew by about 25 per cent over the two years.', feedback: 'It did not. 100 doubles to 200 and then halves to 100.' },
+        { id: 'same', text: 'It ended where it started: 100.', correct: true, feedback: 'Up 100 per cent gives 200. Down 50 per cent takes half of 200 away, which leaves 100. The plain average of +100 and −50 is +25, but the money did not grow at all.' },
+        { id: 'down', text: 'It ended lower than it started.', feedback: 'It ended at 100, exactly where it started. The two changes happen to cancel.' },
+      ]}
+    />
+
+    <Question
+      id="price"
+      kind="apply"
+      prompt="A shop raises a price by 25 per cent. By how much must it cut the new price to get back to the old one?"
+      choices={[
+        { id: 'twentyfive', text: '25 per cent.', feedback: 'A cut of 25 per cent from 125 leaves about 94, not 100.' },
+        { id: 'twenty', text: '20 per cent.', correct: true, feedback: 'A price of 100 rises to 125. To get back to 100, take off 25 out of 125, which is 20 per cent.' },
+        { id: 'thirty', text: '30 per cent.', feedback: 'A cut of 30 per cent from 125 leaves 87.5, below the old price.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A fall and a rise of the same percentage do not cancel, because each percentage is of a different amount. Down 50 per cent needs up 100 per cent to get back."
+    takeaway="When you see a percentage change, ask what it is a percentage of. The bigger the fall, the bigger the rise needed to undo it."
+    share={{
+      right: 'I guessed right about a 50 per cent fall and a 50 per cent rise. Then I found the way back for three different falls.',
+      wrong: 'I guessed wrong about a 50 per cent fall and a 50 per cent rise. Then I found the way back for three different falls.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
