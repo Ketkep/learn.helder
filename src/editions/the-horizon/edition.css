@@ -1,0 +1,77 @@
+/* "How far is the horizon?": the view, the sliders and the readouts. The pictures carry their own colours, the same
+   in light and dark mode. */
+
+.hz-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.hz-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.hz-pic,
+.hz-stage {
+  max-width: 30rem;
+}
+
+.hz-pic svg,
+.hz-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.hz-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.hz-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.hz-ctl {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 30rem;
+}
+
+.hz-ctl label {
+  margin-top: 0.4rem;
+  font-weight: 700;
+}
+
+.hz-range {
+  width: 100%;
+}
+
+.hz-out {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.hz-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.hz-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.hz-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}

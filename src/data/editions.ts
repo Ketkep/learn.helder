@@ -424,6 +424,24 @@ export const editions: Edition[] = [
       'Spot the same trap in discounts, prices and averages.',
     ],
   },
+  {
+    number: 22,
+    slug: 'the-horizon',
+    date: '2026-12-24',
+    status: 'ready',
+    title: 'How far is the horizon?',
+    question: 'How far away is the horizon from a beach, and why does a ship sink hull first?',
+    teaser:
+      'The horizon is nearer than it looks. Sail a ship over it, then climb to see farther.',
+    minutes: 6,
+    subject: 'Places',
+    accent: '#1B6B93',
+    goals: [
+      'Say roughly how far the horizon is from a beach and from higher up.',
+      'Explain why a ship sinks hull first.',
+      'Use the square root rule for eye height and for a tower or a mast.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

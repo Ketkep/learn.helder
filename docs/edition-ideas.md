@@ -167,3 +167,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### Down 50, up 50 (money) (used: edition No. 21, percent-trap)
 - Hook: a 50 per cent cut and a 50 per cent rise leave you at 75. Later: why a 50 per cent discount twice is 75 per cent off, or the rule of 72.
+
+### How far is the horizon? (places) (used: edition No. 22, the-horizon)
+- Hook: the horizon is 4.7 km away from a beach. Later: refraction and the shape of the setting sun, how far a lighthouse shows, or how tall a wave hides a ship.

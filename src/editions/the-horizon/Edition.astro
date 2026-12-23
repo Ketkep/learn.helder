@@ -1,0 +1,222 @@
+---
+// Learndle No. 22: "How far is the horizon?". The reader sets how high their eyes are and how far a ship has sailed,
+// and sees the hull go first behind the curve of the sea.
+// The arc: a hook (the sea ends sooner than you think), a guess of the distance from a beach, the experiment
+// (eye height and ship distance), the explanation (the sea curves away, and the square root rule), three new
+// situations, and the end. The sums are in model.ts, the pictures in draw.ts, the sliders in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { SHIP_M, horizonKm, seeUntilKm } from './model';
+import { geometrySvg, viewSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = viewSvg(16, 1.7, 'A view over the sea. A ship has sailed far away, and only the upper part of it shows above the sea line.', 'hook');
+const f1 = (n: number) => n.toFixed(1);
+const beach = f1(horizonKm(1.7));
+const high = f1(horizonKm(30));
+const gone = f1(seeUntilKm(1.7, SHIP_M));
+
+const sources = [
+  { label: 'NASA: distance to the horizon', url: 'https://pwg.gsfc.nasa.gov/stargaze/Shorizon.htm', for: 'The formula for the distance to the horizon from a height above a sphere.' },
+  { label: 'University of Washington: the horizon', url: 'https://sites.math.washington.edu/%7Econroy/m120-general/horizon.pdf', for: 'The derivation by Pythagoras and the coefficient 3.57 for kilometres and metres.' },
+  { label: 'San Diego State University: horizon and atmospheric refraction', url: 'https://aty.sdsu.edu/explain/atmos_refr/horizon.html', for: 'That refraction adds a little to the distance and that the formulas are accurate to a few per cent.' },
+  { label: 'CK-12 / LibreTexts: distance to the horizon', url: 'https://k12.libretexts.org/Bookshelves/Science_and_Technology/Physics_-_From_Stargazers_to_Starships_(CK-12)/17%3A_Distance_to_the_Horizon/17.01%3A_Distance_to_the_Horizon', for: 'A classroom treatment with worked examples.' },
+  { label: 'Scientific American: how far away is the horizon?', url: 'https://www.scientificamerican.com/article/how-far-away-is-the-horizon/', for: 'A plain account with the main numbers.' },
+  { label: 'Science ABC: how far away is the horizon from a beach', url: 'https://www.scienceabc.com/pure-sciences/how-far-away-are-you-from-the-horizon-when-you-are-looking-at-it-from-a-beach.html', for: 'Horizon distance for typical eye heights, with and without refraction (about 4.4 km against 4.7 km at 1.5 m).' },
+  { label: 'Good Old Boat: distance to the horizon', url: 'https://goodoldboat.com/distance-to-the-horizon/', for: 'The sailor’s use of the rule and the horizon at the masthead.' },
+  { label: 'Wikipedia: empirical evidence for the spherical shape of Earth', url: 'https://en.wikipedia.org/wiki/Empirical_evidence_for_the_spherical_shape_of_Earth', for: 'Aristotle and ships that sink hull first below the horizon.' },
+  { label: 'NASA: Columbus and a round Earth', url: 'https://pwg.gsfc.nasa.gov/stargaze/Scolumb.htm', for: 'The ship over the horizon as evidence known since antiquity.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The distance to the horizon is the square root of 2 times the radius times the height, which is about 3.57 times the square root of the height in metres, in kilometres, for the Earth's radius of 6,371 km. It is ${beach} km at 1.7 m, ${high} km at 30 m, and a 30 m ship is last seen ${gone} km away from a beach. The page leaves out atmospheric refraction, which bends light a little round the curve and makes the true horizon a few per cent farther (about 5.0 km instead of 4.7 at 1.7 m), and the exact amount changes with the weather. The ship is a made up shape, 30 m high, and is drawn larger than it would look so that you can see which part is hidden. The drawing of the curve is greatly exaggerated. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Where does the sea end?" next="Make a guess" hint="">
+    <figure class="hz-hook">
+      <div class="hz-pic" set:html={hook} />
+      <figcaption>A ship far out at sea. The part of it below the line is not hidden by fog or distance. It is hidden by the sea itself.</figcaption>
+    </figure>
+    <p class="lead">Stand on a beach and look out to sea. The horizon looks far away, as far as anything could be. It is not. It is only a few kilometres off.</p>
+    <p>And a ship that sails past it does not shrink to a dot. It sinks, from the bottom up. The page lets you see why, and lets you climb a few floors to push the horizon back.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="hz-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How far is the horizon?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>You stand on a flat, sandy beach on a clear day. Your eyes are about 1.7 metres above the sea.</p>
+    <Guess
+      id="guess"
+      prompt="How far away is the horizon?"
+      min={1}
+      max={60}
+      step={1}
+      start={20}
+      unit="km"
+      rightMin={4}
+      rightMax={6}
+      noted="Saved. Now move the ship yourself."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Sail the ship away"
+    wide
+    needs={['part', 'gone', 'again', 'correct:obs']}
+    todo={[
+      { goal: 'part', text: 'From the beach, move the ship out until its hull is hidden but its top still shows.' },
+      { goal: 'gone', text: 'Move it out until it is hidden completely.' },
+      { goal: 'again', text: 'With the ship 15 km or more away, climb to 30 m or higher until it shows in full again.' },
+    ]}
+    next="See why"
+    hint="Do all three, then answer the question, to go on."
+  >
+    <p>You are looking at a ship, {SHIP_M} metres tall from its waterline to its mast. Move the ship away, and change how high your eyes are. The picture shows what you would see. It starts at 1.7 m, a person on a beach.</p>
+
+    <div class="hz-sim" data-hz-sim>
+      <div class="hz-stage needs-js" data-hz-stage></div>
+      <div class="hz-ctl needs-js">
+        <label for="hz-dist">How far the ship has sailed</label>
+        <input id="hz-dist" class="hz-range" type="range" min="0" max="60" step="0.5" value="3" data-hz-dist />
+        <output class="hz-out" data-hz-distout for="hz-dist"></output>
+        <label for="hz-eye">How high your eyes are</label>
+        <input id="hz-eye" class="hz-range" type="range" min="0.5" max="100" step="0.1" value="1.7" data-hz-eye />
+        <output class="hz-out" data-hz-eyeout for="hz-eye"></output>
+        <div class="hz-quick">
+          <button type="button" class="ed-btn" data-hz-set="1.7">On the beach (1.7 m)</button>
+          <button type="button" class="ed-btn" data-hz-set="10">3 floors up (10 m)</button>
+          <button type="button" class="ed-btn" data-hz-set="30">10 floors up (30 m)</button>
+        </div>
+      </div>
+      <p class="hz-line needs-js" data-hz-line aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-hz-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot move the ship, but here is what you would find. From a beach, with your eyes 1.7 m up, the horizon is about {beach} km away. A ship {SHIP_M} m tall is lost from sight at about {gone} km, and as it goes, its hull goes first, then the cabin, and last of all the top of the mast. From 30 m up, the horizon is about {high} km away.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="A ship sails away from the beach, and you watch it go. Which part of it disappears first?"
+      choices={[
+        { id: 'top', text: 'The top of the mast, because it is the thinnest part.', feedback: 'The opposite happens. The top stays in sight longest, because it is the highest.' },
+        { id: 'hull', text: 'The hull, the part nearest the water.', correct: true, feedback: 'The curve of the sea rises between you and the ship and hides the lowest part first. The mast is the last thing to go. Aristotle used this to argue that the Earth is round.' },
+        { id: 'all', text: 'All of it at once, as it gets too small to see.', feedback: 'It does not shrink out of sight. It sinks behind the curve, bottom first, while the rest is still in view.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="The sea curves away below your line of sight" next="Use it" hint="">
+    <p class="lead">Your line of sight is straight. The sea is not: it curves away. The horizon is the place where your straight line just touches the sea. Beyond it, the sea drops below your line, and so does the lower part of anything that floats there.</p>
+
+    <figure class="hz-hook">
+      <div class="hz-pic" set:html={geometrySvg()} />
+      <figcaption>The straight line of sight touches the sea at the horizon. The curve here is much stronger than the real one.</figcaption>
+    </figure>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 1, to: 3, label: 'If you guessed under 4 km', html: '<strong>You guessed {guess} km.</strong> That is a little short. From 1.7 m up, the horizon is about 4.7 km away.' },
+        { from: 4, to: 6, label: 'If you guessed 4 to 6 km', html: '<strong>You guessed {guess} km.</strong> That is right. From 1.7 m up, the horizon is about 4.7 km away, or a little more with the bending of light.' },
+        { from: 7, to: 60, label: 'If you guessed over 6 km', html: '<strong>You guessed {guess} km.</strong> The horizon is nearer than it looks. From 1.7 m up, it is only about 4.7 km away. A ship is lost to sight much farther away because its top is high.' },
+      ]}
+    />
+
+    <h3 class="hz-h3">The rule</h3>
+    <p>The distance to the horizon in kilometres is about 3.57 times the square root of your eye height in metres. At 1.7 m that is about {beach} km. At 30 m it is about {high} km. Climbing a lot does not add much, because of the square root: four times as high gives only twice the distance.</p>
+
+    <h3 class="hz-h3">How far you can see a ship</h3>
+    <p>A ship has a horizon of its own, from its top. You can see the top of the mast until the distance is your horizon plus the mast's horizon. For a 30 m ship seen from a beach, that is about {gone} km.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">What the page leaves out</p>
+      <p>The air bends light a little, so the true horizon is a few per cent farther than the rule says, by an amount that changes with the weather. Waves and haze also get in the way.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:mast', 'correct:binoculars', 'correct:tower']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="mast"
+      kind="apply"
+      prompt="A sailor climbs from a deck 5 metres above the water to a lookout 20 metres up, four times as high. How does the distance to the horizon change?"
+      choices={[
+        { id: 'four', text: 'It becomes four times as far.', feedback: 'It does not grow as fast as height. The distance grows with the square root of the height.' },
+        { id: 'two', text: 'It becomes about twice as far.', correct: true, feedback: 'The square root of 4 is 2. The horizon goes from about 8 km to about 16 km.' },
+        { id: 'little', text: 'It hardly changes.', feedback: 'It changes a lot: from about 8 km to about 16 km.' },
+      ]}
+    />
+
+    <Question
+      id="binoculars"
+      kind="apply"
+      prompt="You raise binoculars on the beach and look at the ship that has sunk behind the horizon. What happens?"
+      choices={[
+        { id: 'back', text: 'The hidden hull comes back into view.', feedback: 'Binoculars magnify what you can see. They do not let you see round a curve.' },
+        { id: 'bigger', text: 'The visible top is magnified, but the hull stays hidden.', correct: true, feedback: 'The curve of the sea is still in the way, so the hidden part stays hidden. Binoculars only make the visible part bigger.' },
+        { id: 'horizon', text: 'The horizon moves farther away.', feedback: 'The horizon depends on how high your eyes are, not on what you look through.' },
+      ]}
+    />
+
+    <Question
+      id="tower"
+      kind="apply"
+      prompt="A tower on the coast is 100 metres high. From a small boat with your eyes 2 metres above the water, roughly how far away can you still see the top of it?"
+      choices={[
+        { id: 'five', text: 'About 5 km.', feedback: 'That is only how far your own horizon is. The tower has a horizon of its own, which adds to it.' },
+        { id: 'forty', text: 'About 40 km.', correct: true, feedback: 'Your horizon is about 5 km and the tower top\'s is about 36 km. Added together that is about 40 km.' },
+        { id: 'four-hundred', text: 'About 400 km.', feedback: 'That is far too much. The square root keeps the distances small.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="The horizon is much nearer than it looks: about 4.7 km from a beach. A ship that sails past it sinks from the bottom up, because the sea curves away, and a higher eye sees farther."
+    takeaway="The distance to the horizon grows with the square root of your height. To see twice as far, you must go up four times as high."
+    share={{
+      right: 'I guessed how far the horizon is from a beach and was close. Then I sailed a ship over it.',
+      wrong: 'I guessed the horizon is {guess} km away from a beach. Then I sailed a ship over it.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
