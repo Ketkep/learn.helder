@@ -1,0 +1,90 @@
+/* "Closer than you think": the line of years, the slider and the readouts. The picture carries its own colours,
+   the same in light and dark mode. */
+
+.tg-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.tg-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.tg-pic,
+.tg-stage {
+  max-width: 32rem;
+}
+
+.tg-pic svg,
+.tg-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.tg-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tg-sim,
+.tg-game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.tg-round {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.tg-prompt {
+  margin: 0;
+}
+
+.tg-ctl {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 32rem;
+}
+
+.tg-ctl label {
+  font-weight: 700;
+}
+
+.tg-range {
+  width: 100%;
+}
+
+.tg-out {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.tg-gaps,
+.tg-reveal {
+  margin: 0;
+  font-weight: 700;
+}
+
+.tg-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tg-buttons [hidden] {
+  display: none;
+}
+
+.tg-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

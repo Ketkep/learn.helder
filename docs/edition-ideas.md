@@ -170,3 +170,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### How far is the horizon? (places) (used: edition No. 22, the-horizon)
 - Hook: the horizon is 4.7 km away from a beach. Later: refraction and the shape of the setting sun, how far a lighthouse shows, or how tall a wave hides a ship.
+
+### Closer than you think (history) (used: edition No. 23, time-gaps)
+- Hook: Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid. Later: more pairs (Oxford and the Aztecs is in, try the telephone and the Eiffel Tower, or the last dodo), or a drag the events version with more events.

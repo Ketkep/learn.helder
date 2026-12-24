@@ -442,6 +442,24 @@ export const editions: Edition[] = [
       'Use the square root rule for eye height and for a tower or a mast.',
     ],
   },
+  {
+    number: 23,
+    slug: 'time-gaps',
+    date: '2026-12-25',
+    status: 'ready',
+    title: 'Closer than you think',
+    question: 'Did Cleopatra live closer in time to the Moon landing or to the building of the Great Pyramid?',
+    teaser:
+      'The past is not spaced the way it feels. Place three events on a line of years and see how far off your sense of time is.',
+    minutes: 7,
+    subject: 'History',
+    accent: '#0E6E6E',
+    goals: [
+      'Say why events that feel close in history can be far apart.',
+      'Put two dates on one line and work out the gaps.',
+      'Spot where stories make times feel closer or further than they are.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

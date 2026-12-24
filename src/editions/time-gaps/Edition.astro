@@ -1,0 +1,204 @@
+---
+// Learndle No. 23: "Closer than you think". The reader places three events on a line of years (Cleopatra, the last
+// mammoths, the founding of the Aztec capital) and sees that history is spaced very differently from how it feels.
+// The arc: a hook (Cleopatra is nearer to the Moon landing than to the pyramid), a guess, the experiment (three
+// placements), the explanation (we squeeze old times together), three new situations, and the end. The dates are in
+// model.ts, the line in draw.ts, the placing in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { ROUNDS } from './model';
+import { lineSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const r1 = ROUNDS[0];
+const hook = lineSvg({ ...r1 }, -30, true, 'A line of years from 2600 BC to 2000. The Great Pyramid is near the left end and the Moon landing near the right end. Cleopatra’s death in 30 BC sits much nearer the right end.');
+
+const sources = [
+  { label: 'WorldAtlas: did Cleopatra really live closer to the Moon landing than to the pyramids?', url: 'https://www.worldatlas.com/articles/so-cleopatra-lived-closer-in-time-to-the-first-lunar-landing-than-the-great-pyramids.html', for: 'The dates and the gaps: about 2,500 years from the pyramid and about 2,000 years to the Moon landing.' },
+  { label: 'IFLScience: Cleopatra lived closer in time to a Moon launch than to the building of the pyramids', url: 'https://www.iflscience.com/cleopatra-lived-closer-in-time-to-the-artemis-ii-launch-than-to-the-construction-of-the-pyramids-83380', for: 'The same comparison in another outlet.' },
+  { label: 'Lenz: Cleopatra, the Moon landing and the Great Pyramid, timeline', url: 'https://lenz.io/c/cleopatra-moon-landing-great-pyramid-timeline-3a1e5240', for: 'That the pyramid date ranges from about 2500 to 2570 BC and the conclusion holds across the range.' },
+  { label: 'National Geographic: woolly mammoth extinction and genetics', url: 'https://www.nationalgeographic.com/science/article/woolly-mammoth-last-extinction-genetics', for: 'The last woolly mammoths on Wrangel Island died out about 4,000 years ago.' },
+  { label: 'Smithsonian Magazine: the last woolly mammoths died isolated and alone', url: 'https://www.smithsonianmag.com/smart-news/last-wooly-mammoths-died-isolated-and-alone-180955208/', for: 'The last population, on an Arctic island, and the date of its end.' },
+  { label: 'PBS NOVA: woolly mammoths probably died off by themselves', url: 'https://www.pbs.org/wgbh/nova/article/woolly-mammoths-probably-died-off-by-themselves-alone-on-an-isolated-arctic-island', for: 'A second account of the island population.' },
+  { label: 'Gizmodo: the last mammoths died out just 3,600 years ago', url: 'https://gizmodo.com/5896262/the-last-mammoths-died-out-just-3600-years-agobut-they-should-have-survived', for: 'A later estimate (about 1650 BC), which shows the date is a range.' },
+  { label: 'University of Oxford: history', url: 'https://www.ox.ac.uk/about/the-university/history', for: 'No clear date of foundation, but teaching existed at Oxford in some form in 1096.' },
+  { label: 'National Geographic Education: Tenochtitlan', url: 'https://education.nationalgeographic.org/resource/tenochtitlan', for: 'The Aztec capital, founded about 1325.' },
+  { label: 'Live Science: Tenochtitlan, history of the Aztec capital', url: 'https://www.livescience.com/34660-tenochtitlan.html', for: 'The founding of the city in the early 1300s.' },
+];
+
+const sourcesNote =
+  'Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. Every date is approximate and the page says so. The Great Pyramid is dated to about 2560 BC, and sources range from about 2500 to 2570 BC (the conclusion about Cleopatra holds across that range). Cleopatra died in 30 BC. The last woolly mammoths lived on Wrangel Island until about 4,000 years ago, and one source gives about 3,600 years ago, so the page uses about 2000 BC and says some estimates are later. Oxford is given as 1096, the first evidence of teaching and not a founding day. Tenochtitlan is given as 1325, a conventional date, and the exact year is debated. The page works out every gap from these figures. Several of the pages are popular articles rather than papers. Nothing is sent from your browser.';
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Who lived closer to whom?" next="Make a guess" hint="">
+    <figure class="tg-hook">
+      <div class="tg-pic" set:html={hook} />
+      <figcaption>A line of years. The Great Pyramid sits near the left, the Moon landing near the right.</figcaption>
+    </figure>
+    <p class="lead">Cleopatra and the Great Pyramid. Cleopatra and the Moon landing. Which pair is closer together in time?</p>
+    <p>It is easy to say the pyramid. It feels right: Cleopatra and the pyramids are both ancient Egypt. The line above says otherwise, and it is only the first of three ways in which the past is not spaced the way it feels.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="tg-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="Pyramid or Moon landing?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>The Great Pyramid of Giza was built about 4,500 years ago, around 2560 BC. The first Moon landing was in 1969. Cleopatra, the last queen of Egypt before the Romans took over, died in 30 BC.</p>
+    <Question
+      id="guess"
+      kind="predict"
+      prompt="Cleopatra lived closer in time to…"
+      right="moon"
+      noted="Saved. Now place three events on the line yourself."
+      choices={[
+        { id: 'pyramid', text: 'the building of the Great Pyramid.' },
+        { id: 'moon', text: 'the first Moon landing.' },
+        { id: 'equal', text: 'both equally: she is exactly in the middle.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Put it on the line"
+    wide
+    needs={['r1', 'r2', 'r3']}
+    todo={[
+      { goal: 'r1', text: 'Place Cleopatra and lock it in.' },
+      { goal: 'r2', text: 'Place the last mammoths and lock it in.' },
+      { goal: 'r3', text: 'Place the founding of Tenochtitlan and lock it in.' },
+    ]}
+    next="See why"
+    hint="Do all three rounds to go on."
+  >
+    <p>In each round, two events are fixed on a line of years. Slide the yellow marker to where you think the third event belongs. The orange bar is the gap to the first event and the violet bar is the gap to the second, so you can see which is shorter. The page tells you the years. Then lock it in, and the true place shows in green.</p>
+
+    <div class="tg-sim" data-tg-sim>
+      <div class="needs-js tg-game">
+        <h3 class="tg-round" data-tg-title aria-live="polite"></h3>
+        <p class="tg-prompt" data-tg-prompt></p>
+        <div class="tg-stage" data-tg-stage></div>
+        <div class="tg-ctl">
+          <label for="tg-range">Where do you think it sits?</label>
+          <input id="tg-range" class="tg-range" type="range" min="-2600" max="2000" step="10" value="-1000" data-tg-range />
+          <output class="tg-out" data-tg-out for="tg-range"></output>
+        </div>
+        <p class="tg-gaps" data-tg-gaps aria-live="polite"></p>
+        <div class="tg-buttons">
+          <button type="button" class="ed-btn ed-btn-big" data-tg-lock>Lock it in</button>
+          <button type="button" class="ed-btn ed-btn-big" data-tg-next hidden>Next round</button>
+        </div>
+        <p class="tg-reveal" data-tg-reveal aria-live="polite"></p>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-tg-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot place the events, but here are the three answers. {ROUNDS[0].reveal} {ROUNDS[1].reveal} {ROUNDS[2].reveal}</p>
+      </div>
+    </div>
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="We squeeze the distant past together" next="Use it" hint="">
+    <p class="lead">Time does not feel like a ruler. The further back we go, the more everything blurs into "long ago". Events that were thousands of years apart start to feel like neighbours, and events that were close together on a line can feel far apart because they belong to different stories.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { when: ['pyramid'], label: 'If you picked the pyramid', html: '<strong>You said the pyramid.</strong> It is the usual answer. But from the pyramid to Cleopatra is about 2,500 years, and from Cleopatra to the Moon landing is about 2,000.' },
+        { when: ['moon'], label: 'If you picked the Moon landing', html: '<strong>You said the Moon landing, and that is right.</strong> The pyramid was already about 2,500 years old when Cleopatra died. The Moon landing came about 2,000 years after her.' },
+        { when: ['equal'], label: 'If you picked both equally', html: '<strong>You said both are equal.</strong> It is close, but not exactly: about 2,500 years separate her from the pyramid and about 2,000 from the Moon landing.' },
+      ]}
+    />
+
+    <h3 class="tg-h3">Put it on one line</h3>
+    <p>The cure is to put both events on one line and measure. The pyramid was built about 4,500 years ago. Cleopatra died about 2,050 years ago. The Moon landing was about 57 years ago. Cleopatra sits at about the halfway mark of the pyramid's age, a little nearer to us.</p>
+
+    <h3 class="tg-h3">Dates are not exact</h3>
+    <p>The pyramid date is about 2560 BC, and sources put it between about 2500 and 2570 BC. The last mammoths are dated to about 2000 BC, and some studies say a few centuries later. Oxford's 1096 is the first evidence of teaching, not a birthday. None of this changes the conclusions, because the gaps are large.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Why it feels wrong</p>
+      <p>Cleopatra belongs to the story of Rome and Julius Caesar, and the pyramid to the story of the pharaohs. Different stories feel far apart even when the years are close.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:age', 'correct:method', 'correct:ratio']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="age"
+      kind="apply"
+      prompt="The Great Pyramid was already about 2,500 years old when Cleopatra died, and she died about 2,050 years ago. About how old is the pyramid now?"
+      choices={[
+        { id: 'three', text: 'About 3,000 years.', feedback: 'Add the two gaps: 2,500 and 2,050 give about 4,550.' },
+        { id: 'forty-six', text: 'About 4,600 years.', correct: true, feedback: '2,500 plus 2,050 is about 4,550, close to the 4,500 to 4,600 years usually given.' },
+        { id: 'six', text: 'About 6,000 years.', feedback: 'That is too much. The two gaps add up to about 4,550.' },
+      ]}
+    />
+
+    <Question
+      id="method"
+      kind="apply"
+      prompt="Someone says two historical events 'must have been about the same time'. What is the quickest way to check?"
+      choices={[
+        { id: 'feel', text: 'Ask which one feels older.', feedback: 'That is exactly the feeling that is unreliable here.' },
+        { id: 'line', text: 'Write both dates on one line and work out the gaps.', correct: true, feedback: 'A line turns a feeling into a number. Both dates and the gaps are then plain to see.' },
+        { id: 'story', text: 'Check whether they are in the same story or book.', feedback: 'Being in the same story is how Cleopatra and the pyramids got stuck together in our minds.' },
+      ]}
+    />
+
+    <Question
+      id="ratio"
+      kind="apply"
+      prompt="Cleopatra died about 2,000 years before the Moon landing. The Moon landing was about 57 years ago. How many times longer is the first gap than the second?"
+      choices={[
+        { id: 'four', text: 'About 4 times.', feedback: 'That is much too small. 2,000 divided by 57 is about 35.' },
+        { id: 'thirty-five', text: 'About 35 times.', correct: true, feedback: '2,000 divided by 57 is about 35. The Moon landing feels like a long time ago, and the gap to Cleopatra is 35 times longer.' },
+        { id: 'hundred', text: 'About 100 times.', feedback: '2,000 divided by 57 is about 35, not 100.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="The past is not spaced the way it feels. Cleopatra lived about 2,500 years after the Great Pyramid and about 2,000 before the Moon landing. Woolly mammoths were still alive after the Great Pyramid was built."
+    takeaway="When two times feel close or far, put them on one line and measure the gaps."
+    share={{
+      right: 'I guessed right about Cleopatra, the pyramids and the Moon landing. Then I put three more events on the line.',
+      wrong: 'I guessed wrong about Cleopatra, the pyramids and the Moon landing. Then I put three more events on the line.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
