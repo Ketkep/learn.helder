@@ -1,0 +1,225 @@
+---
+// Learndle No. 24: "Which word is round?". The reader names six shapes with made up words and then types words of their
+// own, and sees that sounds and shapes go together more than chance, in the bouba/kiki effect.
+// The arc: a hook (bouba and kiki), a guess about how many people agree, the experiment (name six shapes, then
+// make shapes from words), the explanation (a tendency, not a rule, and not from spelling), three new situations,
+// and the end. The words and the rule are in model.ts, the shapes in draw.ts, the choosing in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { ROUND_LETTERS, SPIKY_LETTERS } from './model';
+import { shapeSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const blob = shapeSvg(0, 11, 'A soft, round blob.');
+const star = shapeSvg(1, 7, 'A sharp, spiky star.');
+
+const sources = [
+  { label: 'Wikipedia: bouba/kiki effect', url: 'https://en.wikipedia.org/wiki/Bouba/kiki_effect', for: 'Köhler’s shapes and words, the 2001 study by Ramachandran and Hubbard (about 95 per cent chose the curvy shape for "bouba"), and toddlers.' },
+  { label: 'Wikipedia: takete (the effect, with Köhler’s words)', url: 'https://en.wikipedia.com/wiki/Takete', for: 'The history of the takete and maluma version.' },
+  { label: 'PubMed Central: sound symbolism and the bouba/kiki effect (1)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5574486', for: 'Further reading on how sounds and shapes are matched.' },
+  { label: 'PubMed Central: sound symbolism and the bouba/kiki effect (2)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7615921', for: 'Further reading on the effect in different groups.' },
+  { label: 'PubMed Central: sound symbolism and the bouba/kiki effect (3)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3859567', for: 'Further reading, including work with remote groups.' },
+  { label: 'PubMed Central: sound symbolism and the bouba/kiki effect (4)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8591387', for: 'Further reading on explanations of the effect.' },
+  { label: 'Psychonomic Bulletin and Review: sound symbolism', url: 'https://link.springer.com/10.3758/s13423-017-1361-1', for: 'A review of sound symbolism.' },
+  { label: 'Attention, Perception and Psychophysics (2022): a study of the effect', url: 'https://link.springer.com/10.3758/s13414-022-02619-8', for: 'A 2022 test of explanations of the effect.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, and the details of the papers (for example the 95 per cent figure, and which language groups were tested) are taken from search results and a Wikipedia summary, not from the papers. The 95 per cent figure is quoted as that of one early study. The page says the effect has been found in many groups, with a few exceptions, and that explanations are still argued over (mouth shape, a general link between sound and shape, and others). The words in the rounds are made up for this page, and the rule that scores how spiky a word sounds (round letters: ${ROUND_LETTERS.split('').join(' ')}; spiky letters: ${SPIKY_LETTERS.split('').join(' ')}) is a toy, not a result from any study. The page does not collect or compare your answers with other people's. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Which one is “bouba”?" next="Make a guess" hint="">
+    <div class="ss-two">
+      <figure class="ss-fig">
+        <div class="ss-pic" set:html={blob} />
+        <figcaption>Shape A</figcaption>
+      </figure>
+      <figure class="ss-fig">
+        <div class="ss-pic" set:html={star} />
+        <figcaption>Shape B</figcaption>
+      </figure>
+    </div>
+    <p class="lead">One of these shapes is called “bouba”. The other is called “kiki”. Which is which?</p>
+    <p>You have never heard these words before. Make your choice, and then find out how many other people made the same one.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="ss-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many agree?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>In a well known study, people were shown a round shape and a spiky one and told they were called “bouba” and “kiki”. They were asked which was which.</p>
+    <Guess
+      id="guess"
+      prompt="Out of 100 people, how many say the round shape is “bouba” and the spiky one is “kiki”?"
+      min={0}
+      max={100}
+      step={1}
+      start={50}
+      unit="of 100"
+      rightMin={85}
+      rightMax={100}
+      noted="Saved. Now try it with six shapes."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Name six shapes, then make some"
+    wide
+    needs={['named', 'made', 'correct:obs']}
+    todo={[
+      { goal: 'named', text: 'Name all six shapes.' },
+      { goal: 'made', text: 'Make shapes for three words of your own, pressing the button each time.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>First, you see a shape and two made up words. Pick the one that fits. The page tells you whether your choice follows the usual pattern (round sounds for round shapes, sharp sounds for spiky ones), and keeps a count. Nobody else sees your answers.</p>
+
+    <div class="ss-sim" data-ss-sim>
+      <div class="ss-game needs-js">
+        <h3 class="ss-h3" data-ss-title aria-live="polite"></h3>
+        <div class="ss-stage" data-ss-stage></div>
+        <div class="ss-choices">
+          <button type="button" class="ed-btn ed-btn-big" data-ss-a></button>
+          <button type="button" class="ed-btn ed-btn-big" data-ss-b></button>
+        </div>
+        <p class="ss-result" data-ss-result aria-live="polite"></p>
+        <button type="button" class="ed-btn" data-ss-next hidden>Next shape</button>
+        <p class="ss-tally" data-ss-tally aria-live="polite"></p>
+      </div>
+
+      <div class="ss-make needs-js">
+        <h3 class="ss-h3">Now make your own</h3>
+        <p>Type a made up word. The page draws the shape it thinks of when it hears it. The rule is a toy: it counts letters that go with round shapes (b, m, l, n, o, u, w) and spiky shapes (k, p, t, z, x, i, e).</p>
+        <form class="ss-form" data-ss-form>
+          <label for="ss-word">A made up word</label>
+          <input id="ss-word" class="ss-word" type="text" maxlength="14" autocomplete="off" value="bumolu" data-ss-word />
+          <button type="submit" class="ed-btn">Show the shape</button>
+        </form>
+        <div class="ss-stage" data-ss-maker></div>
+        <p class="ss-result" data-ss-makerline aria-live="polite"></p>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-ss-say></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot try the words, but here is what you would find. The usual pattern is to give the round shape a name like “bouba”, “lumo” or “mabu”, and the spiky shape a name like “kiki”, “kitek” or “tiki”.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Which kinds of sounds went with the spiky shape?"
+      choices={[
+        { id: 'soft', text: 'Soft, round sounds like “oo” and “m”.', feedback: 'Those went with the round shape. “Bouba”, “lumo” and “mabu” are made of them.' },
+        { id: 'sharp', text: 'Sharp sounds like “k”, “t” and “ee”.', correct: true, feedback: '“Kiki”, “tiki” and “kitek” are full of them. People tend to link sharp, quick sounds with spiky shapes.' },
+        { id: 'none', text: 'No sounds. Any word fits any shape equally.', feedback: 'That is what most people expect, and it is not what happens: the choices lean the same way.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Sounds and shapes seem to go together" next="Use it" hint="">
+    <p class="lead">Many people link sounds and shapes in the same way, without being told. Sharp sounds go with sharp shapes, and soft sounds go with soft shapes. It is called the bouba/kiki effect, or sound symbolism.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 84, label: 'If you guessed under 85', html: '<strong>You guessed {guess} of 100.</strong> More people agree than that. In the best known study, about 95 in 100 gave the round shape the name “bouba”.' },
+        { from: 85, to: 100, label: 'If you guessed 85 or more', html: '<strong>You guessed {guess} of 100.</strong> That is close to what one early study found: about 95 in 100 gave the round shape the name “bouba”. Other studies find the effect in many groups, though the share varies and not everywhere.' },
+      ]}
+    />
+
+    <h3 class="ss-h3">Where it comes from</h3>
+    <p>Nobody is sure. One idea is about the mouth: you round your lips to say “oo” and “b”, and you pull them back and snap for “k” and “ee”, so the sound feels like the shape. Another is that the brain links sharp or soft things across the senses. The explanations are still argued over.</p>
+
+    <h3 class="ss-h3">Not from spelling</h3>
+    <p>You might think “bouba” just looks round on the page. But toddlers of about two and a half, who cannot read, have been found to match words with rounded “o” sounds to rounded shapes. So it is not only letters.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">A tendency, not a rule</p>
+      <p>Most words are not like this. The word for “round” in your language may sound sharp. The effect is a lean in many people's choices, not a law of languages, and it has been found in many groups with a few exceptions.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:brand', 'correct:law', 'correct:toddlers']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="brand"
+      kind="apply"
+      prompt="A company wants a name for a soft, fluffy pillow. Which of these two made up names fits best?"
+      choices={[
+        { id: 'mabu', text: 'Mabulo', correct: true, feedback: 'Round letters and soft sounds, like “bouba”. It goes with a soft, round object.' },
+        { id: 'kitzik', text: 'Kitzik', feedback: 'That is full of sharp sounds, like “kiki”. It fits a sharp object better than a soft pillow.' },
+      ]}
+    />
+
+    <Question
+      id="law"
+      kind="apply"
+      prompt="Does the effect mean that in every language, the word for “round” sounds soft and the word for “sharp” sounds sharp?"
+      choices={[
+        { id: 'yes', text: 'Yes. It is a rule of languages.', feedback: 'It is not. Most words are arbitrary: nothing about the sounds of “dog” says anything about a dog.' },
+        { id: 'tendency', text: 'No. It is a lean in people’s choices, and most words are not like that.', correct: true, feedback: 'The effect shows that sound and shape can link up, but not that languages are built on it.' },
+        { id: 'never', text: 'No. It does not happen at all.', feedback: 'It does happen: it has been found in many groups. It is just not a rule of words.' },
+      ]}
+    />
+
+    <Question
+      id="toddlers"
+      kind="apply"
+      prompt="Why does it matter that toddlers of about two and a half also match words and shapes this way?"
+      choices={[
+        { id: 'letters', text: 'It suggests the effect is not just about what letters look like, since toddlers cannot read.', correct: true, feedback: 'The letter b looks round and k looks sharp, which might explain it for adults. Toddlers cannot read, so something else must be going on.' },
+        { id: 'age', text: 'It proves that babies are born knowing English.', feedback: 'It does not. The effect has been found in speakers of many languages, and it is not about English.' },
+        { id: 'nothing', text: 'It does not matter.', feedback: 'It matters because it rules out one explanation: the shape of the letters.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="Sounds and shapes go together more often than chance: sharp sounds with spiky shapes, soft sounds with round ones. It is a tendency found in many groups, from toddlers to adults, and not a rule of languages."
+    takeaway="When you name something, the sound of the name can already say something about it. It is a lean, not a law."
+    share={{
+      right: 'I guessed how many people give the round shape the name bouba, and was close. Then I named six shapes myself.',
+      wrong: 'I guessed {guess} in 100 people give the round shape the name bouba. Then I named six shapes myself.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

@@ -460,6 +460,24 @@ export const editions: Edition[] = [
       'Spot where stories make times feel closer or further than they are.',
     ],
   },
+  {
+    number: 24,
+    slug: 'sound-shapes',
+    date: '2026-12-26',
+    status: 'ready',
+    title: 'Which word is round?',
+    question: 'One shape is called bouba and the other kiki. Which is which?',
+    teaser:
+      'Most people agree on this puzzle without being told. Name six shapes and make some of your own to find out why.',
+    minutes: 6,
+    subject: 'Language',
+    accent: '#D9A441',
+    goals: [
+      'Say what the bouba/kiki effect is.',
+      'Explain why it is not just about how letters look.',
+      'Tell a tendency in people’s choices from a rule of language.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

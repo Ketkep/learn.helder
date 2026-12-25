@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 24: a round blob and a spiky star, each with a made up word. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#d9a441"/>
+  <path d="M120 100 C 168 96 186 138 170 176 C 156 214 108 226 80 198 C 52 170 62 108 120 100 Z" fill="#1f1a12" stroke="#f3ead6" stroke-width="4"/>
+  <path d="M290 84 L304 126 L346 118 L316 148 L342 184 L300 172 L290 214 L274 174 L232 190 L258 150 L228 120 L272 128 Z" fill="#1f1a12" stroke="#f3ead6" stroke-width="4" stroke-linejoin="miter"/>
+  <text x="200" y="52" fill="#1f1a12" font-family="system-ui, sans-serif" font-size="28" font-weight="800" text-anchor="middle">Which one is "bouba"?</text>
+  <text x="200" y="270" fill="#1f1a12" font-family="system-ui, sans-serif" font-size="22" font-weight="800" text-anchor="middle">and which is "kiki"?</text>
+</svg>

@@ -173,3 +173,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### Closer than you think (history) (used: edition No. 23, time-gaps)
 - Hook: Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid. Later: more pairs (Oxford and the Aztecs is in, try the telephone and the Eiffel Tower, or the last dodo), or a drag the events version with more events.
+
+### Which word is round? (language) (used: edition No. 24, sound-shapes)
+- Hook: bouba and kiki. Later: sound symbolism in brand names, or the same task with real foreign words if a source gives them.

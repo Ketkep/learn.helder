@@ -1,0 +1,91 @@
+/* "Which word is round?": the two shapes, the choice buttons and the word maker. The pictures carry their own
+   colours, the same in light and dark mode. */
+
+.ss-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  max-width: 28rem;
+  margin: 0 0 1rem;
+}
+
+.ss-fig {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.ss-fig figcaption {
+  font-weight: 700;
+}
+
+.ss-pic svg,
+.ss-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.ss-stage {
+  max-width: 14rem;
+}
+
+.ss-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ss-sim,
+.ss-game,
+.ss-make {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.ss-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ss-result,
+.ss-tally {
+  margin: 0;
+  font-weight: 700;
+}
+
+.ss-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ss-form label {
+  font-weight: 700;
+}
+
+.ss-word {
+  min-height: 2.6rem;
+  width: 11rem;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.ss-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+[data-ss-next][hidden] {
+  display: none;
+}
