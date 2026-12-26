@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 25: a chess board corner with two pieces of different size and an S curve. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#1565c0"/>
+  <path d="M40 230 C 120 228 150 200 200 150 C 250 100 280 72 360 70" fill="none" stroke="#f3ead6" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="200" cy="150" r="11" fill="#ffd27a" stroke="#10203a" stroke-width="3"/>
+  <g fill="#10203a"><rect x="52" y="190" width="40" height="38" rx="4"/><circle cx="72" cy="178" r="12"/></g>
+  <g fill="#10203a"><rect x="312" y="90" width="40" height="54" rx="4"/><circle cx="332" cy="74" r="16"/></g>
+  <text x="200" y="46" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="28" font-weight="800" text-anchor="middle">+200 rating points?</text>
+  <text x="200" y="274" fill="#f3ead6" font-family="system-ui, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Who wins more often?</text>
+</svg>

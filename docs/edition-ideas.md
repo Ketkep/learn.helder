@@ -176,3 +176,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### Which word is round? (language) (used: edition No. 24, sound-shapes)
 - Hook: bouba and kiki. Later: sound symbolism in brand names, or the same task with real foreign words if a source gives them.
+
+### What 200 rating points means (games) (used: edition No. 25, rating-gap)
+- Hook: a 200 point rating gap is an expected score of 76 out of 100. Later: rating systems for other games, or why rating gaps shrink at the top.

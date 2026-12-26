@@ -1,0 +1,227 @@
+---
+// Learndle No. 25: "What a rating gap means". The reader sets a rating gap and sees the expected score, plays matches
+// between two players, and applies a result to two ratings, in the Elo system used in chess.
+// The arc: a hook (a gap of 200 points), a guess of the expected score, the experiment (the curve, a match, an
+// update), the explanation (ratings are about the gap, on a 10 to 1 scale of 400 points), three new situations,
+// and the end. The sums are in model.ts, the pictures in draw.ts, the controls in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { expected } from './model';
+import { curveSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hook = curveSvg(200, 'A curve that rises from 50 per cent at a rating gap of 0 to about 99 per cent at a gap of 800. A marker sits at a gap of 200 points.');
+const p = (g: number) => Math.round(expected(g) * 100);
+
+const sources = [
+  { label: 'Wikipedia: Elo rating system', url: 'https://en.wikipedia.org/wiki/Elo_rating_system', for: 'The system, the expected scores (64 per cent for 100 points, 76 per cent for 200), FIDE adopting it in 1970, and the K factor.' },
+  { label: 'Chess.com: Elo rating system', url: 'https://chess.com/terms/elo-rating-chess', for: 'A plain account of what a rating is and how it changes.' },
+  { label: 'Red Bull: chess Elo rating guide', url: 'https://www.redbull.com/us-en/chess-elo-rating-guide', for: 'The same expected scores for gaps of 100 and 200 points.' },
+  { label: 'Lichess blog: how Elo ratings actually work', url: 'https://lichess.org/@/CheckRaiseMate/blog/how-elo-ratings-actually-work/J8UZThlO', for: 'The 400 point scale and the K factor, with worked examples.' },
+  { label: 'Chess.com blog: how Elo ratings actually work', url: 'https://www.chess.com/blog/NateSolon/how-elo-ratings-actually-work', for: 'A second account of the expected score and the update.' },
+  { label: 'ChessBase: the Elo rating system, correcting the expectancy tables', url: 'https://en.chessbase.com/post/the-elo-rating-system-correcting-the-expectancy-tables', for: 'That 400 points means 10 times the expected points, that FIDE treats gaps above 400 as 400, and that critics say the cap understates strong favourites.' },
+  { label: 'CHANCE (American Statistical Association): statistical analysis of the Elo rating system in chess', url: 'https://chance.amstat.org/?p=13957', for: 'A statistical look at how well the system works.' },
+  { label: 'University at Buffalo (Regan): Elo ratings', url: 'https://cse.buffalo.edu/~regan/ChessSeminar/CSE702S25Week2EloRatings.pdf', for: 'Lecture notes on the logistic curve and rating models.' },
+  { label: 'arXiv: a discrete evolutionary model for chess players’ ratings', url: 'https://arxiv.org/pdf/1103.1530', for: 'A model of how ratings change over a career.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The numbers are worked out from the formula by the page: ${p(100)} per cent for 100 points, ${p(200)} for 200, ${p(400)} for 400, which match the figures quoted in the sources (64, 76 and about 91). The formula itself was not printed in full in the search results I could read, but the numbers it gives match the figures they quote. Chess draws count as half a point, so an expected score is not the same as a chance of winning, and the page's matches have no draws, which is a simplification. FIDE counts a gap above 400 as 400 in its tables (${p(400)} per cent), where the pure formula would give 99 per cent at 800 points, and critics argue the cap is too low. The K factor is 40 for new players, 20 for most and 10 for the strongest in the sources, though the exact cut-offs vary between them, so check FIDE's current rules before relying on them. Players on different sites have ratings from different pools. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="What is 200 rating points?" next="Make a guess" hint="">
+    <figure class="rg-hook">
+      <div class="rg-pic" set:html={hook} />
+      <figcaption>The expected score of the stronger player for each gap in rating points. The marker is at 200.</figcaption>
+    </figure>
+    <p class="lead">Chess players have a number, a rating. A beginner may have 800, a keen club player 1,600 and a grandmaster over 2,500.</p>
+    <p>A gap of 200 points sounds like a lot, or like very little. What does it really say about a game between the two players?</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="rg-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How often does the stronger player win?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Two players, rated 200 points apart, play a lot of games. A win counts as 1 point and a draw as one half. The ratings are meant to say how many points each is expected to get.</p>
+    <Guess
+      id="guess"
+      prompt="Out of 100 points, how many is the stronger player expected to score?"
+      min={50}
+      max={100}
+      step={1}
+      start={60}
+      unit="of 100"
+      rightMin={73}
+      rightMax={79}
+      noted="Saved. Now explore the gap."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Move the gap, play, and update"
+    wide
+    needs={['gap', 'match', 'upset', 'correct:obs']}
+    todo={[
+      { goal: 'gap', text: 'Set a gap of 400 points or more.' },
+      { goal: 'match', text: 'Play three matches of 20 games.' },
+      { goal: 'upset', text: 'Let the weaker player win once and see the rating change.' },
+    ]}
+    next="See why"
+    hint="Do all three, then answer the question, to go on."
+  >
+    <p>Set the rating gap. The stronger player's expected score is shown on the curve. Then play a match of 20 games to see how far one match can stray from it, and apply a win to two ratings.</p>
+
+    <div class="rg-sim" data-rg-sim>
+      <div class="rg-ctl needs-js">
+        <label for="rg-range">Rating gap between the players</label>
+        <input id="rg-range" class="rg-range" type="range" min="0" max="800" step="10" value="100" data-rg-range />
+        <output class="rg-out" data-rg-out for="rg-range"></output>
+      </div>
+      <div class="rg-curve needs-js" data-rg-curve></div>
+      <p class="rg-line needs-js" data-rg-line aria-live="polite"></p>
+
+      <div class="rg-match needs-js">
+        <button type="button" class="ed-btn ed-btn-big" data-rg-play>Play a 20 game match</button>
+        <div class="rg-dots" data-rg-dots></div>
+        <p class="rg-line" data-rg-matchline aria-live="polite"></p>
+      </div>
+
+      <div class="rg-update needs-js">
+        <label for="rg-k">K factor (how fast ratings move)</label>
+        <select id="rg-k" class="rg-k" data-rg-k>
+          <option value="40">40, a new player</option>
+          <option value="20" selected>20, most players</option>
+          <option value="10">10, the strongest players</option>
+        </select>
+        <div class="rg-buttons">
+          <button type="button" class="ed-btn" data-rg-strong>The stronger player wins</button>
+          <button type="button" class="ed-btn" data-rg-weak>The weaker player wins</button>
+        </div>
+        <p class="rg-line" data-rg-update aria-live="polite"></p>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-rg-say></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot move the gap, but here is what you would find. A gap of 100 points means an expected score of {p(100)} out of 100 for the stronger player. A gap of 200 means {p(200)}. A gap of 400 means {p(400)}. In FIDE's tables a gap above 400 counts as 400, so {p(800)} for 800 points is only the pure formula's figure. A win against an equal player with K = 20 is worth 10 points.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="In a match of 20 games with a gap of 200 points, the stronger player won 13 and the weaker one 7. What does that tell you?"
+      choices={[
+        { id: 'broken', text: 'The ratings are wrong.', feedback: 'A gap of 200 points expects the stronger player to win about 15 of 20, so 13 is not surprising. A short match can easily stray.' },
+        { id: 'chance', text: 'Nothing odd. A short match varies a lot around the expected score.', correct: true, feedback: 'The expected score is an average over many games. In 20 games, a few games more or fewer for either side is normal.' },
+        { id: 'weak', text: 'The weaker player is really stronger.', feedback: 'One match of 20 games cannot show that. Ratings change slowly, after many games.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="A rating is about the gap" next="Use it" hint="">
+    <p class="lead">A rating has no meaning alone. Only the gap between two ratings says anything, and it says it through a curve: the expected score of the stronger player is 1 divided by 1 plus 10 to the power of minus the gap over 400.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 50, to: 72, label: 'If you guessed under 73', html: '<strong>You guessed {guess} out of 100.</strong> The stronger player is expected to score a little more: about 76 out of 100 for a gap of 200 points.' },
+        { from: 73, to: 79, label: 'If you guessed 73 to 79', html: '<strong>You guessed {guess} out of 100.</strong> That is right. A gap of 200 points means an expected score of about 76 out of 100 for the stronger player.' },
+        { from: 80, to: 100, label: 'If you guessed over 79', html: '<strong>You guessed {guess} out of 100.</strong> That is a little high. A gap of 200 points means about 76 out of 100. You need a gap of about 400 for 91.' },
+      ]}
+    />
+
+    <h3 class="rg-h3">The scale</h3>
+    <p>Every 400 points multiplies the stronger player's expected points, compared with the weaker player's, by 10. So 400 points is 10 to 1, which is {p(400)} out of 100, and 800 points would be 100 to 1, about 99 out of 100. FIDE counts any gap above 400 as 400. Some chess writers argue that this cap is too low for the strongest favourites.</p>
+
+    <h3 class="rg-h3">How ratings move</h3>
+    <p>After a game, each rating moves by K times the score minus the expected score. A win against an equal player, with K = 20, is worth 10 points. An upset, a win against someone 200 points higher, is worth about 15. A win you were expected to get is worth little. This is how the numbers settle towards the real strengths over many games.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">A model, not a law</p>
+      <p>The curve is a model chosen because it works well in practice. Draws count as half a point, so the expected score is not the same as the chance of winning. Ratings from one site or federation cannot be compared directly with those from another.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:upset', 'correct:pool', 'correct:loses']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="upset"
+      kind="apply"
+      prompt="A player rated 1500 beats a player rated 1700. With K = 20, about how many points does the winner gain?"
+      choices={[
+        { id: 'ten', text: 'About 10 points.', feedback: 'That is what a win over an equal player is worth. A win over a stronger player is worth more.' },
+        { id: 'fifteen', text: 'About 15 points.', correct: true, feedback: 'The winner was expected to score about 0.24, and scored 1, so K times the difference is 20 times 0.76, about 15.' },
+        { id: 'twenty', text: 'About 20 points.', feedback: 'That would need an expected score of zero, which only an enormous gap could give.' },
+      ]}
+    />
+
+    <Question
+      id="pool"
+      kind="apply"
+      prompt="Someone has a rating of 1500 on one chess site and 1700 on another. What does that tell you?"
+      choices={[
+        { id: 'worse', text: 'They are 200 points stronger on the second site.', feedback: 'The two ratings come from two different pools of players and are not on the same scale.' },
+        { id: 'pools', text: 'Ratings are set against each pool of players, so the two numbers cannot be compared directly.', correct: true, feedback: 'A rating only says how someone does against the other players in the same pool. Each site has its own pool and its own starting point.' },
+        { id: 'cheat', text: 'One of the sites is wrong.', feedback: 'Neither need be wrong. They measure against different groups of players.' },
+      ]}
+    />
+
+    <Question
+      id="loses"
+      kind="apply"
+      prompt="A player rated 200 points above you loses to you, one game in five. Does that mean the ratings are wrong?"
+      choices={[
+        { id: 'wrong', text: 'Yes. They should never lose.', feedback: 'A gap of 200 points means an expected score of about 76 out of 100, not 100.' },
+        { id: 'normal', text: 'No. An expected score of 76 out of 100 leaves plenty of room for the weaker player to win or draw some games.', correct: true, feedback: 'With a gap of 200 points, the weaker player is expected to score about 24 out of 100. Some wins and draws are exactly what the ratings predict.' },
+        { id: 'luck', text: 'It must be luck every time.', feedback: 'It is not luck in each game. It is the spread that the expected score already includes.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A rating is a number that only means something as a gap. A gap of 200 points means an expected score of about 76 out of 100, and 400 points means about 91, so even a big gap leaves room for an upset."
+    takeaway="When something is ranked by a rating, ask what the gap means in games or matches, and remember that a number from one pool is not comparable to one from another."
+    share={{
+      right: 'I guessed what a 200 point rating gap means in chess, and was close. Then I played some matches.',
+      wrong: 'I guessed a 200 point rating gap means the stronger player scores {guess} of 100. Then I played some matches.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

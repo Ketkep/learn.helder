@@ -478,6 +478,24 @@ export const editions: Edition[] = [
       'Tell a tendency in people’s choices from a rule of language.',
     ],
   },
+  {
+    number: 25,
+    slug: 'rating-gap',
+    date: '2026-12-27',
+    status: 'ready',
+    title: 'What 200 rating points means',
+    question: 'A chess player is rated 200 points above you. How often do they beat you?',
+    teaser:
+      'A rating is a number that only means something as a gap. Play matches at different gaps and find out what 200 points really is.',
+    minutes: 7,
+    subject: 'Games',
+    accent: '#1565C0',
+    goals: [
+      'Say what an expected score of a rating gap is, for 100, 200 and 400 points.',
+      'Explain how a rating changes after a game.',
+      'Tell why ratings from different pools cannot be compared.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

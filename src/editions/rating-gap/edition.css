@@ -1,0 +1,91 @@
+/* "What a rating gap means": the curve, the match dots and the controls. The pictures carry their own colours,
+   the same in light and dark mode. */
+
+.rg-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.rg-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.rg-pic,
+.rg-curve,
+.rg-dots {
+  max-width: 30rem;
+}
+
+.rg-pic svg,
+.rg-curve svg,
+.rg-dots svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.rg-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rg-sim,
+.rg-match,
+.rg-update {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.rg-ctl {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 30rem;
+}
+
+.rg-ctl label,
+.rg-update label {
+  font-weight: 700;
+}
+
+.rg-range {
+  width: 100%;
+}
+
+.rg-out {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.rg-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.rg-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.rg-k {
+  min-height: 2.6rem;
+  max-width: 20rem;
+  padding: 0.2rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.rg-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
