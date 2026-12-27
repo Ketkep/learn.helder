@@ -96,7 +96,7 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 - Sources: Craig Reynolds's "boids" (1987), the Rome starling study by Ballerini and others (PNAS, 2008), about seven neighbours per bird.
 - Care: a simulation, called a toy model. Starts on a click and pauses.
 
-### The first digit is usually 1 (maths)
+### The first digit is usually 1 (maths) (used: edition No. 26, first-digit, titled "Which digit comes first?")
 - Hook: in many real lists of numbers, almost a third start with a 1, and fewer than one in twenty with a 9.
 - Mix-up: every first digit should turn up equally often.
 - The reader: looks at real lists built into the page (with sources), then makes up 30 "random" amounts and sees if theirs follows the pattern.

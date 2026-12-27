@@ -496,6 +496,24 @@ export const editions: Edition[] = [
       'Tell why ratings from different pools cannot be compared.',
     ],
   },
+  {
+    number: 26,
+    slug: 'first-digit',
+    date: '2026-12-28',
+    status: 'ready',
+    title: 'Which digit comes first?',
+    question: 'In a long list of real numbers, how often does each digit come first?',
+    teaser:
+      'Some first digits turn up far more than others. Count three lists, then try to fool the pattern with numbers you make up.',
+    minutes: 7,
+    subject: 'Maths',
+    accent: '#DC7A1E',
+    goals: [
+      'Say about how often each first digit turns up in many lists of numbers.',
+      'Explain the pattern with a ruler where doubling is one step.',
+      'Tell which lists follow it, and why it is only a hint of made up figures.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

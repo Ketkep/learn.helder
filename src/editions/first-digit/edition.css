@@ -1,0 +1,77 @@
+/* "The first digit is usually 1": the bars, the ruler and the number box. The pictures carry their own colours,
+   the same in light and dark mode. */
+
+.fd-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0 0 1rem;
+}
+
+.fd-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.fd-pic,
+.fd-stage {
+  max-width: 30rem;
+}
+
+.fd-pic svg,
+.fd-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.fd-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.fd-sim,
+.fd-mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.fd-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.fd-lists .ed-btn[aria-pressed='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.fd-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.fd-label {
+  font-weight: 700;
+}
+
+.fd-area {
+  width: 100%;
+  max-width: 32rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.fd-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

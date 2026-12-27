@@ -1,0 +1,219 @@
+---
+// Learndle No. 26: "The first digit is usually 1". The reader counts the first digits of three lists of numbers
+// that the page computes, then types a list of made up numbers and compares.
+// The arc: a hook (almost a third of numbers start with 1), a guess, the experiment (three lists, then your own),
+// the explanation (the log ruler), three new situations, and the end. The sums are in model.ts, the pictures
+// in draw.ts, the counting in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { DIGITS, SERIES, benford, countDigits, shares } from './model';
+import { barsSvg, rulerSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const pow = shares(countDigits(SERIES[0].list));
+const hook = barsSvg(pow, 'Bars of the share of the first 500 powers of 2 that start with each digit, from 1 to 9. The bar for 1 is the tallest, near 30 per cent, and they fall to under 5 per cent for 9.');
+const ruler = rulerSvg('A ruler from 1 to 10 in which the stretch from 1 to 2 is the longest, about 30 per cent of the length, and the stretch from 9 to 10 the shortest, about 5 per cent.');
+const f1 = (n: number) => (Math.round(n * 1000) / 10).toFixed(1);
+const table = DIGITS.map((d) => ({ d, p: f1(benford(d)) }));
+
+const sources = [
+  { label: 'Wikipedia: Benford’s law', url: 'https://www.wikipedia.org/wiki/Benford%27s_law', for: 'The law, the shares (about 30 per cent for 1), the history and the limits.' },
+  { label: 'Hill (1995): the first digit phenomenon, American Scientist', url: 'https://www.americanscientist.org/node/4444', for: 'An account of why the pattern appears and of Newcomb and Benford.' },
+  { label: 'Hill (1995): a statistical derivation of the significant-digit law', url: 'https://www.neuron.yale.edu/ftp/ted/tmp/hill1995.pdf', for: 'The proof that mixes of distributions give the pattern.' },
+  { label: 'Hill: the first-digit phenomenon (Williams College copy)', url: 'https://web.williams.edu/Mathematics/sjmiller/public_html/BrownClasses/197/benford/Hill_1st-dig.pdf', for: 'The same ideas for a general reader.' },
+  { label: 'Berger and Hill: the mathematics of Benford’s law, a primer', url: 'https://www.math.ualberta.ca/~aberger/papers/primer_sma.pdf', for: 'The mathematics, including which sequences follow the law and which, such as the primes, do not.' },
+  { label: 'Berkeley Math Circle: looking out for number one', url: 'https://mathcircle.berkeley.edu/sites/default/files/handouts/2016/IntIIBenford%27sLaw3.pdf', for: 'The log ruler idea and examples for classrooms.' },
+  { label: 'Plus Magazine: Benford’s law', url: 'https://plus.maths.org/content/comment/2234', for: 'A plain account, including the use for spotting made up figures and its limits.' },
+  { label: 'arXiv: Benford’s law (2026 paper)', url: 'https://arxiv.org/pdf/2601.02395v2', for: 'A recent paper on the law.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. Benford's shares (${table.map((t) => `${t.d}: ${t.p}`).join(', ')} per cent) are worked out by the page from the formula. The counts for the three lists are made by the page itself, with exact big numbers, so they are not from any source: the first 500 powers of 2, the factorials up to 300 and the first 500 Fibonacci numbers. The search results did not say anything about those three lists, so the page says only what its own count shows (close to Benford's shares). Real data sets often follow the law only roughly, and it works best for numbers that span several orders of magnitude. Fraud detectors use it as a hint and not as proof, and the page says so. Nothing you type is stored or sent.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Why so many 1s?" next="Make a guess" hint="">
+    <figure class="fd-hook">
+      <div class="fd-pic" set:html={hook} />
+      <figcaption>The first digits of the first 500 powers of 2: 2, 4, 8, 16, 32, 64 and so on. Bars: the share that start with each digit.</figcaption>
+    </figure>
+    <p class="lead">Take a long list of numbers from real life, such as the populations of towns. Look only at the first digit of each. You might expect 1 to 9 to turn up equally often.</p>
+    <p>They do not. In lists like these, almost a third of the numbers start with 1, and fewer than one in twenty with 9. Even the powers of 2 do it, as the bars above show.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="fd-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many start with 1?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Take the first 500 powers of 2: 2, 4, 8, 16, 32, 64, 128 and so on. Write down the first digit of each. If all nine digits turned up equally often, each would get about 11 out of 100.</p>
+    <Guess
+      id="guess"
+      prompt="Out of 100 of these numbers, how many start with the digit 1?"
+      min={0}
+      max={100}
+      step={1}
+      start={11}
+      unit="of 100"
+      rightMin={27}
+      rightMax={33}
+      noted="Saved. Now count them."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Count first digits"
+    wide
+    needs={['lists', 'mine', 'correct:obs']}
+    todo={[
+      { goal: 'lists', text: 'Count all three lists the page makes.' },
+      { goal: 'mine', text: 'Type at least ten made up numbers and count them.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>The page makes three lists of numbers by sums and counts the first digits for you. The orange bars are the share of numbers that start with each digit. The blue dots are Benford's share, from a formula. The dashes are what you get if all nine digits are equally likely.</p>
+
+    <div class="fd-sim" data-fd-sim>
+      <div class="fd-lists needs-js">
+        {SERIES.map((s) => <button type="button" class="ed-btn" data-fd-series={s.id} aria-pressed="false">{s.name}</button>)}
+      </div>
+      <div class="fd-stage needs-js" data-fd-stage></div>
+      <p class="fd-line needs-js" data-fd-line aria-live="polite"></p>
+
+      <div class="fd-mine needs-js">
+        <h3 class="fd-h3">Now try your own numbers</h3>
+        <p>Make up at least ten numbers that look like random amounts of money, distances or populations. Type them in, with a space between each. Make them up as you go, and do not look at the bars first.</p>
+        <label for="fd-area" class="fd-label">Your numbers</label>
+        <textarea id="fd-area" class="fd-area" rows="4" data-fd-area spellcheck="false"></textarea>
+        <button type="button" class="ed-btn ed-btn-big" data-fd-check>Count my numbers</button>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-fd-say></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot count, but here is what you would find. Among the first 500 powers of 2, {f1(pow[0])} per cent start with 1 and {f1(pow[8])} per cent with 9. Benford's shares for 1 to 9 are {table.map((t) => t.p).join(', ')} per cent.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="In the counts, which digit started the most numbers in each of the three lists?"
+      choices={[
+        { id: 'one', text: '1, and the bars fall away towards 9.', correct: true, feedback: 'In all three lists about 30 per cent start with 1, and the share falls with each digit to about 5 per cent for 9.' },
+        { id: 'nine', text: '9, because it is the biggest digit.', feedback: '9 was the least common, with about 5 per cent.' },
+        { id: 'even', text: 'None. All nine were about equal.', feedback: 'They were not equal. The bars fall steadily from 1 to 9.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="The ruler where doubling is one step" next="Use it" hint="">
+    <p class="lead">Numbers that grow by multiplying, like the powers of 2, step evenly on a log ruler. On that ruler, the stretch from 1 to 2 is far longer than the stretch from 9 to 10, so more numbers land in it.</p>
+
+    <figure class="fd-hook">
+      <div class="fd-pic" set:html={ruler} />
+      <figcaption>A log ruler from 1 to 10. Each coloured stretch is for numbers that start with that digit.</figcaption>
+    </figure>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 26, label: 'If you guessed under 27', html: '<strong>You guessed {guess} of 100.</strong> More start with 1. Among the first 500 powers of 2, about 30 in 100 do.' },
+        { from: 27, to: 33, label: 'If you guessed 27 to 33', html: '<strong>You guessed {guess} of 100.</strong> That is right. Among the first 500 powers of 2, about 30 in 100 start with 1.' },
+        { from: 34, to: 100, label: 'If you guessed over 33', html: '<strong>You guessed {guess} of 100.</strong> That is a little too many. Benford’s share for 1 is about 30 in 100.' },
+      ]}
+    />
+
+    <h3 class="fd-h3">Why the ruler helps</h3>
+    <p>Think of an amount that grows by the same percentage again and again. It takes the same time to go from 1,000 to 2,000 as from 5,000 to 10,000, because each is a doubling. But the stretch from 1,000 to 2,000 is a whole doubling on its own, and the stretch from 9,000 to 10,000 is only a small step. So over time the amount spends about 30 per cent of the time with a first digit of 1, and only about 5 per cent with a 9.</p>
+
+    <h3 class="fd-h3">The shares</h3>
+    <p>For lists that spread evenly on this ruler, the share starting with digit d is the base 10 logarithm of 1 plus 1 over d: {table.map((t) => `${t.d}: ${t.p}`).join(', ')} per cent.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Not every list follows it</p>
+      <p>The law works best for numbers that span several orders of magnitude, like town populations. Adult heights in centimetres, or house numbers on one street, do not. Differences from the law can be innocent, so it can only hint, never prove, that numbers were made up.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:data', 'correct:fraud', 'correct:ruler']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="data"
+      kind="apply"
+      prompt="Which of these lists would you expect to follow the pattern?"
+      choices={[
+        { id: 'heights', text: 'The heights in centimetres of adults in a school.', feedback: 'They sit in a narrow range, mostly between 150 and 190, so they nearly all start with 1.' },
+        { id: 'towns', text: 'The populations of all towns and cities in a large country.', correct: true, feedback: 'They run from hundreds to millions, across several orders of magnitude, which is just what the pattern needs.' },
+        { id: 'street', text: 'The house numbers on one street.', feedback: 'House numbers run from 1 to a few dozen, evenly, so they do not follow the pattern.' },
+      ]}
+    />
+
+    <Question
+      id="fraud"
+      kind="apply"
+      prompt="An accountant finds that a company's invoices have far fewer 1s as first digits than the pattern says. What does it show?"
+      choices={[
+        { id: 'proof', text: 'Proof that the numbers were made up.', feedback: 'It is not proof. Numbers can differ from the pattern for innocent reasons.' },
+        { id: 'hint', text: 'A hint worth checking, and nothing more.', correct: true, feedback: 'Prices set by rules, small ranges and rounding can all break the pattern. Auditors use it to decide where to look, not to decide guilt.' },
+        { id: 'normal', text: 'Nothing, since all digits should be equal.', feedback: 'In many real lists they should not be equal, which is why a gap is worth a look.' },
+      ]}
+    />
+
+    <Question
+      id="ruler"
+      kind="apply"
+      prompt="On the log ruler from 1 to 10, about what share of the length lies between 1 and 2?"
+      choices={[
+        { id: 'tenth', text: 'About one tenth, as on an ordinary ruler.', feedback: 'On an ordinary ruler, 1 to 2 is one ninth. On the log ruler it is much longer.' },
+        { id: 'third', text: 'About 30 per cent, almost a third.', correct: true, feedback: 'The share is the base 10 logarithm of 2, which is 0.301, about 30 per cent.' },
+        { id: 'half', text: 'About half.', feedback: 'It is about 30 per cent, not half.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="In many lists of real numbers, about 30 per cent start with 1 and fewer than 5 per cent with 9. The pattern comes from numbers that grow by multiplying, which spread evenly on a log ruler."
+    takeaway="A list that spreads over many sizes has an uneven first digit. When someone says digits should be equal, ask what kind of list it is."
+    share={{
+      right: 'I guessed how many numbers start with 1, and was close. Then I counted three lists and tried to make up some numbers of my own.',
+      wrong: 'I guessed {guess} in 100 numbers start with the digit 1. Then I counted three lists and tried to make up some numbers of my own.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
