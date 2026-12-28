@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 27: a small heart and a large heart, with equal bars under them. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#e8767a"/>
+  <path d="M110 150 C 70 120 78 90 100 90 C 114 90 110 104 110 104 C 110 104 106 90 122 90 C 144 90 150 120 110 150 Z" fill="#2a1618" stroke="#f3ead6" stroke-width="3"/>
+  <path d="M280 220 C 190 150 200 70 250 70 C 280 70 280 100 280 100 C 280 100 280 70 310 70 C 360 70 370 150 280 220 Z" fill="#2a1618" stroke="#f3ead6" stroke-width="3"/>
+  <rect x="70" y="236" width="80" height="20" rx="4" fill="#f0b95b" stroke="#2a1618" stroke-width="2"/>
+  <rect x="240" y="236" width="80" height="20" rx="4" fill="#8fc7ff" stroke="#2a1618" stroke-width="2"/>
+  <text x="200" y="46" fill="#2a1618" font-family="system-ui, sans-serif" font-size="28" font-weight="800" text-anchor="middle">Fast heart, slow heart</text>
+  <text x="200" y="284" fill="#2a1618" font-family="system-ui, sans-serif" font-size="20" font-weight="800" text-anchor="middle">same number of beats?</text>
+</svg>

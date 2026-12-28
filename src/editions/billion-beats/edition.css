@@ -1,0 +1,88 @@
+/* "A billion beats": the bars, the pulse counter and the readouts. The picture carries its own colours, the same in
+   light and dark mode. */
+
+.bb-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.bb-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.bb-pic,
+.bb-stage {
+  max-width: 28rem;
+}
+
+.bb-pic svg,
+.bb-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.bb-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bb-sim,
+.bb-pulse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.bb-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.bb-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.bb-label {
+  font-weight: 700;
+}
+
+.bb-num {
+  width: 7rem;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.bb-range {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.bb-out {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.bb-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.bb-buttons .ed-btn {
+  scroll-margin-top: 6rem;
+}

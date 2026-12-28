@@ -1,0 +1,216 @@
+---
+// Learndle No. 27: "A billion beats". The reader sees that a mouse and an elephant have about the same number of
+// heartbeats in a life, then works out their own from their pulse.
+// The arc: a hook (a fast heart and a slow heart), a guess about the mouse's lifetime beats, the experiment (the
+// two animals, then you), the explanation (pace of life against size), three new situations, and the end. The sums are
+// in model.ts, the bars in draw.ts, the pulse counting in sim.ts. Not medical advice.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { ANIMALS, beatsRange, billions, lifetimeBeats, mid } from './model';
+import { barsSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const [mouse, ele] = ANIMALS;
+const mouseB = lifetimeBeats(mid(mouse), mouse.years);
+const eleB = lifetimeBeats(mid(ele), ele.years);
+const [m1, m2] = beatsRange(mouse);
+const [e1, e2] = beatsRange(ele);
+const hook = barsSvg(mouseB, eleB, null, `Two bars of heartbeats in a life, in billions. A mouse: ${billions(mouseB)}. An elephant: ${billions(eleB)}. Both are close to one billion.`);
+
+const sources = [
+  { label: 'MSD Veterinary Manual: resting heart rates', url: 'https://www.msdvetmanual.com/multimedia/table/resting-heart-rates', for: 'Resting heart rates by species: about 450 to 750 beats a minute for a mouse and 25 to 35 for an elephant.' },
+  { label: 'Merck Veterinary Manual: resting heart rates', url: 'https://merckvetmanual.com/multimedia/table/resting-heart-rates', for: 'The same table in the Merck edition.' },
+  { label: 'Journal of the American College of Cardiology (1997): resting heart rate and life expectancy', url: 'https://pubmed.ncbi.nlm.nih.gov/9316546/', for: 'That heartbeats per lifetime are roughly constant across mammals (about 7.3 times 10 to the 8 on average, with a wide spread).' },
+  { label: 'Discovery: almost every mammal gets about 1 billion heartbeats', url: 'https://discovery.com/nature/almost-every-mammal-gets-about-1-billion-heartbeats', for: 'A news account of the pattern, with elephants and rabbits as examples.' },
+  { label: 'NPR: size matters, the hidden mathematics of life', url: 'https://www.npr.org/2007/08/18/12877984/size-matters-the-hidden-mathematics-of-life', for: 'Why heart rate and life span follow size: the scaling of the pace of life.' },
+  { label: 'kottke.org: does every species get a billion heartbeats per lifetime?', url: 'https://kottke.org/24/12/does-every-species-get-a-billion-heartbeats-per-lifetime-1', for: 'A discussion of how true the rule is, and the exceptions.' },
+  { label: 'arXiv: heartbeats per lifetime across species (preprint)', url: 'https://arxiv.org/pdf/2604.27856', for: 'A preprint, not peer reviewed, putting primates, including humans, at about 2 to 3 billion beats and noting other exceptions.' },
+  { label: 'Wikipedia: list of maximum animal lifespans in captivity', url: 'https://Www.Wikipedia.org/wiki/List_of_maximum_animal_lifespans_in_captivity', for: 'The longest recorded life of a house mouse, 4 years.' },
+  { label: 'Mayo Clinic: heart rate, what is normal', url: 'https://www.mayoclinic.org/healthy-lifestyle/fitness/expert-answers/heart-rate', for: 'The usual resting range for adults, 60 to 100 beats a minute.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. The resting rates for a mouse (450 to 750 a minute) and an elephant (25 to 35) are from a veterinary table. The life spans are the longest recorded for a house mouse (4 years, in captivity) and about 70 years for an elephant, so the totals (${billions(m1)} to ${billions(m2)} billion for a mouse and ${billions(e1)} to ${billions(e2)} billion for an elephant) are for a long life; a typical mouse lives much less than 4 years, and its total would be lower. The pattern of about a billion beats across mammals is an old and rough rule of thumb: a 1997 study found an average near 0.7 billion with a wide spread, humans and other primates are above it (2 to 3 billion in a preprint that has not been peer reviewed) and there are other exceptions, and the page says so. The rule describes species. It says nothing about how long any person will live, and it is no reason to try to change your pulse. Nothing here is medical advice. Your pulse count and your age are used only in your browser and nothing is kept or sent.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A fast heart and a slow heart" next="Make a guess" hint="">
+    <figure class="bb-hook">
+      <div class="bb-pic" set:html={hook} />
+      <figcaption>Heartbeats in a long life, in billions, for a mouse and an elephant.</figcaption>
+    </figure>
+    <p class="lead">A mouse's heart beats about 600 times a minute. An elephant's beats about 30 times a minute. The mouse's heart works twenty times as fast.</p>
+    <p>So over a lifetime, it must beat far more times than the elephant's. Or must it? Look at the bars.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="bb-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How many beats in a mouse's life?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>A mouse's heart beats about 600 times a minute. The longest recorded life of a house mouse is about 4 years. An elephant's heart beats about 30 times a minute, and it can live about 70 years.</p>
+    <Guess
+      id="guess"
+      prompt="Out of every 100 heartbeats an elephant has in its life, about how many does a mouse have in its life?"
+      min={0}
+      max={500}
+      step={5}
+      start={100}
+      unit="of 100"
+      rightMin={80}
+      rightMax={150}
+      noted="Saved. Now count your own heart."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Count a pulse and work it out"
+    wide
+    needs={['me', 'correct:obs']}
+    todo={[{ goal: 'me', text: 'Work out your own lifetime beats from a pulse (counted or typed) and an age.' }]}
+    next="See why"
+    hint="Do it, then answer the question, to go on."
+  >
+    <p>The bars show the mouse and the elephant. {mouse.name} at about {mid(mouse)} beats a minute for {mouse.years} years has about {billions(mouseB)} billion beats. {ele.name} at about {mid(ele)} a minute for {ele.years} years has about {billions(eleB)} billion. Now add yourself. Find your pulse at your wrist or neck, and press the button once for each beat for 15 seconds. Or type your own number. This is just arithmetic, not medical advice.</p>
+
+    <div class="bb-sim" data-bb-sim>
+      <div class="bb-stage needs-js" data-bb-stage></div>
+      <p class="bb-line needs-js" data-bb-animals></p>
+      <div class="bb-pulse needs-js">
+        <h3 class="bb-h3">Your pulse</h3>
+        <div class="bb-buttons">
+          <button type="button" class="ed-btn" data-bb-start>Start the 15 seconds</button>
+          <button type="button" class="ed-btn ed-btn-big" data-bb-tap disabled>Beat!</button>
+        </div>
+        <p class="bb-line" data-bb-timer aria-live="polite"></p>
+        <label for="bb-bpm" class="bb-label">Or type your beats a minute</label>
+        <input id="bb-bpm" class="bb-num" type="number" min="20" max="220" step="1" value="70" data-bb-bpm />
+        <label for="bb-years" class="bb-label">How many years do you think you will live? (a guess)</label>
+        <input id="bb-years" class="bb-range" type="range" min="40" max="110" step="1" value="80" data-bb-years />
+        <output class="bb-out" data-bb-yearsout for="bb-years"></output>
+      </div>
+      <p class="bb-line needs-js" data-bb-me aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-bb-say></p>
+      <div class="nojs-only">
+        <p>Without a script you cannot count your pulse, but here is the sum. A resting pulse of 70 beats a minute, for 80 years, is about 3 billion heartbeats, which is about three times as many as a mouse or an elephant. The two animals have about a billion each: {billions(m1)} to {billions(m2)} billion for a long-lived mouse and {billions(e1)} to {billions(e2)} billion for an elephant.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="The mouse's heart beats about 20 times as fast as the elephant's, but both have about the same number of beats in a life. What does that mean for the mouse's life span?"
+      choices={[
+        { id: 'same', text: 'The mouse lives as long as the elephant.', feedback: 'It does not. The mouse lives only a few years, the elephant many decades.' },
+        { id: 'shorter', text: 'The mouse lives about 20 times shorter, because its heart runs 20 times faster.', correct: true, feedback: 'Four years against 70 is about 17 times shorter, near the 20 times faster heart. The faster the pace, the shorter the life, which keeps the total about the same.' },
+        { id: 'longer', text: 'The mouse lives much longer.', feedback: 'The mouse’s life is only a few years.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="A small body runs fast and lives short" next="Use it" hint="">
+    <p class="lead">Small animals lose heat faster for their size and burn energy faster, so their hearts run faster and their lives are shorter. Large animals do the reverse. Heart rate falls and life span rises with size by about the same amount, so the two nearly cancel in the product: about a billion beats.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 79, label: 'If you guessed under 80', html: '<strong>You guessed {guess} of 100.</strong> The mouse has about as many as the elephant, about 100 of every 100, in the figures here: 1.26 billion against 1.10 billion.' },
+        { from: 80, to: 150, label: 'If you guessed 80 to 150', html: '<strong>You guessed {guess} of 100.</strong> That is right. The mouse has about as many beats as the elephant: 1.26 billion against 1.10 billion.' },
+        { from: 151, to: 500, label: 'If you guessed over 150', html: '<strong>You guessed {guess} of 100.</strong> That is more than the figures here give. They put the mouse and the elephant close together, at 1.26 billion and 1.10 billion beats.' },
+      ]}
+    />
+
+    <h3 class="bb-h3">How good is the rule?</h3>
+    <p>A study of many mammals found an average of about 0.7 billion beats in a life, with a wide spread, and popular accounts round it up to "about a billion". It is a rough pattern across species. Some animals do not follow it: a preprint puts primates, including humans, at about 2 to 3 billion, and bats live far longer than their heart rate suggests.</p>
+
+    <h3 class="bb-h3">It is not a budget for you</h3>
+    <p>The pattern compares species. It does not say that a person has a fixed number of beats, or that a slower pulse buys a longer life. Doctors give a usual resting range for adults of 60 to 100 beats a minute. For questions about your own pulse, ask a doctor. This page is arithmetic, not medical advice.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">Why do humans have more?</p>
+      <p>Humans live far longer than a mammal of our size would be expected to, so the product comes out at two or three billion. Why is still being studied.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:hamster', 'correct:budget', 'correct:human']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="hamster"
+      kind="apply"
+      prompt="A small animal's heart beats about 400 times a minute and it lives about 3 years. About how many beats does it have in a life?"
+      choices={[
+        { id: 'sixty-million', text: 'About 60 million.', feedback: 'That is ten times too few. Multiply 400 by 525,960 minutes in a year and by 3.' },
+        { id: 'six-hundred-million', text: 'About 600 million, which is below a billion but of the same order.', correct: true, feedback: '400 times 525,960 times 3 is about 630 million, in the same range as the billion of the rule of thumb.' },
+        { id: 'six-billion', text: 'About 6 billion.', feedback: 'That is ten times too many.' },
+      ]}
+    />
+
+    <Question
+      id="budget"
+      kind="apply"
+      prompt="Someone says: “Every person has a fixed number of heartbeats, so I should keep my pulse low to live longer.” What is wrong with that?"
+      choices={[
+        { id: 'species', text: 'The pattern compares species. It does not say that one person has a fixed number or that changing a pulse changes it.', correct: true, feedback: 'The rule of thumb describes averages across kinds of animals, with exceptions, and humans are above it. It is not advice. For your own pulse, ask a doctor.' },
+        { id: 'true', text: 'Nothing. It is a rule of nature.', feedback: 'It is a rough pattern across species, not a rule that holds for each individual.' },
+        { id: 'faster', text: 'The pulse should be as fast as possible.', feedback: 'The page says nothing like that. The pattern is about comparing species.' },
+      ]}
+    />
+
+    <Question
+      id="human"
+      kind="apply"
+      prompt="A person's heart, at 70 beats a minute for 80 years, beats about 3 billion times. How does that compare with the mouse and the elephant?"
+      choices={[
+        { id: 'same', text: 'About the same, a billion.', feedback: 'It is about three times as many.' },
+        { id: 'triple', text: 'About three times as many. Humans are above the usual pattern.', correct: true, feedback: '3 billion against about 1 billion. Humans are one of the exceptions: they live longer than their heart rate would predict.' },
+        { id: 'less', text: 'Far fewer.', feedback: 'It is more, not fewer.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    deeper={edition.basedOn}
+    discovery="A mouse's heart beats about twenty times as fast as an elephant's, but over a life they beat about the same number of times, roughly a billion. Humans are an exception, with two to three billion."
+    takeaway="Pace and length of life tend to trade off across species: fast and short, or slow and long. The pattern is not a budget for you."
+    share={{
+      right: 'I guessed how many heartbeats a mouse gets compared with an elephant, and was close. Then I worked out my own.',
+      wrong: 'I guessed a mouse gets {guess} heartbeats for every 100 of an elephant. Then I worked out my own.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

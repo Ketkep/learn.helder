@@ -514,6 +514,25 @@ export const editions: Edition[] = [
       'Tell which lists follow it, and why it is only a hint of made up figures.',
     ],
   },
+  {
+    number: 27,
+    slug: 'billion-beats',
+    basedOn: 'how-the-heart-pumps',
+    date: '2026-12-29',
+    status: 'ready',
+    title: 'A billion beats',
+    question: 'A mouse\'s heart beats twenty times as fast as an elephant\'s. Which has more heartbeats in a life?',
+    teaser:
+      'A fast heart and a slow heart, and a surprise about the total. Count your own pulse and work out your lifetime beats.',
+    minutes: 6,
+    subject: 'The body',
+    accent: '#E8767A',
+    goals: [
+      'Say how the heart rate and life span of a small and a large animal trade off.',
+      'Work out lifetime heartbeats from a pulse and an age.',
+      'Tell a pattern across species from a budget for one person.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
