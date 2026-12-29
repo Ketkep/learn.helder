@@ -533,6 +533,24 @@ export const editions: Edition[] = [
       'Tell a pattern across species from a budget for one person.',
     ],
   },
+  {
+    number: 28,
+    slug: 'speed-limit',
+    date: '2026-12-30',
+    status: 'ready',
+    title: 'The speed limit of a call',
+    question: 'Why is there always a lag on a video call to the other side of the world?',
+    teaser:
+      'No money can make a call faster than the speed of light allows. Pick two cities, add a satellite, and see the shortest possible time.',
+    minutes: 6,
+    subject: 'Technology',
+    accent: '#8BC34A',
+    goals: [
+      'Work out the shortest possible round trip from a distance.',
+      'Say why a message in glass fibre is slower than one in a vacuum.',
+      'Explain why a call by a high orbit satellite has a long pause.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

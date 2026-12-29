@@ -1,0 +1,102 @@
+/* "The speed limit of a call": the bars, the city choices and the satellite. The picture carries its own colours,
+   the same in light and dark mode. */
+
+.sl-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.sl-hook figcaption {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.sl-pic,
+.sl-stage {
+  max-width: 30rem;
+}
+
+.sl-pic svg,
+.sl-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.sl-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sl-sim,
+.sl-sat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.sl-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+
+.sl-pick label,
+.sl-sat label {
+  font-weight: 700;
+}
+
+.sl-select {
+  min-height: 2.6rem;
+  padding: 0.2rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.sl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  cursor: pointer;
+}
+
+.sl-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.sl-range {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.sl-out {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.sl-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sl-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sl-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}

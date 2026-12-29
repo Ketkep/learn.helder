@@ -1,0 +1,225 @@
+---
+// Learndle No. 28: "The speed limit of a call". The reader picks two cities and sees the shortest possible round trip
+// for a message, in a vacuum and in glass fibre, and then adds a satellite.
+// The arc: a hook (a lag you cannot buy away), a guess about Amsterdam to Sydney, the experiment (pairs of cities,
+// then a satellite), the explanation (distance and the speed of light in glass), three new situations, and the end.
+// The sums are in model.ts, the bars in draw.ts, the choices in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { CITIES, FIBRE_KM_S, GEO_KM, C_KM_S, distanceKm, roundTripMs, satelliteRoundTripMs } from './model';
+import { arcSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const [ams, , ny, , , , , , , , syd] = CITIES;
+const dSyd = distanceKm(ams, syd);
+const dNy = distanceKm(ams, ny);
+const sydFibre = roundTripMs(dSyd, FIBRE_KM_S);
+const sydVac = roundTripMs(dSyd, C_KM_S);
+const nyFibre = roundTripMs(dNy, FIBRE_KM_S);
+const geo = satelliteRoundTripMs(GEO_KM);
+const n0 = (n: number) => Math.round(n).toLocaleString('en-US');
+const hook = arcSvg('Amsterdam and Sydney joined by a dotted line, with a question mark for the time a message needs to go there and back.');
+
+const sources = [
+  { label: 'The Broadcast Bridge: trans-Atlantic network latency reduced', url: 'https://www.thebroadcastbridge.com/content/entry/3988/trans-atlantic-network-latency-reduced/?cat_id=84', for: 'Light in fibre travels at roughly 203,000 km a second, and a tested New York to London cable has a latency of about 59 ms.' },
+  { label: 'arXiv: dissecting latency in the Internet’s fibre infrastructure', url: 'https://arxiv.org/pdf/1811.10737', for: 'Fibre latency, the speed of light in glass and the extra length of real routes.' },
+  { label: 'Singla and others (2014): the Internet at the speed of light', url: 'https://www.andrew.cmu.edu/course/15-440-sp15/assets/READINGS/singla2014.pdf', for: 'How close real internet delays are to the speed of light limit, and why they are not.' },
+  { label: 'arXiv: when to cross over from Earth to space for lower latency data communications', url: 'https://arxiv.org/pdf/2203.00154', for: 'Satellite and ground paths compared, with light faster in space than in glass.' },
+  { label: 'O’Reilly: latency and distance', url: 'https://oreilly.com/library/view/cloudonomics-the-business/9781118282885/xhtml/sec150.html', for: 'Why distance sets a floor under delay.' },
+  { label: 'The Register: £300 million for 6 ms of financial trading speed-up', url: 'https://www.theregister.co.uk/2011/10/12/300_million_for_6_ms_financial_trading_speedup/', for: 'An example of paying large sums for a straighter cable.' },
+  { label: 'Distance.fyi: Amsterdam to Sydney', url: 'https://distancefyi.com/distance/amsterdam-to-sydney/', for: 'About 16,600 km between the two cities, a figure that matches the page’s own count.' },
+  { label: 'Air Miles Calculator: Sydney to Amsterdam', url: 'https://www.airmilescalculator.com/distance/syd-to-ams/', for: 'A second source for the distance.' },
+];
+
+const sourcesNote =
+  `Most pages here could not be opened directly while this edition was made, so each fact was checked through search results that quote them. Light travels 299,792 km a second in a vacuum and about 204,000 km a second in glass fibre (the sources give 203,000 to 204,000, a refractive index of about 1.47). The distances are worked out by the page with the haversine formula on a sphere of radius 6,371 km, so they differ from a real cable route and slightly from ellipsoid-based figures: ${n0(dSyd)} km from Amsterdam to Sydney agrees with the 16,600 km given by two calculators. The shortest round trips are floors: no real call can be faster, and real cables are longer than a straight line, so the real delay is more. A New York to London cable is tested at about 59 ms against a floor of about 55 ms. The height of a geostationary orbit (35,786 km) is the standard figure and was not checked in the searches made for this page. A satellite is taken to be straight overhead, so a real call by satellite takes longer. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A lag you cannot buy away" next="Make a guess" hint="">
+    <figure class="sl-hook">
+      <div class="sl-pic" set:html={hook} />
+      <figcaption>How long does a message need to go from Amsterdam to Sydney and back?</figcaption>
+    </figure>
+    <p class="lead">You are on a video call with someone on the other side of the world. There is always a small lag. A faster connection helps, but only so far. Past a point, no money can make the call quicker.</p>
+    <p>The reason is not the computers. It is distance and the speed of light, which you can work out on the back of an envelope.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="sl-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How fast can it possibly be?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Imagine a perfectly straight glass fibre from Amsterdam to Sydney, 16,600 km long, with nothing slowing the signal except the glass itself. A message goes to Sydney and an answer comes back.</p>
+    <Guess
+      id="guess"
+      prompt="How long does the round trip take, at the very least?"
+      min={0}
+      max={500}
+      step={5}
+      start={50}
+      unit="ms"
+      rightMin={150}
+      rightMax={175}
+      noted="Saved. Now try other cities."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Pick cities, add a satellite"
+    wide
+    needs={['pairs', 'sat', 'correct:obs']}
+    todo={[
+      { goal: 'pairs', text: 'Look at three different pairs of cities.' },
+      { goal: 'sat', text: 'Put a satellite in a very high orbit, about 35,000 km up.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>Choose two cities. The page works out the straight line over the Earth, and the shortest possible time for a message to go there and back. Then switch on a satellite and set how high it is. Times are in milliseconds, thousandths of a second.</p>
+
+    <div class="sl-sim" data-sl-sim>
+      <div class="sl-pick needs-js">
+        <label for="sl-from">From</label>
+        <select id="sl-from" class="sl-select" data-sl-from></select>
+        <label for="sl-to">To</label>
+        <select id="sl-to" class="sl-select" data-sl-to></select>
+      </div>
+      <div class="sl-stage needs-js" data-sl-stage></div>
+      <p class="sl-line needs-js" data-sl-line aria-live="polite"></p>
+
+      <div class="sl-sat needs-js">
+        <label class="sl-check"><input type="checkbox" data-sl-saton /> A call by satellite, straight overhead</label>
+        <label for="sl-height">How high the satellite is</label>
+        <input id="sl-height" class="sl-range" type="range" min="300" max="40000" step="1" value="550" data-sl-height />
+        <output class="sl-out" data-sl-heightout for="sl-height"></output>
+        <div class="sl-buttons">
+          <button type="button" class="ed-btn" data-sl-set="550">A low orbit (about 550 km)</button>
+          <button type="button" class="ed-btn" data-sl-set="35786">The high orbit that stays above one spot (35,786 km)</button>
+        </div>
+        <p class="sl-line" data-sl-satline aria-live="polite"></p>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-sl-say></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot pick cities, but here is what you would find. Amsterdam to Sydney is about {n0(dSyd)} km, and a round trip takes at least {n0(sydFibre)} ms in glass fibre and {n0(sydVac)} ms in a vacuum. Amsterdam to New York is about {n0(dNy)} km and at least {n0(nyFibre)} ms in fibre. A call by a satellite in the high orbit takes at least {n0(geo)} ms there and back.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="With the satellite in the high orbit, the shortest round trip was about half a second. Why is it so much longer than a cable across the whole world?"
+      choices={[
+        { id: 'slow', text: 'Radio signals travel slower than light in a cable.', feedback: 'They do not. Radio travels at the speed of light, which is faster than light in glass.' },
+        { id: 'distance', text: 'The signal has to climb 35,786 km up and come down again, twice, which is further than the cable runs.', correct: true, feedback: 'The signal goes up, down, and the reply goes up and down again: four trips of 35,786 km. That is 143,000 km, far more than the cable across the world.' },
+        { id: 'computers', text: 'Satellites are slow computers.', feedback: 'It is not the computers. Even a perfect satellite cannot beat the distance.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Distance divided by speed" next="Use it" hint="">
+    <p class="lead">Nothing travels faster than light. So the shortest possible time for a signal is the distance divided by the speed. A round trip is twice the distance. Light goes about a third slower in glass than in a vacuum, so a message in fibre is slower than one that crosses space.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 149, label: 'If you guessed under 150', html: '<strong>You guessed {guess} ms.</strong> The real floor is higher: about 163 ms through glass fibre from Amsterdam to Sydney and back. Even in a vacuum it is about 111 ms.' },
+        { from: 150, to: 175, label: 'If you guessed 150 to 175', html: '<strong>You guessed {guess} ms.</strong> That is right. The floor is about 163 ms in glass fibre. In a vacuum it would be about 111 ms.' },
+        { from: 176, to: 500, label: 'If you guessed over 175', html: '<strong>You guessed {guess} ms.</strong> That is more than the floor, which is about 163 ms. Real calls take longer than the floor, because cables are not straight and every router adds a little.' },
+      ]}
+    />
+
+    <h3 class="sl-h3">The real delay is longer</h3>
+    <p>A real cable is longer than the straight line, because it goes round coasts and mountains. And every router and every computer adds time. A New York to London cable was tested at about 59 ms against a floor of about 55 ms, so cable builders do come close. Some firms paid a great deal for straighter cables, to save a few milliseconds.</p>
+
+    <h3 class="sl-h3">Why satellites are different</h3>
+    <p>A satellite in a low orbit is near, so each trip is short. A satellite in the high orbit that stays above one spot is 35,786 km up. Up, down, and the same again for the reply is four trips of that length: about 477 ms, the half-second pause you notice on some calls.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">A floor, not a typical time</p>
+      <p>The numbers on this page are the shortest possible times. No call can ever be faster than them. Most are slower.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:ten', 'correct:longer', 'correct:gap']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you found out. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="ten"
+      kind="apply"
+      prompt="Two people are 10,000 km apart. At best, how soon can an answer to a question arrive, through glass fibre?"
+      choices={[
+        { id: 'one', text: 'About 1 millisecond.', feedback: 'That is far too short: light takes about 49 ms just to cover 10,000 km of fibre one way.' },
+        { id: 'hundred', text: 'About 100 milliseconds.', correct: true, feedback: '10,000 km there and 10,000 km back is 20,000 km, and at about 204,000 km a second that is about 98 ms.' },
+        { id: 'second', text: 'About a second.', feedback: 'That is much longer than the floor. The floor is about 98 ms.' },
+      ]}
+    />
+
+    <Question
+      id="longer"
+      kind="apply"
+      prompt="A cable between two cities 1,000 km apart is laid along a route that is 1,500 km long. What does it do to the shortest round trip?"
+      choices={[
+        { id: 'same', text: 'Nothing. The cities are the same distance apart.', feedback: 'The signal follows the cable, not the straight line, so a longer route means a longer delay.' },
+        { id: 'half', text: 'It makes the shortest round trip half as long again.', correct: true, feedback: '1,500 km is one and a half times 1,000 km, so the round trip is one and a half times as long: about 14.7 ms instead of 9.8 ms.' },
+        { id: 'double', text: 'It doubles the round trip.', feedback: 'The route is 50 per cent longer, not twice as long.' },
+      ]}
+    />
+
+    <Question
+      id="gap"
+      kind="apply"
+      prompt="On a call by a high orbit satellite, you say “hello” and have to wait for the reply. About how long is the pause before you hear it, at the very least?"
+      choices={[
+        { id: 'tenth', text: 'About a tenth of a second.', feedback: 'That is too short. The signal has to travel four times 35,786 km.' },
+        { id: 'half', text: 'About half a second.', correct: true, feedback: 'Four times 35,786 km at the speed of light is about 477 ms, nearly half a second, before any other delay.' },
+        { id: 'five', text: 'About five seconds.', feedback: 'That is far too long for the signal travel. The floor is about 477 ms.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A call cannot be faster than the distance divided by the speed of light. From Amsterdam to Sydney the floor is about 160 ms there and back in glass fibre, and a call by a satellite in a high orbit has a floor of about half a second."
+    takeaway="When something online feels slow, ask how far the signal has to travel. Some delay is the price of distance, and no computer can remove it."
+    share={{
+      right: 'I guessed the shortest possible time for a message from Amsterdam to Sydney and back, and was close. Then I added a satellite.',
+      wrong: 'I guessed {guess} ms for the shortest round trip from Amsterdam to Sydney. Then I added a satellite.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

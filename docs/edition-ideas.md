@@ -182,3 +182,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### A billion beats (the body) (used: edition No. 27, billion-beats)
 - Hook: a mouse's heart runs twenty times faster than an elephant's, yet both beat about a billion times. Later: breaths in a lifetime, or why bats and humans are exceptions.
+
+### The speed limit of a call (technology) (used: edition No. 28, speed-limit)
+- Hook: no money can make a call to Sydney faster than about 160 ms, set by the speed of light in glass. Later: why traders pay for straighter cables, or why games feel different on a nearby server.
