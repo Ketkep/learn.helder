@@ -1,0 +1,239 @@
+---
+// Learndle No. 29: "Sunrise to sunrise". The reader guesses how long a day lasts on Venus, rides a planet to count
+// sunrises at a red dot, and finds that a day is the turn against the Sun, not against the stars.
+// The sums are in model.ts, the pictures in draw.ts, the choices in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { PLANETS, solarDay } from './model';
+import { hookSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const [earth, mercury, venus] = PLANETS;
+const dV = solarDay(venus);
+const dM = solarDay(mercury);
+const dE = solarDay(earth);
+const n1 = (n: number) => n.toFixed(1);
+const hook = hookSvg('Two bars. One year on Venus, once round the Sun, is 225 Earth days. One turn of Venus on its own axis is 243 Earth days, a little longer.');
+// The sum for each planet, written out: turns per Earth day against the Sun.
+const rows = PLANETS.map((p) => {
+  const a = 1 / p.spin;
+  const b = 1 / p.year;
+  const net = Math.abs(a - b);
+  return { name: p.name, spin: a, year: b, net, day: 1 / net, back: p.spin < 0 };
+});
+const f4 = (n: number) => n.toFixed(4);
+
+const sources = [
+  { label: 'NASA: the planet Venus (lithograph)', url: 'https://www.nasa.gov/wp-content/uploads/2009/12/venus_lithograph.pdf', for: 'Venus turns once in 243.02 Earth days, backwards, goes round the Sun in 224.70 days, and has a solar day of about 117 days.' },
+  { label: 'Wikipedia: Venus', url: 'https://en.wikipedia.org/wiki/Venus', for: 'Matching figures: sidereal rotation 243.0226 days (retrograde), synodic rotation 116.75 days.' },
+  { label: 'Las Cumbres Observatory: Venus', url: 'https://lco.global/spacebook/solar-system/venus/', for: 'A second source for the 224.7 day year.' },
+  { label: 'Wikipedia: Mercury (planet)', url: 'https://en.wikipedia.org/wiki/Mercury_(planet)', for: 'Spin 58.646 days, year 87.969 days, a 3:2 spin-orbit resonance, and a sunrise-to-sunrise cycle of about 176 days.' },
+  { label: 'arXiv: theory of Mercury’s spin-orbit motion', url: 'https://arxiv.org/pdf/astro-ph/0306387', for: 'The 3:2 resonance and the periods of Mercury.' },
+  { label: 'Astronomy Notes: solar and sidereal day', url: 'https://www.astronomynotes.com/nakedeye/s7.htm', for: 'Why Earth’s sidereal day (23 h 56 min) is about four minutes shorter than its solar day.' },
+  { label: 'Wikipedia: sidereal time', url: 'https://en.wikipedia.org/wiki/Sidereal_time', for: 'Sidereal day of 23.9344696 hours.' },
+  { label: 'Wikipedia: lunar month', url: 'https://en.wikipedia.org/wiki/Lunar_month', for: 'The Moon’s sidereal month is 27.32 days and the synodic month 29.53 days, the time from one new moon to the next.' },
+];
+
+const sourcesNote =
+  `The pages were read through search results that quote them, not opened in full, and nobody has checked them against the original papers. The figures come from NASA and standard fact sheets and agree in at least two places: Venus turns once in 243.02 Earth days, backwards, and goes round the Sun in 224.70 days. Mercury turns in 58.646 days and goes round in 87.969 days. Earth turns in 23.9345 hours against the stars and goes round in 365.256 days. One arXiv paper has a typing slip for Mercury (56.646 days), which was ignored. The solar days (${n1(dV)}, ${n1(dM)} and ${n1(dE)} days) are worked out by the page from those figures, and the first two agree with the 117 and 176 days in the sources. Simplifications, all on the page: the orbits are drawn as circles (Mercury’s is clearly oval, so its real sunrises are uneven and 176 days is an average); the planets and the Sun are not to scale; the red dot sits on the equator and the tilt of each planet is ignored; the spin is taken as steady. The slow spin of Venus is known to wobble a little, and that was not looked into for this page. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="A day longer than a year" next="Make a guess" hint="">
+    <figure class="sd-hook">
+      <div class="sd-pic" set:html={hook} />
+      <figcaption>Venus turns once on its axis in a little more time than it needs to go round the Sun.</figcaption>
+    </figure>
+    <p class="lead">On Venus, a day is longer than a year. If a day means one full turn of the planet, that is true.</p>
+    <p>But we do not live by turns. We live by sunrises. So how long would you wait, standing on Venus, between one sunrise and the next?</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="sd-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="Sunrise to sunrise" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>You stand on Venus. The Sun comes up. You wait. In Earth days, how long until it comes up again?</p>
+    <Guess
+      id="guess"
+      prompt="How many Earth days from one sunrise on Venus to the next?"
+      min={0}
+      max={300}
+      step={5}
+      start={150}
+      unit="days"
+      rightMin={100}
+      rightMax={135}
+      noted="Saved. Now ride the planet."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Ride a planet"
+    wide
+    needs={['planets', 'venus', 'correct:obs']}
+    todo={[
+      { goal: 'venus', text: 'On Venus, jump to the next sunrise.' },
+      { goal: 'planets', text: 'Try all three planets: Earth, Mercury and Venus.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>This is a view from above, a toy model. The red dot is you, standing on the surface. Drag the time slider, or jump to the next sunrise, and watch the dot go through day and night. It starts at a sunrise. The planets are not to scale.</p>
+
+    <div class="sd-sim" data-sd-sim>
+      <div class="sd-picks needs-js" role="group" aria-label="Choose a planet">
+        {PLANETS.map((p) => <button type="button" class="ed-btn" data-sd-planet={p.key} aria-pressed="false">{p.name}</button>)}
+      </div>
+      <div class="sd-stage needs-js" data-sd-stage></div>
+      <p class="sd-note needs-js" data-sd-note></p>
+      <div class="sd-time needs-js">
+        <label for="sd-time">Time, from the start</label>
+        <input id="sd-time" class="sd-range" type="range" min="0" max="1000" step="1" value="0" data-sd-time />
+        <div class="sd-buttons">
+          <button type="button" class="ed-btn" data-sd-next>Jump to the next sunrise</button>
+          <button type="button" class="ed-btn" data-sd-again>Back to the start</button>
+        </div>
+      </div>
+      <p class="sd-read needs-js" data-sd-read aria-live="polite"></p>
+      <p class="visually-hidden" aria-live="polite" data-sd-say></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot ride a planet, but here is what you would find. From one sunrise to the next takes about {n1(dE)} Earth day on Earth, {n1(dM)} Earth days on Mercury and {n1(dV)} Earth days on Venus. One trip round the Sun takes 365.3, 88.0 and 224.7 Earth days.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Venus turns once in 243 days, yet the Sun comes up again after 117. How can a day be shorter than a turn?"
+      choices={[
+        { id: 'faster', text: 'Venus really turns in 117 days. The 243 days is a mistake.', feedback: 'The 243 days is measured against the stars and is well established. The 117 days is something else: sunrise to sunrise.' },
+        { id: 'backwards', text: 'Venus spins backwards, against its own orbit. The turn and the trip round the Sun both bring the Sun round, so the two add up.', correct: true, feedback: 'The Sun comes round sooner than one turn, because the planet is also moving round the Sun. Backwards, the two motions add: 1 over 243 plus 1 over 225 is about 1 over 117.' },
+        { id: 'size', text: 'The Sun looks smaller from Venus, so it rises faster.', feedback: 'How big the Sun looks does not change how often it rises.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Count turns against the Sun" next="Use it" hint="">
+    <p class="lead">A sunrise is the planet facing the Sun again. The stars do not count. What counts is how far the planet has turned compared with the direction of the Sun, and that direction keeps moving as the planet goes round the orbit.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 99, label: 'If you guessed under 100', html: `<strong>You guessed {guess} days.</strong> The real wait is about ${n1(dV)} days, longer than that. The backwards spin helps, but Venus still turns very slowly.` },
+        { from: 100, to: 135, label: 'If you guessed 100 to 135', html: `<strong>You guessed {guess} days.</strong> That is right: about ${n1(dV)} days, a little over half the time Venus needs to turn once.` },
+        { from: 136, to: 199, label: 'If you guessed 136 to 199', html: `<strong>You guessed {guess} days.</strong> The real wait is shorter, about ${n1(dV)} days. The turn takes 243 days, but the orbit helps to bring the Sun round.` },
+        { from: 200, to: 300, label: 'If you guessed over 200', html: `<strong>You guessed {guess} days.</strong> That is close to one turn of Venus, which takes 243 days. But a sunrise comes sooner, after about ${n1(dV)} days, because the planet also moves round the Sun.` },
+      ]}
+    />
+
+    <h3 class="sd-h3">The sum</h3>
+    <p>Count how much of a turn happens each Earth day. Count a forward spin as plus, a backward one as minus, and take away the share used up by going round the Sun. The result is turns against the Sun, and its inverse is the day from sunrise to sunrise.</p>
+    <div class="sd-table-wrap">
+      <table class="sd-table">
+        <thead>
+          <tr><th scope="col">Planet</th><th scope="col">Spin, turns a day</th><th scope="col">Orbit, trips a day</th><th scope="col">Sunrise to sunrise</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row">{r.name}</th>
+              <td>{r.spin < 0 ? '−' : ''}{f4(Math.abs(r.spin))}{r.back ? ' (backwards)' : ''}</td>
+              <td>{f4(r.year)}</td>
+              <td>{r.day.toFixed(r.day < 10 ? 2 : 1)} days</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>Earth comes out at one day, as it should. Mercury, spinning forwards, needs more than a turn, so its sunrise comes after two of its years. Venus, spinning backwards, needs less.</p>
+    <p>So is a day on Venus longer than a year? By one turn against the stars, yes, by 243 days to 225. By sunrises, no: it is about half as long as 243 days. The word day hides two different things.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">What the model leaves out</p>
+      <p>The orbits are drawn as circles, the planets are tiny next to the Sun in real life, the tilt of each planet is ignored, and the dot sits on the equator. Mercury’s orbit is oval, so on the real planet the Sun does not rise at an even pace and 176 days is an average.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:mercury', 'correct:moon', 'correct:back']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use the same count. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="mercury"
+      kind="apply"
+      prompt="Mercury goes round the Sun in 88 days and turns once in 59 days, forwards. About how long is it from one sunrise to the next?"
+      choices={[
+        { id: 'fiftynine', text: 'About 59 days.', feedback: '59 days is one turn against the stars. By then Mercury has also moved a good way round its orbit, so the Sun is not yet back.' },
+        { id: 'eightyeight', text: 'About 88 days.', feedback: 'That is the year. The sum is 1 over 58.6 minus 1 over 88, which is more than 88 days.' },
+        { id: 'onesevensix', text: 'About 176 days.', correct: true, feedback: 'The sum is 1 over 58.65 minus 1 over 87.97, which is about 1 over 176. That is two Mercury years, so on Mercury a day is longer than its year.' },
+      ]}
+    />
+
+    <Question
+      id="moon"
+      kind="apply"
+      prompt="The Moon turns once in 27.3 days, and the Earth and Moon go round the Sun in a year. About how long is it from one sunrise to the next on the Moon?"
+      choices={[
+        { id: 'half', text: 'About 14 days.', feedback: 'That is about how long the Sun stays up, half a day. A whole day, sunrise to sunrise, is longer.' },
+        { id: 'same', text: 'About 27 days.', feedback: 'That is one turn against the stars. The Moon has also moved round the Sun with the Earth, so it needs a little more.' },
+        { id: 'moremonth', text: 'About 29.5 days.', correct: true, feedback: 'It is the same sum as Mercury’s: 1 over 27.3 minus 1 over 365 is about 1 over 29.5. It is also the time from one new Moon to the next.' },
+      ]}
+    />
+
+    <Question
+      id="back"
+      kind="apply"
+      prompt="Imagine Earth turned backwards at the same speed. Would noon to noon be longer than 24 hours, shorter, or the same?"
+      choices={[
+        { id: 'longer', text: 'Longer, about 24 hours 4 minutes.', feedback: 'That is what a forward spin does, with the Sun needing the extra four minutes. Backwards, the motions add and the Sun comes sooner.' },
+        { id: 'shorter', text: 'Shorter, about 23 hours 52 minutes.', correct: true, feedback: 'Backwards, the spin and the orbit add, as on Venus. 1 over 1 plus 1 over 365 is a day of about 23 h 52 min.' },
+        { id: 'same', text: 'The same, 24 hours.', feedback: 'The direction of the spin matters, because the planet is also going round the Sun.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A day is the time for the Sun to come round again, not for the planet to turn once against the stars. On Venus that is about 117 Earth days, half of the 243 days a turn takes, because it spins backwards."
+    takeaway="When you read how long a day is, ask what it is counted against. A turn and a sunrise are not the same thing."
+    share={{
+      right: 'I guessed how long a day on Venus lasts, from one sunrise to the next, and was close. A turn is not a day.',
+      wrong: 'I guessed {guess} Earth days from one sunrise on Venus to the next. The real answer surprised me.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

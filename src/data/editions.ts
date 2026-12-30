@@ -551,6 +551,24 @@ export const editions: Edition[] = [
       'Explain why a call by a high orbit satellite has a long pause.',
     ],
   },
+  {
+    number: 29,
+    slug: 'sunrise-to-sunrise',
+    date: '2026-12-31',
+    status: 'ready',
+    title: 'Sunrise to sunrise',
+    question: 'How long is a day on Venus?',
+    teaser:
+      'On Venus a day is longer than a year, yet the Sun comes up again sooner than the planet turns. Ride a planet and count the sunrises.',
+    minutes: 6,
+    subject: 'Space',
+    accent: '#B39DDB',
+    goals: [
+      'Say what a day is counted against.',
+      'Work out the time from sunrise to sunrise from a spin and a year.',
+      'Explain why a backward spin shortens the day.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

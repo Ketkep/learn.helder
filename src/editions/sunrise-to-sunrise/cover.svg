@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 29: a half lit planet with a red dot and the question. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#b39ddb"/>
+  <circle cx="200" cy="165" r="78" fill="#16142e"/>
+  <path d="M200 87 A78 78 0 0 0 200 243 Z" fill="#f2d9a0"/>
+  <circle cx="122" cy="165" r="12" fill="#ff5d4a" stroke="#f4efe2" stroke-width="4"/>
+  <text x="200" y="44" fill="#16142e" font-family="system-ui, sans-serif" font-size="30" font-weight="800" text-anchor="middle">Sunrise to sunrise</text>
+  <text x="200" y="278" fill="#16142e" font-family="system-ui, sans-serif" font-size="20" font-weight="800" text-anchor="middle">How long is a day on Venus?</text>
+</svg>

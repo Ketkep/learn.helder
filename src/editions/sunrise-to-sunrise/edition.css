@@ -1,0 +1,100 @@
+/* "Sunrise to sunrise": the hook bars, the planet picture, the time controls and the table of the sum. The pictures
+   carry their own colours, the same in light and dark mode. */
+
+.sd-hook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.sd-hook figcaption,
+.sd-note {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.sd-pic,
+.sd-stage {
+  max-width: 30rem;
+}
+
+.sd-stage {
+  max-width: 21rem;
+}
+
+.sd-pic svg,
+.sd-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.sd-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.sd-sim,
+.sd-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.sd-picks,
+.sd-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sd-picks .ed-btn[aria-pressed='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sd-time label {
+  font-weight: 700;
+}
+
+.sd-range {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.sd-note,
+.sd-read {
+  margin: 0;
+}
+
+.sd-read {
+  font-weight: 700;
+}
+
+.sd-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.sd-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.sd-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 20rem;
+  font-size: 0.95rem;
+}
+
+.sd-table th,
+.sd-table td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line, currentColor);
+}

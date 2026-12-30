@@ -185,3 +185,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### The speed limit of a call (technology) (used: edition No. 28, speed-limit)
 - Hook: no money can make a call to Sydney faster than about 160 ms, set by the speed of light in glass. Later: why traders pay for straighter cables, or why games feel different on a nearby server.
+
+### Sunrise to sunrise (space) (used: edition No. 29, sunrise-to-sunrise)
+- Hook: a day on Venus is longer than its year, yet the Sun rises again after 117 days. Later: why Mercury's Sun can stop and go backwards in its sky, or tidally locked planets and a day that never ends.
