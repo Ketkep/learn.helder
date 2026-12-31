@@ -1,0 +1,218 @@
+---
+// Learndle No. 30: "The weight of a tree". The reader guesses how much of a tree's wood came from the soil, repeats
+// van Helmont's willow pot, burns a log down to ash, and finds that wood is mostly air.
+// The numbers are in model.ts, the pictures in draw.ts, the choices in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { LEDGER, gainOverLoss, co2For } from './model';
+import { potSvg, ledgerSvg } from './draw';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const hookPic = potSvg(0, 'A willow of 5 pounds planted in a pot with 200 pounds of dried soil.').replace(/<text x="230" y="168".*?<\/text>\s*<text x="230" y="186".*?<\/text>/s, '<text x="230" y="168" fill="#f4efe2" font-family="system-ui, sans-serif" font-size="20" font-weight="800">200 lb</text><text x="230" y="186" fill="#cfd9c3" font-family="system-ui, sans-serif" font-size="12">dried in an oven</text>');
+const ledgerPic = ledgerSvg(`Where 100 grams of dry wood came from: about ${Math.round(LEDGER.air)} grams from carbon dioxide in the air, about ${Math.round(LEDGER.water)} from water and about ${Math.round(LEDGER.soil)} from minerals in the soil.`);
+const air = Math.round(LEDGER.air);
+const water = Math.round(LEDGER.water);
+const times = Math.round(gainOverLoss / 100) * 100;
+const co2 = Math.round(co2For(1000) / 100) * 100;
+
+const sources = [
+  { label: 'Stemma: Van Helmont’s weight balance and the willow experiment', url: 'https://stemmascience.org/en/node/van_helmont_1648/', for: 'The willow of 5 pounds, the 200 pounds of dried soil, the 169 pounds after five years and the soil two ounces lighter.' },
+  { label: 'IFLScience: van Helmont’s willow tree experiment', url: 'https://www.iflscience.com/jan-baptista-van-helmonts-16th-century-willow-tree-experiment-was-one-of-the-first-in-modern-biology-82153', for: 'The same setup, and that he wrongly credited water alone.' },
+  { label: 'Biology LibreTexts: photosynthesis, discovering the secrets', url: 'https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/Map%3A_Raven_Biology_12th_Edition/08%3A_Photosynthesis/8.02%3A_Photosynthesis_-_Dicovering_the_Secrets', for: 'How later experiments showed that the air supplies carbon dioxide (Senebier in 1782, de Saussure in 1804).' },
+  { label: 'USDA Forest Products Laboratory: cell wall chemistry', url: 'https://research.fs.usda.gov/treesearch/22043', for: 'Dry wood is about 50 per cent carbon, 6 per cent hydrogen and 44 per cent oxygen, with trace minerals.' },
+  { label: 'USDA Forest Products Laboratory: the chemical composition of wood (Pettersen)', url: 'https://www.fpl.fs.usda.gov/documnts/pdf1984/pette84a.pdf', for: 'Wood is mostly sugar-based polymers (65 to 75 per cent carbohydrates) and lignin, and the minerals left as ash are mainly calcium, magnesium and potassium.' },
+  { label: 'COFORD: wood ash', url: 'https://www.coford.ie/media/coford/content/publications/projectreports/cofordconnects/cofordconnectsnotes/00675CCNPP43Revised091216.pdf', for: 'Firewood leaves about 1 per cent ash of its dry weight.' },
+  { label: 'Wikipedia: wood ash', url: 'https://en.wikipedia.org/wiki/Wood_ash', for: 'A range of about 0.4 to 1.8 per cent of the dry mass.' },
+  { label: 'Oklahoma State University Extension: carbon estimation methods', url: 'https://extension.okstate.edu/programs/forestry/site-files/docs/carbon-presentations/carbon-estimation-methods-a-1.pdf', for: 'Half of dry wood is taken to be carbon, and carbon dioxide weighs 44/12 times the carbon in it.' },
+];
+
+const sourcesNote =
+  `The pages were read through search results that quote them, not opened in full. Van Helmont’s figures are from a 1648 account and are rounded: a few retellings say the soil lost one ounce, most say two, and two is used here. Only the start and the end were weighed, so the picture between them is a drawing. The ledger is a toy sum. It takes dry wood as 99 per cent organic matter and 1 per cent minerals (the sources give 0.4 to 1.8 per cent ash for firewood). It treats the organic part as cellulose, C6H10O5, in which the carbon and oxygen come from carbon dioxide and the hydrogen from water, so about ${air} per cent of the dry mass is air and about ${water} per cent is water. Real wood also holds lignin and other compounds, so the shares are about, and the sources say that 90 to 95 per cent is a fair range for the air. The match with van Helmont’s two ounces is not exact: a 1 per cent ash share of such a tree would weigh more than two ounces. Rainwater and dust also carry minerals, and a 1648 weighing is rough, so the two ounces is not a full count of what the tree took up. The carbon dioxide sum uses half of dry wood as carbon and 44 over 12, which is a common rule of thumb, not a measurement of a particular tree. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Five pounds became 169" next="Make a guess" hint="">
+    <figure class="tw-hook">
+      <div class="tw-pic" set:html={hookPic} />
+      <figcaption>Around 1648 a Flemish physician planted a small willow in a pot of dried soil.</figcaption>
+    </figure>
+    <p class="lead">He watered it with rainwater for five years. Then he weighed the tree again. It had gone from 5 pounds to 169.</p>
+    <p>Where did the extra 164 pounds come from? Most people say the soil, and some say the water. This edition lets you check.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="tw-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="Where does wood come from?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Take 100 grams of dry wood, with all the water dried out of it. Some of the stuff in it came out of the soil. Some came from somewhere else.</p>
+    <Guess
+      id="guess"
+      prompt="Of those 100 grams of dry wood, how many grams came from the soil?"
+      min={0}
+      max={100}
+      step={1}
+      start={50}
+      unit="grams"
+      rightMin={0}
+      rightMax={3}
+      noted="Saved. Now weigh the pot."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Weigh the pot, burn the log"
+    wide
+    needs={['grow', 'burn', 'correct:obs']}
+    todo={[
+      { goal: 'grow', text: 'Move the pot to five years later and read the scales.' },
+      { goal: 'burn', text: 'Burn the log all the way down.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <div class="tw-sim" data-tw-sim>
+      <h3 class="tw-h3">1. The pot</h3>
+      <p>The soil was dried and weighed before it went in the pot. At the end, the tree and the soil were weighed again. Only those two weighings are real. The drawing in between is only a picture.</p>
+      <div class="tw-buttons needs-js" role="group" aria-label="Choose when to look at the pot">
+        <button type="button" class="ed-btn" data-tw-end="start" aria-pressed="true">At the start</button>
+        <button type="button" class="ed-btn" data-tw-end="end" aria-pressed="false">Five years later</button>
+      </div>
+      <div class="tw-stage needs-js" data-tw-pot></div>
+      <p class="tw-say needs-js" data-tw-potsay aria-live="polite"></p>
+
+      <h3 class="tw-h3">2. The log</h3>
+      <p>Now take 100 grams of dry wood and burn it. Move the slider to burn it bit by bit. This is a picture of the idea, not a measurement.</p>
+      <div class="tw-fire needs-js">
+        <label for="tw-fire">How far it has burned</label>
+        <input id="tw-fire" class="tw-range" type="range" min="0" max="100" step="1" value="0" data-tw-fire />
+        <button type="button" class="ed-btn" data-tw-burn>Burn it all</button>
+      </div>
+      <div class="tw-stage needs-js" data-tw-log></div>
+      <p class="tw-say needs-js" data-tw-firesay aria-live="polite"></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot move the pot, but here is what you would find. The willow went from 5 pounds to 169 pounds in five years. The 200 pounds of dried soil lost only two ounces, so the tree gained about {times.toLocaleString('en-US')} times what the soil lost. And 100 grams of dry wood burned completely leaves about 1 gram of ash.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="The tree gained 164 pounds and the soil lost two ounces. Where did most of the new wood come from?"
+      choices={[
+        { id: 'water', text: 'From the water he poured on it. That was his own answer.', feedback: 'He thought so, but water only brings the hydrogen, about 6 per cent of dry wood. It cannot explain most of the weight.' },
+        { id: 'air', text: 'From the air. The leaves take in carbon dioxide and build it into wood.', correct: true, feedback: 'Wood is about half carbon, and that carbon comes from carbon dioxide in the air. With the oxygen that goes with it, air makes up about nine tenths of dry wood.' },
+        { id: 'soil', text: 'From the soil, which was topped up from the dust around the pot.', feedback: 'The soil was weighed and was only two ounces lighter. The tree gained about thirteen hundred times as much as the soil lost.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="A tree is built from carbon dioxide" next="Use it" hint="">
+    <p class="lead">The leaves take carbon dioxide out of the air. With water and the energy of sunlight, they turn it into sugar and then into wood. The oxygen goes back out into the air.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 3, label: 'If you guessed 0 to 3 grams', html: '<strong>You guessed {guess} grams.</strong> That is right. About 1 gram in 100 is minerals from the soil.' },
+        { from: 4, to: 20, label: 'If you guessed 4 to 20 grams', html: '<strong>You guessed {guess} grams.</strong> That is too many. About 1 gram in 100 is minerals from the soil, the rest of the wood came from the air and the water.' },
+        { from: 21, to: 60, label: 'If you guessed 21 to 60 grams', html: '<strong>You guessed {guess} grams.</strong> Many people say something like that. Soil is where a tree stands, so it seems the obvious source. In fact about 1 gram in 100 is minerals from the soil.' },
+        { from: 61, to: 100, label: 'If you guessed over 60 grams', html: '<strong>You guessed {guess} grams.</strong> Nearly all of it, you thought. In fact about 1 gram in 100 is minerals from the soil.' },
+      ]}
+    />
+
+    <h3 class="tw-h3">Where 100 grams of dry wood came from</h3>
+    <div class="tw-pic" set:html={ledgerPic} />
+    <p>Dry wood is about half carbon, 44 per cent oxygen and 6 per cent hydrogen. The carbon and most of the oxygen are put together from carbon dioxide. The hydrogen comes from water. Only the minerals, about 1 per cent, are left as ash when wood burns, and those come from the soil.</p>
+    <p>So of 100 grams of dry wood, about {air} grams were once air, about {water} grams water and about 1 gram soil.</p>
+
+    <h3 class="tw-h3">What he got wrong</h3>
+    <p>Van Helmont weighed carefully, and the soil hardly changed. But he thought the willow was made of water alone. He did not think of the air. Later chemists found, in 1782 and 1804, that plants take in carbon dioxide and build it into their bodies.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">A toy sum</p>
+      <p>The ledger treats wood as plain cellulose, and ash as 1 per cent. Real wood also has lignin, and the sources give an ash range of 0.4 to 1.8 per cent, so the shares are about. Van Helmont’s two ounces of soil is also less than that ash share would suggest, which is another reason to treat the numbers as rough.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:lettuce', 'correct:stove', 'correct:co2']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use the same idea. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="lettuce"
+      kind="apply"
+      prompt="Lettuce is grown with no soil at all. The roots sit in water with minerals dissolved in it, under lamps. Where does the carbon in the leaves come from?"
+      choices={[
+        { id: 'water', text: 'From the water in the tank.', feedback: 'Water holds hydrogen and oxygen, not the carbon. The carbon has to come from somewhere else.' },
+        { id: 'air', text: 'From carbon dioxide in the air around the leaves.', correct: true, feedback: 'The leaves take the carbon from the air, as a willow does. The lamps supply energy, and the water and minerals supply the rest.' },
+        { id: 'lamps', text: 'From the lamps.', feedback: 'Light brings energy, not matter. The carbon has to come from carbon dioxide.' },
+      ]}
+    />
+
+    <Question
+      id="stove"
+      kind="apply"
+      prompt="You burn 10 kg of dry wood in a stove and sweep out about 100 grams of ash. Where did the other 9.9 kg go?"
+      choices={[
+        { id: 'gone', text: 'It was destroyed by the fire.', feedback: 'Matter is not destroyed by burning. It changes into something else.' },
+        { id: 'gas', text: 'It went up the chimney as gas, mostly carbon dioxide and water vapour.', correct: true, feedback: 'Burning runs the tree’s building in reverse. Carbon dioxide and water vapour go back into the air they came from.' },
+        { id: 'ashmore', text: 'It was blown away as more ash.', feedback: 'The ash is what is left of the minerals, about 1 per cent. The rest is gas.' },
+      ]}
+    />
+
+    <Question
+      id="co2"
+      kind="apply"
+      prompt="A tree has 1,000 kg of dry wood, half of it carbon. A carbon atom has 12 units of mass and carbon dioxide has 44. About how much carbon dioxide did the tree take in over its whole life to make that carbon?"
+      choices={[
+        { id: 'five', text: 'About 500 kg.', feedback: 'That is the weight of the carbon. Each carbon atom came in with two oxygen atoms, so the carbon dioxide weighs more.' },
+        { id: 'eighteen', text: `About ${co2.toLocaleString('en-US')} kg.`, correct: true, feedback: '500 kg of carbon times 44 over 12 is about 1,830 kg of carbon dioxide. This is the rule of thumb used in forest carbon sums, not a measurement of one tree.' },
+        { id: 'fiveK', text: 'About 5,000 kg.', feedback: 'That is too much. 500 kg of carbon times 44 over 12 is about 1,830 kg.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="A tree’s wood is mostly made of air. The carbon comes from carbon dioxide, a little hydrogen comes from water, and only about 1 per cent, the ash, comes from the soil."
+    takeaway="When something grows, ask where its matter came from. Often it came from the air, and the soil only holds it in place."
+    share={{
+      right: 'I guessed how much of a tree comes from the soil and was close. It is almost none.',
+      wrong: 'I guessed {guess} grams in 100 of a tree’s wood came from the soil. The real answer surprised me.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>

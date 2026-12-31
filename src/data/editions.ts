@@ -569,6 +569,24 @@ export const editions: Edition[] = [
       'Explain why a backward spin shortens the day.',
     ],
   },
+  {
+    number: 30,
+    slug: 'weight-of-a-tree',
+    date: '2027-01-01',
+    status: 'ready',
+    title: 'The weight of a tree',
+    question: 'Where does the wood of a tree come from?',
+    teaser:
+      'A willow grew from 5 to 169 pounds in a pot, and the soil hardly lost any weight. Weigh the pot, burn a log and find out what a tree is made of.',
+    minutes: 6,
+    subject: 'Nature',
+    accent: '#D8B48A',
+    goals: [
+      'Say where most of the weight of a tree comes from.',
+      'Explain why only about 1 per cent of wood is left as ash.',
+      'Use the idea in a new situation: soil-free lettuce, a stove and carbon dioxide.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

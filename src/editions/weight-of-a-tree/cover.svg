@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 30: a pot with a tree and a question mark. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#e6c9a4"/>
+  <rect x="193" y="120" width="14" height="100" fill="#5b3a21"/>
+  <circle cx="200" cy="100" r="62" fill="#4d8f3d"/>
+  <path d="M150 218 H250 L238 268 H162 Z" fill="#c0673f"/>
+  <rect x="150" y="218" width="100" height="10" fill="#5b3a21"/>
+  <text x="200" y="112" fill="#f4efe2" font-family="system-ui, sans-serif" font-size="56" font-weight="800" text-anchor="middle">?</text>
+  <text x="200" y="40" fill="#2a1a0e" font-family="system-ui, sans-serif" font-size="30" font-weight="800" text-anchor="middle">The weight of a tree</text>
+  <text x="200" y="290" fill="#2a1a0e" font-family="system-ui, sans-serif" font-size="19" font-weight="800" text-anchor="middle">Where does the wood come from?</text>
+</svg>

@@ -188,3 +188,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### Sunrise to sunrise (space) (used: edition No. 29, sunrise-to-sunrise)
 - Hook: a day on Venus is longer than its year, yet the Sun rises again after 117 days. Later: why Mercury's Sun can stop and go backwards in its sky, or tidally locked planets and a day that never ends.
+
+### The weight of a tree (nature) (used: edition No. 30, weight-of-a-tree)
+- Hook: a willow grew from 5 to 169 pounds in a pot and the soil lost two ounces. Later: where the mass of a person goes when they lose weight (breathed out as carbon dioxide), or how a seed becomes a plant.
