@@ -587,6 +587,24 @@ export const editions: Edition[] = [
       'Use the idea in a new situation: soil-free lettuce, a stove and carbon dioxide.',
     ],
   },
+  {
+    number: 31,
+    slug: 'name-the-colour',
+    date: '2027-01-02',
+    status: 'ready',
+    title: 'Name the colour',
+    question: 'Can you stop yourself from reading?',
+    teaser:
+      'Name the colour of a word and ignore what it says. Time yourself in four short rounds and find out which job your mind does without being asked.',
+    minutes: 6,
+    subject: 'The mind',
+    accent: '#7FCDE0',
+    goals: [
+      'Say what it means that reading is automatic.',
+      'Read your own timings from four rounds.',
+      'Explain why the same words slow naming but hardly slow reading.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

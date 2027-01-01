@@ -191,3 +191,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### The weight of a tree (nature) (used: edition No. 30, weight-of-a-tree)
 - Hook: a willow grew from 5 to 169 pounds in a pot and the soil lost two ounces. Later: where the mass of a person goes when they lose weight (breathed out as carbon dioxide), or how a seed becomes a plant.
+
+### Name the colour (the mind) (used: edition No. 31, name-the-colour)
+- Hook: you cannot stop yourself reading a word, and it slows you down when you try to name its ink. Later: change blindness, or the anchoring effect measured on the reader.

@@ -1,0 +1,212 @@
+---
+// Learndle No. 31: "Name the colour". The reader guesses how much a clashing word slows the naming of an ink colour,
+// then does four timed rounds in their own browser: blocks, matching words, clashing words, and the same clashing
+// words read instead of named. The cost only shows up when the task is to name the colour, which shows reading
+// runs by itself. The items and sums are in model.ts, the bars in draw.ts, the rounds in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { INKS } from './model';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const sources = [
+  { label: 'Stroop (1935), Studies of interference in serial verbal reactions, at Classics in the History of Psychology', url: 'http://psychclassics.yorku.ca/Stroop/?c=012', for: 'The original study: naming 100 ink colours took 47.0 seconds (74.3 per cent) longer when each was the ink of a word naming another colour; reading the same words was only 2.3 seconds (5.6 per cent) slower, and not reliably so; eight days of practice reduced the interference but did not remove it.' },
+  { label: 'APA PsycNet: Stroop (1935) record', url: 'https://psycnet.apa.org/record/1936-01863-001', for: 'The paper’s details: Journal of Experimental Psychology, 18(6), 643 to 662.' },
+  { label: 'APA: the Stroop effect’s long and colourful influence', url: 'https://www.apa.org/research-practice/conduct-research/stroop-effect', for: 'How the task has been used since 1935.' },
+  { label: 'MacLeod (1991), Half a century of research on the Stroop effect', url: 'http://wexler.free.fr/library/files/macleod%20(1991)%20half%20a%20century%20of%20research%20on%20the%20stroop%20effect.%20an%20integrative%20review.pdf', for: 'The standard review: the size of the effect depends on the baseline and the task, and word reading is treated as the automatic process.' },
+  { label: 'Simply Psychology: the Stroop effect', url: 'https://www.simplypsychology.org/stroop-effect.html', for: 'A plain account of the task and of automatic processing.' },
+  { label: 'Wikipedia: Stroop effect', url: 'https://en.wikipedia.org/wiki/Stroop_effect', for: 'Background, and that the effect is smaller for reading than for naming.' },
+  { label: 'PubMed Central: conflict components of the Stroop effect and their control', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4033599/', for: 'How the effect is split into parts, and why the baseline matters.' },
+  { label: 'Frontiers in Psychology: Stroop and bilingual readers', url: 'https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2012.00081/full', for: 'Interference tends to be stronger in the language a reader reads best.' },
+];
+
+const sourcesNote =
+  `The pages were read through search results that quote them, not opened in full. Stroop’s 1935 figures are from a summary of the paper: 47.0 seconds or 74.3 per cent more than the time for naming colour patches (about 63 seconds for 100), and 2.3 seconds or 5.6 per cent for reading, a difference the paper itself calls not reliable. The paper’s volunteers spoke their answers. This page uses buttons and a screen, so its times are not comparable with his, and the size of the effect depends on the task and on the baseline. Modern studies with key presses report gaps of tens of milliseconds, up to a little over 100 per item, and this page does not claim a typical size. The rounds are in a fixed order (blocks, matching, clashing, reading), so practice may shrink the later gaps a little, which favours a smaller cost rather than a larger one. The first item of each round is a warm-up and not counted. Timing uses the browser’s clock, and the screen and the buttons add a delay of a few tens of milliseconds to every round alike. Nothing is stored or sent. This is a demonstration of one effect. It is not a test of intelligence, attention or any health condition. The colours were chosen to differ in most kinds of colour vision, but if some are hard to tell apart for you, use the skip button.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Can you stop yourself reading?" next="Make a guess" hint="">
+    <figure class="sn-hook">
+      <div class="sn-sample" aria-label="The word BLUE printed in orange letters.">
+        <span style={`color:${INKS[1].hex}`}>BLUE</span>
+      </div>
+      <figcaption>Say the colour of the letters. Not the word.</figcaption>
+    </figure>
+    <p class="lead">You said “orange”, and it probably took a moment. The word got in the way.</p>
+    <p>Nobody told you to read it. You did anyway. In 1935 a psychologist timed this with a long list, and the result has been repeated ever since.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="sn-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="How much does a clashing word cost?" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>In the 1935 study, volunteers named the colour of 100 patches of ink. It took them about 63 seconds. Then they named the ink colour of 100 words, where every word named a different colour from its ink.</p>
+    <Guess
+      id="guess"
+      prompt="How many seconds longer did the 100 clashing words take?"
+      min={0}
+      max={120}
+      step={1}
+      start={30}
+      unit="seconds longer"
+      rightMin={35}
+      rightMax={60}
+      noted="Saved. Now try it on yourself."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Four short rounds"
+    wide
+    needs={['rounds', 'correct:obs']}
+    todo={[{ goal: 'rounds', text: 'Do all four rounds (or skip the timing).' }]}
+    next="See why"
+    hint="Finish the rounds, then answer the question, to go on."
+  >
+    <p>Each round has ten items. Press the button for the answer as fast as you can without mistakes, or use the keys 1 to 4. Your own device times every press. The first item of each round is a warm-up. Each round takes about fifteen seconds. You need to see colours for this.</p>
+
+    <div class="sn-sim" data-sn-sim>
+      <div class="sn-play needs-js">
+        <h3 class="sn-h3" data-sn-title>Round 1</h3>
+        <p class="sn-task" data-sn-task></p>
+        <div class="sn-stage" data-sn-stage role="img" aria-label="The item on screen. You need to see colours for this round.">Ready?</div>
+        <p class="sn-prog" data-sn-prog aria-live="polite"></p>
+        <div class="sn-answers" role="group" aria-label="Answers">
+          {INKS.map((k, i) => <button type="button" class="ed-btn sn-ans" data-sn-ans={i} disabled>{k.key} {k.word.charAt(0) + k.word.slice(1).toLowerCase()}</button>)}
+        </div>
+        <div class="sn-buttons">
+          <button type="button" class="ed-btn" data-sn-start>Start round 1</button>
+          <button type="button" class="ed-btn ed-btn-quiet" data-sn-skip>Skip the timing</button>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-sn-say></p>
+      </div>
+
+      <div class="sn-results needs-js">
+        <h3 class="sn-h3">Your times</h3>
+        <div class="sn-bars" data-sn-bars></div>
+        <p class="sn-read" data-sn-read aria-live="polite">The bars fill in as you finish each round.</p>
+      </div>
+
+      <div class="nojs-only">
+        <p>Without a script the rounds cannot run. In the 1935 study, naming 100 ink colours took about 63 seconds for patches and 47 seconds longer for words that named another colour.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="In round 4 you pressed the colour the word named, and the ink colour clashed. Compared with round 3, what does that tell you?"
+      choices={[
+        { id: 'same', text: 'Nothing. Both rounds were equally hard, since the items were the same kind.', feedback: 'The items were the same kind, but the task was different. Usually the second one is the easier, and that difference is the point.' },
+        { id: 'auto', text: 'Reading the word is automatic and naming the colour is not, so the clash only hurt when you had to name the colour.', correct: true, feedback: 'Reading is so practised that it runs by itself. When the task is to read, the ink barely gets in the way. When the task is to name the ink, the word you cannot help reading gets in the way.' },
+        { id: 'eyes', text: 'Your eyes see words better than colours.', feedback: 'Your eyes saw both just fine. The delay comes later, when the two answers disagree.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Reading runs by itself" next="Use it" hint="">
+    <p class="lead">You have read millions of words. Reading has become automatic: you cannot look at a word and not read it. Naming a colour is not practised in the same way, so it is slower and easier to knock off course.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 34, label: 'If you guessed under 35 seconds', html: '<strong>You guessed {guess} seconds.</strong> It was more: 47 seconds longer, on a base of about 63, so three quarters more.' },
+        { from: 35, to: 60, label: 'If you guessed 35 to 60 seconds', html: '<strong>You guessed {guess} seconds.</strong> That is right: 47 seconds longer, about 74 per cent more than the 63 for plain patches.' },
+        { from: 61, to: 120, label: 'If you guessed over 60 seconds', html: '<strong>You guessed {guess} seconds.</strong> It was a little less: 47 seconds longer, about 74 per cent more than the 63 for plain patches.' },
+      ]}
+    />
+
+    <h3 class="sn-h3">Your result</h3>
+    <p data-sn-own>Do the four rounds in the last step to see your own numbers here.</p>
+
+    <h3 class="sn-h3">What the four rounds show</h3>
+    <p>Round 3 was slower than the blocks because the word pulled one way and the ink the other. Round 4 used the same clashing words but asked for the word. If reading were as shaky as naming, the ink would have slowed you just as much. In Stroop’s study it barely did: reading the same 100 clashing words took only 2.3 seconds longer, and he called the difference not reliable.</p>
+    <p>Practice helps but does not make it vanish. In the same paper, eight days of practice shrank the interference without removing it.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">What this is not</p>
+      <p>It is one effect, shown with your keyboard or screen. It is not a test of your intelligence, your attention or your health, and a result a few tenths of a second one way or the other means nothing about you. The size also depends on your device, and the rounds came in a fixed order, so practice may have helped a little in round 3.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:lang', 'correct:practice', 'correct:base']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use what you saw. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="lang"
+      kind="apply"
+      prompt="A person reads two languages. In one they are fluent, in the other they are a beginner. They do the clash round with colour words in each language. In which is the clash usually stronger?"
+      choices={[
+        { id: 'fluent', text: 'In the language they read best.', correct: true, feedback: 'The interference tends to be stronger in the language a person reads best, because that reading is the most automatic.' },
+        { id: 'beginner', text: 'In the beginner language, because it is harder to read.', feedback: 'Harder reading is slower and less automatic, so usually it gets in the way less.' },
+        { id: 'same', text: 'The same, because colours are colours.', feedback: 'It depends on how automatic the reading is, and that differs by language.' },
+      ]}
+    />
+
+    <Question
+      id="practice"
+      kind="apply"
+      prompt="Someone does the clash round every day for eight days. What happens to the slowing?"
+      choices={[
+        { id: 'gone', text: 'It disappears completely.', feedback: 'In the 1935 study it did not disappear.' },
+        { id: 'smaller', text: 'It gets smaller, but it is still there.', correct: true, feedback: 'In Stroop’s study eight days of practice decreased the interference but did not remove it.' },
+        { id: 'bigger', text: 'It gets bigger, because they read more.', feedback: 'It shrank with practice, not grew.' },
+      ]}
+    />
+
+    <Question
+      id="base"
+      kind="apply"
+      prompt="A researcher wants to know what a clashing word costs. Which round is the best one to compare it with?"
+      choices={[
+        { id: 'blocks', text: 'The plain blocks, because nothing there helps or hurts.', correct: true, feedback: 'Blocks have no word at all, so they show the plain cost of naming a colour. That is why round 1 is in the test.' },
+        { id: 'match', text: 'The matching words, because they are also words.', feedback: 'A matching word can help, because the word and the ink agree. Measured against it, the clash would look like more than it costs to name the colour.' },
+        { id: 'none', text: 'No round is needed. The answer is the time of the clash round.', feedback: 'A time alone says nothing about what caused it. You need a round to compare with.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="Reading is so automatic that you cannot switch it off. A word that clashes with its ink slows down naming the colour, yet the ink hardly slows reading the word."
+    takeaway="When two things disagree, the practised one usually wins. Ask which of your own skills run on their own."
+    share={{
+      right: 'I tried to name the colour of a word and ignore what it said. I could not stop myself reading.',
+      wrong: 'I guessed {guess} seconds extra for naming 100 clashing colours. The real answer was a surprise, and my own test was too.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
