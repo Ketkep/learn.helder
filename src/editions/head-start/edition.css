@@ -1,0 +1,74 @@
+/* "The head start": the two sliders, the chart and the table. The chart carries its own colours, the same in light
+   and dark mode. */
+
+.hs-goals {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.hs-sim,
+.hs-controls,
+.hs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.hs-row {
+  gap: 0.3rem;
+}
+
+.hs-row label {
+  font-weight: 700;
+}
+
+.hs-range {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.hs-out {
+  font-weight: 800;
+}
+
+.hs-stage {
+  max-width: 30rem;
+}
+
+.hs-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.hs-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+.hs-h3 {
+  margin: 1.2rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.hs-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.hs-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 22rem;
+  font-size: 0.95rem;
+}
+
+.hs-table th,
+.hs-table td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line, currentColor);
+}

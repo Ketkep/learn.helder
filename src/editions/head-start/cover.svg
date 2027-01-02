@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Learndle No. 32: two growing lines, one that starts early and stops. Fixed colours: the cover is used as an image. -->
+  <rect width="400" height="300" fill="#f4b6c2"/>
+  <rect x="50" y="78" width="300" height="152" rx="14" fill="#221a25"/>
+  <path d="M70 210 C130 206 150 190 180 170 S260 124 330 100" fill="none" stroke="#ff9fbd" stroke-width="6" stroke-linecap="round"/>
+  <path d="M70 210 L190 210 C230 206 270 170 330 100" fill="none" stroke="#7fd3ea" stroke-width="6" stroke-linecap="round"/>
+  <text x="200" y="46" fill="#2a1219" font-family="system-ui, sans-serif" font-size="32" font-weight="800" text-anchor="middle">The head start</text>
+  <text x="200" y="270" fill="#2a1219" font-family="system-ui, sans-serif" font-size="19" font-weight="800" text-anchor="middle">Ten years or thirty?</text>
+</svg>

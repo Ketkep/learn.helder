@@ -605,6 +605,24 @@ export const editions: Edition[] = [
       'Explain why the same words slow naming but hardly slow reading.',
     ],
   },
+  {
+    number: 32,
+    slug: 'head-start',
+    date: '2027-01-03',
+    status: 'ready',
+    title: 'The head start',
+    question: 'Can saving for ten years beat saving for thirty?',
+    teaser:
+      'Emma saves for ten years and stops. Leo saves for thirty. Move the rate and the start age and find where the lead flips.',
+    minutes: 6,
+    subject: 'Money',
+    accent: '#F4B6C2',
+    goals: [
+      'Say what compounding is and why early years count for more.',
+      'Find the rate at which an early saver and a late saver end level.',
+      'Use the idea on a doubling time, a debt and a start date.',
+    ],
+  },
 ];
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

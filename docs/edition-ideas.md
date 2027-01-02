@@ -194,3 +194,6 @@ Each idea says: the hook, the mix-up most people have, what the reader does, the
 
 ### Name the colour (the mind) (used: edition No. 31, name-the-colour)
 - Hook: you cannot stop yourself reading a word, and it slows you down when you try to name its ink. Later: change blindness, or the anchoring effect measured on the reader.
+
+### The head start (money) (used: edition No. 32, head-start)
+- Hook: saving for ten years can beat saving for thirty, but only above a certain rate. Later: inflation (what 100 buys in 30 years), or why a loan's interest feels small at first.

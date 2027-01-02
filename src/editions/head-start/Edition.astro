@@ -1,0 +1,229 @@
+---
+// Learndle No. 32: "The head start". Two savers put in the same amount each month. Emma saves for 10 years and stops,
+// Leo saves for 30 years. The reader guesses who ends with more at 65 (at 7 per cent), then moves the rate and Leo's
+// start age to find where the lead flips. A toy model with a made up, steady rate; it is not advice.
+// The sums are in model.ts, the chart in draw.ts, the sliders in sim.ts.
+import EditionLayout from '../../components/daily/EditionLayout.astro';
+import Step from '../../components/daily/Step.astro';
+import Guess from '../../components/daily/Guess.astro';
+import Question from '../../components/daily/Question.astro';
+import Reveal from '../../components/daily/Reveal.astro';
+import Done from '../../components/daily/Done.astro';
+import type { Edition } from '../../data/editions';
+import { run, savedFrom, doublingYears } from './model';
+import './edition.css';
+
+interface Props {
+  edition: Edition;
+}
+const { edition } = Astro.props;
+
+const steps = [
+  { id: 'hook', label: 'The question' },
+  { id: 'guess', label: 'Your guess' },
+  { id: 'try', label: 'Try it' },
+  { id: 'why', label: 'Why' },
+  { id: 'use', label: 'Use it' },
+  { id: 'done', label: 'Done' },
+];
+
+const n0 = (n: number) => Math.round(n).toLocaleString('en-US');
+const at7 = run(7, 35);
+const share7 = Math.round((at7.emmaEnd / at7.leoEnd) * 100);
+const table = [3, 5, 6, 7, 9].map((r) => {
+  const x = run(r, 35);
+  return { r, emma: x.emmaEnd, leo: x.leoEnd, pct: Math.round((x.emmaEnd / x.leoEnd) * 100) };
+});
+const early = savedFrom(5, 25);
+const late = savedFrom(5, 30);
+const moreEarly = Math.round((early / late - 1) * 100);
+
+const sources = [
+  { label: 'Wikipedia: compound interest', url: 'https://en.wikipedia.org/wiki/Compound_interest', for: 'Interest that earns interest, and the formula A = P(1 + r/n)^(nt).' },
+  { label: 'Wikipedia: annuity, the future value of regular payments', url: 'https://en.wikipedia.org/wiki/Annuity', for: 'The sum of a deposit each period: payment times ((1 + i)^n minus 1) over i.' },
+  { label: 'Investor.gov: compound interest calculator', url: 'https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator', for: 'The US Securities and Exchange Commission’s calculator, with monthly contributions and a yearly rate, for checking the method.' },
+  { label: 'Wikipedia: rule of 72', url: 'https://en.wikipedia.org/wiki/Rule_of_72', for: 'Doubling time is ln 2 over ln(1 + r), which the rule of 72 approximates, best near 8 per cent.' },
+  { label: 'Of Dollars and Data: Go big, then stop', url: 'https://ofdollarsanddata.com/go-big-then-stop/', for: 'A worked example of an early saver who stops against a late saver, with the same yearly amount and a steady assumed return. It shows that the late saver can come out slightly ahead.' },
+  { label: 'Every Finance: compound interest and the rule of 72', url: 'https://everyfinance.co/articles/compound-interest-and-rule-of-72', for: 'A second worked example of an early start against a late one.' },
+  { label: 'Sonic Wallet: how accurate is the rule of 72 at each rate?', url: 'https://www.sonicwallet.com/learn/safe-investments/rule-of-72', for: 'Exact doubling times against the rule of 72.' },
+];
+
+const sourcesNote =
+  `The pages were read through search results that quote them, not opened in full, and the Investor.gov tool was not run from here. The formulas are standard and every number on the page is worked out by the page from them: a deposit of 100 at the end of each month, a steady yearly rate compounded monthly, balances at the end of each year of age. With the default figures the page gets ${n0(at7.emmaEnd)} for Emma and ${n0(at7.leoEnd)} for Leo at 7 per cent, and the worked examples in the sources show the same pattern (an early saver who stops can beat a late saver who saves three times as long when the rate is high enough, and not when it is low). This is a toy model. Real returns are not steady, and the page leaves out fees, tax, inflation, wage growth and the risk of losing money. The rates on the sliders are made up, not forecasts, and 7 per cent is not a promise or a recommendation. Nothing on this page is financial advice. Amounts have no currency. Nothing is sent from your browser.`;
+---
+
+<EditionLayout edition={edition} steps={steps} sources={sources} sourcesNote={sourcesNote}>
+  <!-- 1. The question -->
+  <Step id="hook" index={0} label="The question" title="Saving for ten years, or thirty?" next="Make a guess" hint="">
+    <p class="lead">Emma puts 100 a month aside from age 25 to 35, and then stops. Leo waits until he is 35, and then puts 100 a month aside until he is 65.</p>
+    <p>Emma paid in 12,000 in all. Leo paid in 36,000, three times as much. Who has more at 65?</p>
+    <p>The answer is not what the sums of paid-in money suggest, and it flips when one number changes. This edition lets you find the number.</p>
+    <div class="ed-aside">
+      <p class="ed-aside-title">In about {edition.minutes} minutes you will be able to</p>
+      <ul class="hs-goals">
+        {edition.goals.map((g) => <li>{g}</li>)}
+      </ul>
+    </div>
+  </Step>
+
+  <!-- 2. Your guess -->
+  <Step id="guess" index={1} label="Your guess" title="Emma against Leo" needs={['answered:guess']} next="Put it to the test" hint="Lock in a guess to go on.">
+    <p>Suppose savings grow by 7 per cent a year, the same steady amount every year, and the growth is added each month. Nothing is taken out. This is a made up rate for a toy model, not a forecast.</p>
+    <Guess
+      id="guess"
+      prompt="At 65, Emma has what share of Leo’s pot? If you think they end level, say 100."
+      min={0}
+      max={200}
+      step={1}
+      start={35}
+      unit="per cent"
+      rightMin={105}
+      rightMax={125}
+      noted="Saved. Now move the rate."
+    />
+  </Step>
+
+  <!-- 3. Try it -->
+  <Step
+    id="try"
+    index={2}
+    label="Try it"
+    title="Move the rate and the start age"
+    wide
+    needs={['emma', 'leo', 'correct:obs']}
+    todo={[
+      { goal: 'emma', text: 'Find a setting where Emma ends ahead, although she paid in less.' },
+      { goal: 'leo', text: 'Find a setting where Leo ends ahead.' },
+    ]}
+    next="See why"
+    hint="Do both, then answer the question, to go on."
+  >
+    <p>Both savers put in 100 a month. Emma saves from 25 to 35. Leo starts at the age you pick and saves until 65. The rate is a made up, steady yearly figure. This is a toy model.</p>
+
+    <div class="hs-sim" data-hs-sim>
+      <div class="hs-controls needs-js">
+        <div class="hs-row">
+          <label for="hs-rate">Yearly rate</label>
+          <input id="hs-rate" class="hs-range" type="range" min="0" max="10" step="0.5" value="5" data-hs-rate />
+          <output class="hs-out" data-hs-rateout for="hs-rate"></output>
+        </div>
+        <div class="hs-row">
+          <label for="hs-age">Leo starts saving at</label>
+          <input id="hs-age" class="hs-range" type="range" min="26" max="50" step="1" value="35" data-hs-age />
+          <output class="hs-out" data-hs-ageout for="hs-age"></output>
+        </div>
+      </div>
+      <div class="hs-stage needs-js" data-hs-stage></div>
+      <p class="hs-line needs-js" data-hs-line aria-live="polite"></p>
+
+      <div class="nojs-only">
+        <p>Without a script you cannot move the sliders, but here is what you would find. With Leo starting at 35 and saving to 65, Emma ends with {table[0].pct} per cent of Leo’s pot at a steady 3 per cent a year, {table[1].pct} per cent at 5, {table[2].pct} per cent at 6, {table[3].pct} per cent at 7 and {table[4].pct} per cent at 9.</p>
+      </div>
+    </div>
+
+    <Question
+      id="obs"
+      kind="check"
+      prompt="Raise the rate and Emma pulls ahead, even though she paid in a third as much. What does the rate change?"
+      choices={[
+        { id: 'pays', text: 'It makes Emma pay in more money.', feedback: 'Emma pays in the same 12,000 at every rate. The rate only changes what the money grows into.' },
+        { id: 'time', text: 'The higher the rate, the more her early money is worth by 65, because it has had thirty more years to grow on itself.', correct: true, feedback: 'Each year’s growth is added to the pot, and the next year’s growth is earned on that too. The early money has the most years of that, so a higher rate favours it more.' },
+        { id: 'leo', text: 'It makes Leo’s money grow more slowly.', feedback: 'Leo’s money grows faster at a higher rate too. Emma’s grows faster still because it has more time.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 4. Why -->
+  <Step id="why" index={3} label="Why" title="Growth that grows" next="Use it" hint="">
+    <p class="lead">Interest that is added to the pot earns interest of its own. That is compounding. The more years it has, the more of the end pot is growth on growth, and the less is the money you put in.</p>
+
+    <Reveal
+      question="guess"
+      cases={[
+        { from: 0, to: 99, label: 'If you guessed under 100', html: `<strong>You guessed {guess}.</strong> You had Leo ahead. At 7 per cent Emma ends with about ${share7} per cent of Leo’s pot, so she is ahead, with a third as much paid in.` },
+        { from: 100, to: 104, label: 'If you guessed 100 to 104', html: `<strong>You guessed {guess}.</strong> You had them about level. At 7 per cent Emma ends a little further ahead: about ${share7} per cent of Leo’s pot.` },
+        { from: 105, to: 125, label: 'If you guessed 105 to 125', html: `<strong>You guessed {guess}.</strong> That is right: at 7 per cent Emma ends with about ${share7} per cent of Leo’s pot, although she paid in a third as much.` },
+        { from: 126, to: 200, label: 'If you guessed over 125', html: `<strong>You guessed {guess}.</strong> That is more than the sum gives: at 7 per cent Emma ends with about ${share7} per cent of Leo’s pot.` },
+      ]}
+    />
+
+    <h3 class="hs-h3">It depends on the rate</h3>
+    <p>Here is the same pair, with Leo starting at 35, at five made up rates:</p>
+    <div class="hs-table-wrap">
+      <table class="hs-table">
+        <thead>
+          <tr><th scope="col">Yearly rate</th><th scope="col">Emma at 65</th><th scope="col">Leo at 65</th><th scope="col">Emma as a share of Leo</th></tr>
+        </thead>
+        <tbody>
+          {table.map((t) => (
+            <tr>
+              <th scope="row">{t.r} per cent</th>
+              <td>{n0(t.emma)}</td>
+              <td>{n0(t.leo)}</td>
+              <td>{t.pct} per cent</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>At a low rate, time has little to work with and Leo’s larger deposits win. At about 6 per cent the two end close to level. Above it, Emma’s head start wins. So “ten years beats thirty” is true for some rates and false for others, and the sources that tell the story show the same thing.</p>
+
+    <div class="ed-aside">
+      <p class="ed-aside-title">A toy model, and not advice</p>
+      <p>Real returns are not steady. They swing up and down, and some years lose money. The page also leaves out fees, tax, inflation and what happens to your wages. The rates are made up to show the shape of the sum. They are not forecasts, and nothing here tells you what to do with your money.</p>
+    </div>
+  </Step>
+
+  <!-- 5. Use it -->
+  <Step id="use" index={4} label="Use it" title="Three new situations" needs={['correct:double', 'correct:debt', 'correct:early']} next="Finish" hint="Find the right answer to all three questions to finish.">
+    <p>Use the same idea. A wrong answer explains itself, and you can try again. Only your first try counts for your result.</p>
+
+    <Question
+      id="double"
+      kind="apply"
+      prompt="A pot grows by 9 per cent a year. The rule of 72 says a quick way to estimate when it doubles is to divide 72 by the rate. About how many years is that?"
+      choices={[
+        { id: 'four', text: 'About 4 years.', feedback: 'That would be 36 per cent a year. Divide 72 by 9.' },
+        { id: 'eight', text: 'About 8 years.', correct: true, feedback: `72 divided by 9 is 8. The exact figure is about ${doublingYears(9).toFixed(1)} years, so the rule is very close here.` },
+        { id: 'eighteen', text: 'About 18 years.', feedback: 'That would be 4 per cent a year. Divide 72 by 9.' },
+      ]}
+    />
+
+    <Question
+      id="debt"
+      kind="apply"
+      prompt="Compounding works on debt too. A debt of 1,000 at 20 per cent a year is left alone, with the interest added each year, for four years. About how much is owed?"
+      choices={[
+        { id: 'simple', text: 'About 1,800, which is 20 per cent of 1,000 added four times.', feedback: 'That would be simple interest, on the first 1,000 only. Here each year’s interest is added and then earns interest itself.' },
+        { id: 'compound', text: 'About 2,070.', correct: true, feedback: '1,000 times 1.2 four times is 2,073.60. The debt has more than doubled, with no new borrowing. This is arithmetic, not advice about any real loan.' },
+        { id: 'four', text: 'About 4,000.', feedback: 'That would be far more than 20 per cent a year gives. 1,000 times 1.2 four times is 2,073.60.' },
+      ]}
+    />
+
+    <Question
+      id="early"
+      kind="apply"
+      prompt={`Mia saves 100 a month from 25 to 65, which is 40 years. Noor saves 100 a month from 30 to 65, which is 35 years. At a steady made up 5 per cent, about how much more does Mia have at 65?`}
+      choices={[
+        { id: 'seven', text: 'About 14 per cent more, as she saved 5 more years out of 35.', feedback: 'That would be true with no growth. With growth, her first five years have the most time to compound.' },
+        { id: 'third', text: `About a third more (${moreEarly} per cent).`, correct: true, feedback: `At 5 per cent a steady year, 40 years of saving ends near ${n0(early)} and 35 years near ${n0(late)}, about ${moreEarly} per cent more. The extra five years are the early ones, so they grow the most.` },
+        { id: 'double', text: 'About twice as much.', feedback: 'That is too high. The sum gives about a third more, not double.' },
+      ]}
+    />
+  </Step>
+
+  <!-- 6. Done -->
+  <Done
+    index={5}
+    discovery="Growth earns growth, so the early years count for more than the late ones. Whether ten years of saving beats thirty depends on the rate: at a low rate it does not, at about 6 per cent it is level, and at higher rates it does."
+    takeaway="When something grows on itself, ask how many years it has to do so. Time is an input as much as the amount."
+    share={{
+      right: 'I guessed who ends with more, the early saver or the late one, and was close. It flips with the rate.',
+      wrong: 'I guessed {guess} per cent for the early saver against the late one. The real answer surprised me.',
+    }}
+  />
+</EditionLayout>
+
+<script>
+  import './sim';
+</script>
